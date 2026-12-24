@@ -4,7 +4,9 @@ Lee primero [docs/planteamiento.md](docs/planteamiento.md), [docs/plan.md](docs/
 
 ## Estado
 
-Prueba técnica funcionando en local desde el 24 de diciembre; el detalle está en el [plan](docs/plan.md#estado-al-24-de-diciembre). La persona responsable autorizó esa instalación y ese código. No instales nada más, no descargues otros modelos ni amplíes `app/` hasta que lo pida.
+Al 24 de diciembre funcionan en local el bucle, las tarjetas para personas, las repeticiones del modelo y el envío a Sentry. El protocolo **no** está congelado y no ha participado nadie. El detalle está en el [plan](docs/plan.md#estado-al-24-de-diciembre).
+
+La persona responsable autorizó esa instalación y ese código, paso por paso. No instales nada más, no descargues otros modelos ni amplíes `app/` hasta que lo pida.
 
 ## Reglas que no se negocian
 
@@ -22,4 +24,5 @@ Prueba técnica funcionando en local desde el 24 de diciembre; el detalle está 
 - Una decisión con alternativas reales va en un ADR nuevo, con la [plantilla](docs/adr/plantilla.md). Un ADR aceptado no se reescribe: se reemplaza por otro.
 - Documentos de trabajo en español; código, nombres de archivos y artículo en inglés.
 - Respeta el límite de los servicios públicos de mapas: una petición por segundo.
+- Para probar las tarjetas usa siempre el alias `test`. `p1`, `p2`… son participantes reales y se guardan como resultados.
 - Si algo tarda o no convence, revisa los puntos de decisión del [plan](docs/plan.md) antes de ampliar el alcance.

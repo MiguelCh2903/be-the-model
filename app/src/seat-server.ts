@@ -8,7 +8,7 @@ import { readFileSync } from "node:fs";
 import { createServer, type IncomingMessage } from "node:http";
 import { join } from "node:path";
 import type { Context, Decision, Seat, Task } from "./types.ts";
-import { openToolbox } from "./tools.ts";
+import { inToolGroup, OMITTED_TOOLS, openToolbox } from "./tools.ts";
 import { MAX_DECISIONS, runTask } from "./loop.ts";
 import { flushTelemetry, startTelemetry } from "./telemetry.ts";
 import { APP_DIR, TASKS_DIR } from "./paths.ts";
@@ -20,9 +20,9 @@ if (!alias || !/^[a-z][a-z0-9-]{0,15}$/.test(alias)) {
 const PORT = Number(process.env.PORT ?? 8790);
 const ORIGIN = `http://127.0.0.1:${PORT}`;
 
-const tasks: Task[] = JSON.parse(readFileSync(join(TASKS_DIR, `${set}.json`), "utf8")).tasks;
+const tasks: Task[] = JSON.parse(readFileSync(join(TASKS_DIR, `${set}.json`), "utf8")).tasks.map(inToolGroup);
 const toolbox = await openToolbox();
-console.log(`Telemetry: ${startTelemetry(set)}`);
+console.log(`Telemetry: ${startTelemetry(tasks[0]!.set)}`);
 
 let waiting: { context: Context; turn: number; resolve: (decision: Decision) => void } | null = null;
 let running: Task | null = null;
@@ -44,7 +44,7 @@ async function start(task: Task) {
   running = task;
   turn = 0;
   try {
-    const run = await runTask({ task, seat, toolbox, attempt: 1, settings: { interface: "web page" } });
+    const run = await runTask({ task, seat, toolbox, attempt: 1, settings: { interface: "web page", omittedTools: OMITTED_TOOLS } });
     done.add(task.id);
     // The person is not told whether the answer was right: it would teach.
     lastOutcome = run.outcome;

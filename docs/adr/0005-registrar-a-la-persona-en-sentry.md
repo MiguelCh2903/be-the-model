@@ -1,6 +1,6 @@
 # ADR-0005: Cómo aparece la persona en Sentry
 
-- **Estado:** Propuesta. En local los spans salen como se previó; falta verlos en Sentry.
+- **Estado:** Propuesta. El 24 de diciembre se vio en Sentry una decisión de prueba: modelo `human`, sin tokens y con el costo vacío. Falta mirar el panel "Models" y el visto bueno.
 - **Fecha:** 2026-12-24
 
 ## Contexto

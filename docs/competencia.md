@@ -17,9 +17,28 @@ La mediana es de unas 1.340 palabras y 5 imágenes.
 
 **Dónde destacar:** video, datos reservados y una idea que no sea "gastaba demasiados tokens".
 
+## Qué modelos usan
+
+Segundo corte, también del 24 de diciembre: 626 publicaciones. DEV limitó la descarga, así que se leyeron completas 310 postulaciones: las más nuevas, las más antiguas y otras al azar. Cuenta menciones, y una postulación puede nombrar varios modelos.
+
+| Modelo | Postulaciones |
+|---|---|
+| Qwen | 89 (29 %) |
+| Gemini | 62 (20 %) |
+| Claude | 28 (9 %) |
+| GPT-OSS | 23 (7 %) |
+| DeepSeek | 23 (7 %) |
+
+- 116 (37 %) hablan de ejecutar el modelo en su equipo y 86 (28 %) mencionan modelos de 4B o menos.
+- Solo 2 mencionan `qwen3.5:4b`, el nuestro.
+- En los 626 títulos, 151 hablan de tokens y 72 de fallos silenciosos.
+
 ## El hueco
 
-- Nadie pone a una persona en el lugar del modelo.
+- Nadie pone a una persona en el lugar del modelo. El segundo corte tampoco encontró a nadie, ni en los 626 títulos ni en los 310 textos.
+- En esos 310 textos tampoco aparecen herramientas placebo (el plan B) ni un choque entre herramientas de servidores distintos.
+- **Nuestra diferencia no es que el lector juegue,** sino para qué: su decisión ayuda a saber si el fallo es del modelo o de la herramienta. Nightline ya deja elegir un tren y comparar con lo que pasó, pero no usa esa elección para diagnosticar.
+- **Tool Hospital** también usa OpenStreetMap con MCP: los mapas no nos distinguen; la persona sí.
 - Lo más cercano es [un agente que registra a la dueña o dueño de la tienda como herramienta](https://dev.to/teo_furlan/my-agents-trace-blamed-the-human-for-48-seconds-the-gpu-did-it-4lgc): el papel contrario. Conviene citarlo.
 - Fuera de DEV existen comparaciones con personas en pruebas de IA. **No hay que decir que somos los primeros.**
 
@@ -28,6 +47,7 @@ La mediana es de unas 1.340 palabras y 5 imágenes.
 | Postulación | Por qué importa |
 |---|---|
 | [Tool Hospital](https://dev.to/malbolged/my-agents-traces-said-its-tool-calls-worked-the-mcp-server-had-failed-115-of-115-446f) | Uso muy completo de Sentry; encontró dos fallos en una integración suya |
+| [Nightline](https://dev.to/lanterndelta/my-ai-agent-missed-a-train-by-314-minutes-every-call-succeeded-2jpj) | El lector toma la misma decisión que el modelo; muchos datos y muy verificable |
 | [Evidence incomplete](https://dev.to/wst2002rk/the-tool-said-evidence-incomplete-my-agent-answered-anyway-597b) | Rigor: datos reservados y tres versiones comparadas |
 | [AWS cleanup](https://dev.to/sarvar_04/i-gave-an-ai-agent-delete-rights-in-my-aws-account-it-went-for-prod-6-times-15d0) | Consecuencias reales y evidencia externa |
 | [Microwave](https://dev.to/kakeroth/my-phone-felt-the-microwave-running-my-agent-read-the-numbers-and-said-it-didnt-know-4a1c) | Historia física que se entiende en segundos |

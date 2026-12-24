@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Task } from "./types.ts";
 import { modelSeat } from "./seat-model.ts";
-import { openToolbox } from "./tools.ts";
+import { inToolGroup, OMITTED_TOOLS, openToolbox } from "./tools.ts";
 import { runTask } from "./loop.ts";
 import { flushTelemetry, startTelemetry } from "./telemetry.ts";
 import { TASKS_DIR } from "./paths.ts";
@@ -13,10 +13,10 @@ if (!model) throw new Error("Usage: node src/run-model.ts <model> [set] [attempt
 
 const NUM_CTX = Number(process.env.NUM_CTX ?? 32_768);
 const NUM_PREDICT = 8192;
-const tasks: Task[] = JSON.parse(readFileSync(join(TASKS_DIR, `${set}.json`), "utf8")).tasks;
+const tasks: Task[] = JSON.parse(readFileSync(join(TASKS_DIR, `${set}.json`), "utf8")).tasks.map(inToolGroup);
 const chosen = only ? tasks.filter((task) => only.split(",").includes(task.id)) : tasks;
 
-console.log(`Telemetry: ${startTelemetry(set)}`);
+console.log(`Telemetry: ${startTelemetry(tasks[0]!.set)}`);
 const { models } = await (await fetch("http://127.0.0.1:11434/api/tags")).json();
 const installed = models.find((entry: any) => entry.name === model);
 if (!installed) throw new Error(`${model} is not installed`);
@@ -35,7 +35,7 @@ try {
         toolbox,
         attempt,
         seat: modelSeat(settings),
-        settings: { ...settings, seedPerTurn: "seed * 1000 + turn", numGpu: 99, digest: installed.digest, quantization: installed.details?.quantization_level },
+        settings: { ...settings, omittedTools: OMITTED_TOOLS, seedPerTurn: "seed * 1000 + turn", numGpu: 99, digest: installed.digest, quantization: installed.details?.quantization_level },
       });
       total++;
       if (run.verdict?.correct) correct++;

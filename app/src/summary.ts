@@ -1,10 +1,16 @@
-/** node src/summary.ts [set] - counts straight from the result files. */
+/** node src/summary.ts [set] [attempt: 1] - counts straight from the result files. */
+import { createHash } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import type { RunRecord } from "./types.ts";
-import { RESULTS_DIR } from "./paths.ts";
+import type { RunRecord, Task } from "./types.ts";
+import { checkCall, isStumble, targetOfTask } from "./checks.ts";
+import { RESULTS_DIR, TASKS_DIR } from "./paths.ts";
 
-const root = join(RESULTS_DIR, process.argv[2] ?? "pilot");
+const set = process.argv[2] ?? "pilot";
+const root = join(RESULTS_DIR, set);
+const attempt = Number(process.argv[3] ?? 1);
+const { tasks, seed }: { tasks: Task[]; seed: number } = JSON.parse(readFileSync(join(TASKS_DIR, `${set.split("-without-")[0]}.json`), "utf8"));
+const targets = new Map(tasks.map((task) => [task.id, targetOfTask(task)]));
 const average = (values: number[]) => values.reduce((a, b) => a + b, 0) / values.length;
 
 for (const seat of readdirSync(root)) {
@@ -36,4 +42,30 @@ for (const seat of readdirSync(root)) {
   for (const [kind, cases] of [...kinds].sort((a, b) => b[1].length - a[1].length)) {
     console.log(`    ${cases.length}x ${kind}\n        e.g. ${cases[0]!.run.taskId} ${JSON.stringify(cases[0]!.step.call!.arguments).slice(0, 160)}`);
   }
+
+  // The same marks the spans carry, to compare with Sentry. Runs from before
+  // protocol 0.6 did not keep them, so they are worked out here.
+  const calls = runs.flatMap((run) => {
+    let decision = 0;
+    return run.steps.flatMap(({ decision: made, call, result, check }) => {
+      if (made) decision++;
+      return call && result ? [{ run, decision, tool: call.name, check: check ?? checkCall(targets.get(run.taskId) ?? {}, call, result) }] : [];
+    });
+  });
+  console.log("  tool.check");
+  for (const [kind, same] of [...Map.groupBy(calls, ({ tool, check }) => `${tool} ${check}`)].sort((a, b) => b[1].length - a[1].length)) {
+    console.log(`    ${same.length}x ${kind}`);
+  }
+  // Drawn by hash: the seed was fixed before the runs, and the id of a run is
+  // not known until it happens, so nobody can choose who comes first.
+  const drawn = ({ run, decision }: (typeof calls)[number]) => createHash("sha256").update(`${seed} ${run.runId} ${decision}`).digest("hex");
+  const inOrder = (some: typeof calls) => some.sort((a, b) => (drawn(a) < drawn(b) ? -1 : 1));
+  const show = ({ run, decision, tool, check }: (typeof calls)[number]) => console.log(`    ${run.taskId} ${tool} ${check}: decision ${decision} of ${run.runId}`);
+  const here = calls.filter(({ run }) => run.attempt === attempt);
+  const first = Map.groupBy(here.filter(({ check }) => isStumble(check)), ({ run, tool }) => `${run.taskId} ${tool}`);
+  console.log(`  ${first.size} candidates in attempt ${attempt}, as drawn: the first stumble with each tool in each task`);
+  inOrder([...first.values()].map(([call]) => call!)).forEach(show);
+  const clean = [...Map.groupBy(here, ({ run, decision }) => `${run.runId} ${decision}`).values()].filter((same) => same.every(({ check }) => check === "ok"));
+  console.log(`  ${clean.length} decisions without a stumble, as drawn; the first six`);
+  inOrder(clean.map(([call]) => call!)).slice(0, 6).forEach(show);
 }

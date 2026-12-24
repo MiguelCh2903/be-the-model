@@ -1,6 +1,6 @@
 # ADR-0002: Modelo local con Ollama, no de nube
 
-- **Estado:** Aceptada. El modelo exacto se confirma con las tareas piloto.
+- **Estado:** Aceptada. El modelo exacto lo fijó después el [ADR-0009](0009-modelo-de-las-pruebas.md): `qwen3.5:4b`.
 - **Fecha:** 2026-12-24
 
 ## Contexto

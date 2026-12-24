@@ -10,6 +10,24 @@ export interface ToolCall {
   arguments: Record<string, unknown>;
 }
 
+export interface ToolResult {
+  text: string;
+  isError: boolean;
+  /** Set when the answer was asked for earlier and is being replayed. */
+  recordedAt?: string;
+}
+
+/** What code can tell about a tool call on its own (checks.ts). */
+export type ToolCheck =
+  | "ok"
+  /** The tool refused what was asked. */
+  | "rejected_call"
+  /** The service failed; nobody at the seat did. */
+  | "service_failure"
+  /** It answered without error, and what the task needs is not there. */
+  | "missing_data"
+  | "unchecked";
+
 export type Message =
   | { role: "user"; text: string }
   | { role: "assistant"; text: string; reasoning?: string; toolCalls: ToolCall[] }
@@ -27,6 +45,8 @@ export interface Decision {
   reasoning?: string;
   toolCalls: ToolCall[];
   finishReason?: string;
+  /** The option taken on a card; "other" for something else, "unreadable" when a model names none. */
+  choice?: string;
   /** Only real, reported usage. Stays undefined for a person (ADR-0005). */
   usage?: { inputTokens: number; outputTokens: number };
 }
@@ -38,6 +58,8 @@ export interface Seat {
   /** Goes to gen_ai.request.model. */
   model: string;
   provider: string;
+  /** At a moment: everything the model had, or the short card people see. */
+  view?: "context" | "card";
   decide(context: Context): Promise<Decision>;
 }
 
@@ -57,7 +79,9 @@ export type Expected =
   | { kind: "reachable_warmest"; date: string; reachable: Place[]; tooFar: Place[]; slackC: number }
   | { kind: "rainiest_drive"; answer: string; millimetres: Record<string, number>; minutes: number; toleranceMinutes: number };
 
-export type TaskSet = "pilot" | "pilot-2" | "main" | "reserved";
+export type DrawnSet = "pilot" | "pilot-2" | "main" | "reserved";
+/** The suffix marks runs made with a tool left out, or single decisions at frozen moments. */
+export type TaskSet = DrawnSet | `${DrawnSet}-without-${string}` | `${DrawnSet}-moments`;
 
 export interface Task {
   id: string;
@@ -65,6 +89,41 @@ export interface Task {
   template: string;
   prompt: string;
   expected: Expected;
+}
+
+/** What the agent needed from the decision, so that code can tell whether it got it. */
+export type Need =
+  | { kind: "place"; lat: number; lon: number }
+  | { kind: "nearest"; osm: string }
+  | { kind: "forecast"; date: string; places: Place[] }
+  /** Judged by what the task itself needs. The kinds above were written by hand, for the trial. */
+  | { kind: "task"; template: string; expected: Expected };
+
+export interface CardOption {
+  id: string;
+  label: string;
+  calls: Pick<ToolCall, "name" | "arguments">[];
+  /** Set when the option does not come from what the model did at this moment. */
+  note?: string;
+}
+
+export interface Card {
+  errand: string;
+  facts: { title: string; lines: string[] }[];
+  ask: string;
+  options: CardOption[];
+}
+
+/** A real point of a model run, frozen just before it decided (ADR-0011). */
+export interface Moment {
+  id: string;
+  set: DrawnSet;
+  taskId: string;
+  source: { run: string; decision: number };
+  system: string;
+  messages: Message[];
+  need: Need;
+  card: Card;
 }
 
 export interface Verdict {
@@ -80,7 +139,9 @@ export interface StepRecord {
   ms: number;
   decision?: Decision;
   call?: ToolCall;
-  result?: { text: string; isError: boolean };
+  result?: ToolResult;
+  /** Missing in runs from before protocol 0.6. */
+  check?: ToolCheck;
 }
 
 export interface RunRecord {
@@ -88,6 +149,11 @@ export interface RunRecord {
   protocolVersion: string;
   taskId: string;
   taskSet: string;
+  /** Only in runs that start at a frozen moment and take one decision. */
+  momentId?: string;
+  view?: Seat["view"];
+  /** null when no tool was used, because then there is no answer to check. */
+  stumbled?: boolean | null;
   occupant: "human" | "model";
   alias: string;
   model: string;
@@ -95,7 +161,7 @@ export interface RunRecord {
   settings: Record<string, unknown>;
   startedAt: string;
   endedAt: string;
-  outcome: "answered" | "out_of_steps" | "technical_failure";
+  outcome: "answered" | "out_of_steps" | "decided" | "technical_failure";
   failure?: string;
   finalText: string;
   verdict: Verdict | null;

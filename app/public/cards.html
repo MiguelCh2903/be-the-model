@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Asistente de viaje</title>
+<style>
+:root { color-scheme:light dark; --bg:#f4f5f1; --card:#fff; --ink:#17211d; --soft:#56635d; --line:#d2d9d4; --you:#1b6a53; --focus:#b4551d }
+@media (prefers-color-scheme:dark) { :root { --bg:#131816; --card:#1c2320; --ink:#e8edea; --soft:#a0ada6; --line:#35403b; --you:#68c5a5; --focus:#ea9a62 } }
+* { box-sizing:border-box }
+body { margin:0; background:var(--bg); color:var(--ink); font:17px/1.5 system-ui,"Segoe UI",sans-serif }
+main { max-width:660px; margin:0 auto; padding:32px 20px 72px }
+h1 { font-size:32px; line-height:1.15; letter-spacing:-.01em; margin:0 0 12px; text-wrap:balance }
+h2 { font-size:25px; line-height:1.25; margin:24px 0 14px; text-wrap:balance }
+h1:focus, h2:focus { outline:none }
+p { margin:0 0 12px }
+.soft { color:var(--soft) }
+.steps { display:flex; gap:6px; margin-bottom:22px }
+.steps i { flex:1; height:4px; border-radius:2px; background:var(--line) }
+.steps i.on { background:var(--you) }
+.errand { font-size:19px; margin:0 0 16px }
+.facts { margin:0; padding:14px 18px; background:var(--card); border:1px solid var(--line); border-radius:10px }
+.facts dt { font-size:14px; color:var(--soft) }
+.facts dd { margin:0 0 10px }
+.facts dd:last-child { margin:0 }
+.facts ul { margin:4px 0 0; padding-left:20px }
+.options { display:grid; gap:10px }
+button { font:inherit; color:inherit; cursor:pointer }
+button:disabled { cursor:default; opacity:.6 }
+.option { width:100%; min-height:56px; padding:12px 18px; text-align:left; font-weight:600; background:var(--card); border:2px solid var(--line); border-radius:10px }
+.option:not(:disabled):hover { border-color:var(--you) }
+.main { font-weight:600; padding:12px 24px; border:0; border-radius:10px; background:var(--you); color:var(--bg) }
+.link { padding:10px 0; border:0; background:none; color:var(--soft); text-decoration:underline; text-underline-offset:3px }
+:focus-visible { outline:3px solid var(--focus); outline-offset:2px }
+.other { display:flex; gap:10px; margin-top:10px }
+.other input { flex:1; min-width:0; padding:10px 14px; font:inherit; color:inherit; background:var(--card); border:2px solid var(--line); border-radius:10px }
+details { margin-top:14px } summary { cursor:pointer; color:var(--soft); font-size:15px }
+pre { max-height:420px; overflow:auto; margin:8px 0 0; padding:12px; white-space:pre-wrap; overflow-wrap:anywhere; font:13px/1.5 Consolas,ui-monospace,monospace; background:var(--card); border:1px solid var(--line); border-radius:8px }
+.moral { font-size:19px; font-weight:600 }
+.agree { display:flex; gap:10px; align-items:flex-start; margin:18px 0 } .agree input { width:20px; height:20px; margin:3px 0 0; accent-color:var(--you) }
+@media (max-width:480px) { h1 { font-size:27px } h2 { font-size:22px } }
+</style>
+</head>
+<body>
+<main id="app" aria-live="polite"></main>
+<script>
+const app = document.getElementById("app");
+const el = (tag, props = {}, ...children) => { const n = Object.assign(document.createElement(tag), props); n.append(...children.filter(Boolean)); return n; };
+const show = (...nodes) => { app.replaceChildren(...nodes); scrollTo(0, 0); app.querySelector("[tabindex='-1']")?.focus(); };
+const heading = (tag, text) => el(tag, { textContent: text, tabIndex: -1 });
+
+async function send(path, body = {}) {
+  for (const control of app.querySelectorAll("button,input")) control.disabled = true;
+  try {
+    const response = await fetch(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+    const state = await response.json();
+    if (state.error) throw new Error(state.error);
+    return state;
+  } catch {
+    trouble();
+  }
+}
+
+async function advance(state) {
+  if (!state) return;
+  if (state.failed) return trouble();
+  if (state.card) return card(state);
+  if (state.done >= state.total) return end();
+  advance(await send("/next"));
+}
+
+function intro(state) {
+  const agree = el("input", { type: "checkbox", onchange: () => (start.disabled = !agree.checked) });
+  const start = el("button", { className: "main", textContent: state.done ? "Continuar" : "Empezar", disabled: true, onclick: () => advance(state) });
+  show(
+    heading("h1", "Vas a hacer el papel de una inteligencia artificial"),
+    el("p", { className: "errand", textContent: `Son ${state.total - state.done} decisiones cortas de un asistente de viaje. Elige lo que harías de verdad: no hace falta saber de IA.` }),
+    el("p", { textContent: "Guardaremos lo que elijas o escribas en esta página y cuánto tardas, con un alias y sin tu nombre. Se publicará en un artículo." }),
+    el("p", { textContent: "No escribas datos personales ni busques nada fuera de esta página. Puedes parar cuando quieras. Al final te contamos qué estábamos probando." }),
+    el("label", { className: "agree" }, agree, el("span", { textContent: "Soy mayor de edad, lo he leído y quiero participar." })),
+    start,
+  );
+}
+
+function card({ total, done, card }) {
+  const choose = async (choice, text) => advance(await send("/decide", { choice, text }));
+  const other = el("div", {}, el("button", { className: "link", textContent: "Haría otra cosa", onclick: () => {
+    const input = el("input", { ariaLabel: "¿Qué harías?", placeholder: "¿Qué harías?", maxLength: 200, required: true });
+    const form = el("form", { className: "other" }, input, el("button", { className: "main", textContent: "Enviar" }));
+    form.onsubmit = (event) => { event.preventDefault(); if (input.value.trim()) choose("other", input.value.trim()); };
+    other.replaceChildren(form);
+    input.focus();
+  } }));
+  show(
+    el("div", { className: "steps", role: "img", ariaLabel: `Decisión ${done + 1} de ${total}` }, ...Array.from({ length: total }, (_, i) => el("i", { className: i <= done ? "on" : "" }))),
+    el("p", { className: "errand", textContent: card.errand }),
+    el("dl", { className: "facts" }, ...card.facts.flatMap(({ title, lines }) => [el("dt", { textContent: title }), el("dd", {}, lines.length === 1 ? lines[0] : el("ul", {}, ...lines.map((line) => el("li", { textContent: line }))))])),
+    heading("h2", card.ask),
+    el("div", { className: "options" }, ...card.options.map(({ id, label }) => el("button", { className: "option", textContent: label, onclick: () => choose(id) }))),
+    other,
+    el("details", {}, el("summary", { textContent: "Ver toda la información, sin resumir" }), el("pre", { textContent: everything(card.context) })),
+  );
+}
+
+/** The model's exact input, laid out to be read. */
+function everything({ system, messages, tools }) {
+  const said = messages.map((m) =>
+    m.role === "user" ? `ENCARGO\n${m.text}`
+    : m.role === "tool" ? `RESPUESTA DE ${m.name}\n${m.text}`
+    : ["LO QUE YA HICISTE", m.reasoning && `Pensaste: ${m.reasoning.trim()}`, m.text, ...m.toolCalls.map((c) => `Usaste ${c.name} ${JSON.stringify(c.arguments)}`)].filter(Boolean).join("\n"));
+  const offered = tools.map((t) => `${t.name}\n${t.description}\n${JSON.stringify(t.inputSchema, null, 1)}`);
+  return [`INSTRUCCIONES\n${system}`, ...said, `HERRAMIENTAS DISPONIBLES (${tools.length})`, ...offered].join("\n\n");
+}
+
+function end() {
+  show(
+    heading("h1", "Eso es todo. ¡Gracias!"),
+    el("p", { className: "errand", textContent: "Esto es lo que estábamos probando." }),
+    el("p", { textContent: "Una IA tomó estas mismas decisiones y en algunas se equivocó. Lo habitual es culpar a la IA y pagar una más grande." }),
+    el("p", { textContent: "Pero en un examen, si falla toda la clase, lo más probable es que la pregunta esté mal escrita. Tú eres parte de la clase: tus decisiones ayudan a saber si falla la IA o las herramientas que le dieron." }),
+    el("p", { className: "moral", textContent: "Si las personas también tropiezan, no hay que cambiar de IA: hay que arreglar la herramienta." }),
+    el("p", { className: "soft", textContent: "Por favor, no se lo cuentes a quien todavía vaya a participar. Si quieres que borremos tus respuestas, dilo antes de que se publique el artículo." }),
+  );
+}
+
+function trouble() {
+  show(heading("h1", "Algo falló de nuestro lado"), el("p", { className: "errand", textContent: "No es culpa tuya. Avisa a quien te invitó." }));
+}
+
+fetch("/state").then((r) => r.json()).then((state) => (state.failed ? trouble() : state.card ? card(state) : state.done >= state.total ? end() : intro(state)), trouble);
+</script>
+</body>
+</html>

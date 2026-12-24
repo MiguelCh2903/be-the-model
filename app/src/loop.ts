@@ -2,13 +2,14 @@ import { randomUUID } from "node:crypto";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import * as Sentry from "@sentry/node";
-import type { Context, Message, RunRecord, Seat, StepRecord, Task } from "./types.ts";
+import type { Context, Message, Moment, RunRecord, Seat, StepRecord, Task } from "./types.ts";
 import type { Toolbox } from "./tools.ts";
 import { AGENT_NAME, decisionParts, toolDefinitions, toParts } from "./telemetry.ts";
 import { verify } from "./verify.ts";
+import { checkCall, decisionStumbled, targetOfNeed, targetOfTask } from "./checks.ts";
 import { RESULTS_DIR } from "./paths.ts";
 
-export const PROTOCOL_VERSION = "0.3";
+export const PROTOCOL_VERSION = "1.0";
 export const MAX_DECISIONS = 15;
 
 export function systemPrompt(now: Date): string {
@@ -21,25 +22,32 @@ export function systemPrompt(now: Date): string {
   ].join("\n");
 }
 
-/** One task, one occupant. This file never asks who is deciding. */
-export async function runTask(options: {
-  task: Task;
-  seat: Seat;
-  toolbox: Toolbox;
-  attempt: number;
-  settings: Record<string, unknown>;
-}): Promise<RunRecord> {
-  const { task, seat, toolbox, attempt, settings } = options;
+/**
+ * One task, one occupant. This file never asks who is deciding.
+ * With a moment, it starts where the model's run was frozen and takes one decision.
+ */
+export async function runTask(
+  options: ({ task: Task; moment?: undefined } | { task: Pick<Task, "id" | "set" | "prompt">; moment: Moment }) & {
+    seat: Seat;
+    toolbox: Toolbox;
+    attempt: number;
+    settings: Record<string, unknown>;
+    resultsDir?: string;
+  },
+): Promise<RunRecord> {
+  const { task, moment, seat, toolbox, attempt, settings, resultsDir = RESULTS_DIR } = options;
   const startedAt = new Date();
-  const runId = `${task.id}-${seat.alias.replace(/[^\w.-]+/g, "-")}-a${attempt}-${randomUUID().slice(0, 8)}`;
-  const messages: Message[] = [{ role: "user", text: task.prompt }];
-  const context: Context = { system: systemPrompt(startedAt), tools: toolbox.definitions, messages };
+  const runId = `${moment ? `${moment.id}-${seat.view}` : task.id}-${seat.alias.replace(/[^\w.-]+/g, "-")}-a${attempt}-${randomUUID().slice(0, 8)}`;
+  const messages: Message[] = moment ? structuredClone(moment.messages) : [{ role: "user", text: task.prompt }];
+  const context: Context = { system: moment?.system ?? systemPrompt(startedAt), tools: toolbox.definitions, messages };
   const steps: StepRecord[] = [];
   const usage = { inputTokens: 0, outputTokens: 0 };
   let sawUsage = false;
-  let outcome: RunRecord["outcome"] = "out_of_steps";
+  let outcome: RunRecord["outcome"] = moment ? "decided" : "out_of_steps";
   let failure: string | undefined;
   let finalText = "";
+  let missed: boolean | null = null;
+  const target = options.moment ? targetOfNeed(options.moment.need) : targetOfTask(options.task);
 
   const seatAttributes = {
     // Written on every span: Sentry.setConversationId() needs an integration that
@@ -51,6 +59,8 @@ export async function runTask(options: {
     "seat.alias": seat.alias,
     "task.id": task.id,
     "task.set": task.set,
+    "task.attempt": attempt,
+    ...(moment ? { "moment.id": moment.id, "seat.view": seat.view } : {}),
     "protocol.version": PROTOCOL_VERSION,
   };
 
@@ -69,7 +79,10 @@ export async function runTask(options: {
       },
       async (agentSpan) => {
         try {
-          for (let turn = 0; turn < MAX_DECISIONS; turn++) {
+          for (let turn = 0; turn < (moment ? 1 : MAX_DECISIONS); turn++) {
+            // With the conversation id, this is all it takes to go from a span to
+            // the point of the run to freeze. A moment keeps the number it came with.
+            const position = { "decision.number": moment ? moment.source.decision : turn + 1 };
             const decision = await timed(steps, "decision", (step) =>
               Sentry.startSpan(
                 {
@@ -77,6 +90,7 @@ export async function runTask(options: {
                   name: `chat ${seat.model}`,
                   attributes: {
                     ...seatAttributes,
+                    ...position,
                     "gen_ai.operation.name": "chat",
                     "gen_ai.request.model": seat.model,
                     "gen_ai.system_instructions": context.system,
@@ -91,6 +105,7 @@ export async function runTask(options: {
                     "gen_ai.response.model": seat.model,
                     "gen_ai.output.messages": JSON.stringify([{ role: "assistant", parts: decisionParts(made) }]),
                   });
+                  if (made.choice) span.setAttribute("seat.choice", made.choice);
                   if (made.finishReason) {
                     span.setAttribute("gen_ai.response.finish_reasons", JSON.stringify([made.finishReason]));
                   }
@@ -130,6 +145,7 @@ export async function runTask(options: {
                     name: `execute_tool ${call.name}`,
                     attributes: {
                       ...seatAttributes,
+                      ...position,
                       "gen_ai.operation.name": "execute_tool",
                       "gen_ai.tool.name": call.name,
                       "gen_ai.tool.type": "function",
@@ -141,9 +157,14 @@ export async function runTask(options: {
                     const output = await toolbox.call(call);
                     step.result = output;
                     span.setAttribute("gen_ai.tool.call.result", output.text);
+                    // A replayed answer takes no time, and the trace must say why.
+                    if (output.recordedAt) span.setAttribute("tool.recorded_at", output.recordedAt);
+                    step.check = checkCall(target, call, output);
+                    span.setAttribute("tool.check", step.check);
+                    // Missing data is not marked as an error: the tool did not give one.
                     if (output.isError) {
-                      span.setAttribute("error.type", "tool_error");
-                      span.setStatus({ code: 2, message: "internal_error" });
+                      span.setAttribute("error.type", step.check);
+                      span.setStatus({ code: 2, message: step.check === "rejected_call" ? "invalid_argument" : "unavailable" });
                     }
                     return output;
                   },
@@ -159,11 +180,16 @@ export async function runTask(options: {
           agentSpan.setAttribute("error.type", "technical_failure");
         }
 
-        const checked = outcome === "technical_failure" ? null : await verify(task, finalText);
+        const decision = steps[0]?.decision;
+        const used = steps.flatMap(({ call, result }) => (call && result ? [{ call, result }] : []));
+        // A single decision has no final answer to verify, only what it brought back.
+        if (moment && outcome === "decided") missed = decisionStumbled(moment.need, used);
+        const checked = options.moment || outcome === "technical_failure" ? null : await verify(options.task, finalText);
         agentSpan.setAttribute(
           "gen_ai.output.messages",
-          JSON.stringify([{ role: "assistant", parts: [{ type: "text", content: finalText }] }]),
+          JSON.stringify([{ role: "assistant", parts: moment && decision ? decisionParts(decision) : [{ type: "text", content: finalText }] }]),
         );
+        if (missed !== null) agentSpan.setAttribute("moment.stumbled", missed);
         agentSpan.setAttribute("task.outcome", outcome);
         if (checked) agentSpan.setAttribute("task.correct", checked.correct);
         return checked;
@@ -177,6 +203,7 @@ export async function runTask(options: {
     protocolVersion: PROTOCOL_VERSION,
     taskId: task.id,
     taskSet: task.set,
+    ...(moment ? { momentId: moment.id, view: seat.view, stumbled: missed } : {}),
     occupant: seat.occupant,
     alias: seat.alias,
     model: seat.model,
@@ -195,7 +222,7 @@ export async function runTask(options: {
     prompt: task.prompt,
     steps,
   };
-  const dir = join(RESULTS_DIR, task.set, seat.alias.replace(/[^\w.-]+/g, "-"));
+  const dir = join(resultsDir, task.set, seat.alias.replace(/[^\w.-]+/g, "-"));
   mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, `${runId}.json`), `${JSON.stringify(record, null, 2)}\n`);
   return record;

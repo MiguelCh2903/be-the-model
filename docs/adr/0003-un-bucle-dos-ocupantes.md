@@ -23,7 +23,7 @@ Un único bucle propio y pequeño. Pide decisiones a una interfaz llamada **sill
 
 - La comparación es limpia y las trazas tienen la misma forma.
 - Hay que instrumentar a mano, cosa que Sentry documenta.
-- La página debe mostrar exactamente el texto que recibe el modelo, aunque sea feo. Embellecerlo sería una ventaja injusta.
+- La página debe mostrar exactamente el texto que recibe el modelo, aunque sea feo. Embellecerlo sería una ventaja injusta. **Cambia con el [ADR-0011](0011-decisiones-en-tarjetas.md):** la tarjeta resume, el texto íntegro queda a un clic y el modelo también responde la tarjeta.
 
 ## Cuándo revisarla
 

@@ -25,7 +25,22 @@ export function startTelemetry(environment: string): "sentry" | "local file" {
     // never under a person, and the two traces must keep the same shape.
     defaultIntegrations: false,
   };
-  if (!dsn) {
+  if (dsn) {
+    // The SDK drops what it cannot deliver without a word, and a session cannot be repeated.
+    options.transport = (transportOptions) => {
+      const transport = Sentry.makeNodeTransport(transportOptions);
+      return {
+        ...transport,
+        async send(envelope) {
+          const answer = await Promise.resolve(transport.send(envelope)).catch(() => ({ statusCode: undefined }));
+          if (answer.statusCode !== 200) {
+            console.warn(`Sentry did NOT take a trace (${answer.statusCode ?? "no answer"}). The result file is still saved.`);
+          }
+          return answer;
+        },
+      };
+    };
+  } else {
     const dir = join(APP_DIR, ".local");
     mkdirSync(dir, { recursive: true });
     const file = join(dir, "envelopes.ndjson");

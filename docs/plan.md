@@ -6,10 +6,12 @@ Horas de Lima. El cierre es el **28 de diciembre a las 2:59 a. m.**
 
 | Día | Resultado al terminar |
 |---|---|
-| **Jue 24** | Planteamiento aprobado, programas instalados, prueba técnica superada, silla lista, protocolo 1.0 congelado |
-| **Vie 25** | Sesiones con participantes; el modelo hace las mismas tareas; primera comparación |
-| **Sáb 26** | Un arreglo, prueba con tareas reservadas, capturas, video y borrador |
+| **Jue 24** | Tarjetas conectadas al bucle y a Sentry, primera decisión de una persona vista allí, protocolo 1.0 congelado |
+| **Vie 25** | El modelo hace las tareas principales, se eligen los momentos con la regla y empiezan las sesiones con quien pueda, porque es Navidad |
+| **Sáb 26** | Últimas sesiones por la mañana, un arreglo, prueba con tareas reservadas, capturas, video y borrador |
 | **Dom 27** | Revisión, publicación antes de las 18:00 y comprobación de enlaces |
+
+**Ojo con la hora.** Los momentos solo se pueden repetir con todo el contexto el mismo día UTC en que el modelo hizo las tareas, porque «7 días de pronóstico» cambia de fechas. En Lima ese día termina a las **19:00**. Las tareas, el congelado y las repeticiones del viernes deben acabar antes de esa hora.
 
 El margen entre las 18:00 del domingo y el cierre es para imprevistos, no para funciones nuevas.
 
@@ -17,57 +19,70 @@ El margen entre las 18:00 del domingo y el cierre es para imprevistos, no para f
 
 | Cuándo | Pregunta | Si la respuesta es no |
 |---|---|---|
-| **P1.** Jue 24 | ¿La [prueba técnica](arquitectura.md#primera-prueba-técnica) cumple sus cuatro puntos? | Cambiar la pieza que falla; si Sentry no admite a la persona como modelo, usar un nombre de agente distinto |
-| **P2.** Jue 24 | ¿El modelo acierta entre 2 y 5 de las 6 tareas piloto? | Subir o bajar la dificultad, o cambiar de modelo, antes de congelar |
-| **P3.** Vie 25, noche | ¿Hay al menos una divergencia o un fallo compartido que merezca contarse? | Pasar al plan B |
+| **P1.** Jue 24 | ¿La [prueba técnica](arquitectura.md#primera-prueba-técnica) cumple sus cuatro puntos? | **Cerrado:** sí, los cuatro |
+| **P2.** Jue 24 | ¿El modelo acierta entre 2 y 5 de las 6 tareas piloto? | **Cerrado:** no. Se mantienen modelo y tareas, y se comparan decisiones sueltas ([ADR-0011](adr/0011-decisiones-en-tarjetas.md)) |
+| **P3.** Vie 25, noche | ¿Hay al menos un momento en que la comparación con personas señale qué arreglar? | Pasar al plan B |
 | **P4.** Sáb 26, noche | ¿El arreglo funcionó en las tareas reservadas? | Publicar el resultado negativo con su explicación |
 
 **Plan B: herramientas placebo.** El mismo agente recibe herramientas de apoyo reales y otras vacías con la misma forma, para medir cuáles ayudan. Quedó segunda en ambas evaluaciones y reutiliza el bucle, las tareas y la instrumentación.
 
 ## Estado al 24 de diciembre
 
-**En pausa** por decisión de la persona responsable, después del segundo piloto.
+**En marcha.** La persona responsable probó las tarjetas, le gustaron y eligió seguir con ellas ([ADR-0011](adr/0011-decisiones-en-tarjetas.md)). Ya están en `app/`, usan el mismo bucle que el modelo y llegan a Sentry ([cómo abrirlas](../app/README.md#usar)). Por ahora solo tienen los tres momentos de ensayo.
 
-- **P1, a medias.** Faltan los dos puntos que dependen de ver las trazas en Sentry.
-- **P2, la respuesta es no.** Los tres modelos aciertan casi todo en el primer piloto ([ADR-0009](adr/0009-modelo-de-las-pruebas.md)) y `qwen3.5:4b` resuelve también las 6 tareas de varios pasos ([segundo piloto](experimento.md#tareas)).
+- **P1, cumplido.** Sentry recibe trazas de los dos ocupantes. Del modelo, una tarea completa y 120 decisiones sueltas. De la silla humana, una sola decisión de prueba, que pulsó el asistente de IA. **Todavía no ha decidido ninguna persona.**
+- **Sentry ya señala dónde tropezó el agente,** también cuando la herramienta no dio error ([ADR-0012](adr/0012-los-momentos-salen-de-sentry.md)). Comprobado en el entorno `test` con dos tareas y tres repeticiones de la farmacia: la consulta y los archivos coinciden. Los pilotos nunca llegaron a Sentry, así que las primeras trazas que cuentan serán las de las tareas principales.
+- **Modelo medido en tres momentos de ensayo.** Tropieza en el pronóstico y en la farmacia, y menos cuando ve la tarjeta ([resultado](experimento.md#ensayo-del-24-de-diciembre)).
+- **P2, cerrado.** El modelo termina resolviendo todas las tareas, así que no se comparan aciertos finales, sino en qué decisiones tropieza. Se retira la recomendación de usar un modelo más pequeño.
+- **Prueba sin `geocoding`, hecha.** La confusión entre las dos herramientas pasó de 24 llamadas a ninguna, pero el modelo acierta lo mismo ([resultado](experimento.md#tareas)). Sirve como hallazgo secundario, no como historia principal.
+- **Pista principal: `weather_forecast`.** En los pilotos falla en más de una de cada cuatro llamadas. En el ensayo, el modelo tropezó en 17 de 20 intentos: 8 trajeron el clima de hoy sin aviso y 6 dieron error porque no se explica qué fechas van juntas. **Aclarar solo las fechas no bastaría como arreglo.** La persona lee las mismas descripciones y podría tropezar igual.
 
-**Decisión abierta: qué ajustar antes de congelar**
-
-| Opción | Qué implica |
-|---|---|
-| Modelo más pequeño (recomendada) | Descargar `qwen3.5:2b` y repetir las mismas seis tareas, sin cambiarlas |
-| Comparar los pasos | Seguir con `qwen3.5:4b` y contar intentos y pasos, no solo tareas. Cambia la regla de diagnóstico |
-| Primero Sentry | Conectar el proyecto y revisar las trazas antes de decidir |
-
-No se recomienda endurecer más las tareas hasta que el modelo falle: se acercaría a provocar el fallo.
+**Las tareas principales se corren con las 12 herramientas originales**, también `geocoding`. El arreglo se elige después de comparar a las personas con el modelo y se prueba con las tareas reservadas.
 
 **Falta para congelar el protocolo 1.0**
-- [ ] Elegir una de las opciones anteriores
+- [x] Conectar las tarjetas al bucle y revisar en Sentry una decisión de prueba
+- [x] Hacer que el modelo repita un momento 20 veces y responda también la tarjeta
+- [ ] Confirmar que las personas se comparan con el modelo en tarjeta, y no con el que tuvo todo el contexto
+- [ ] Dar el visto bueno a la [regla que elige los momentos](experimento.md#cómo-se-eligen), ya escrita, y decidir cómo se cuentan las respuestas libres: hoy quedan sin veredicto
+- [ ] Decidir cuántas tarjetas ve cada persona y comprobar cuánto tarda
 - [ ] Decidir el idioma de los encargos: el español ayuda a los participantes, pero el jurado vería las capturas en español
+- [ ] Cambiar el formato `RESPUESTA: <…>` de los encargos, porque Sentry oculta lo que va entre `<` y `>`
 - [ ] Definir las plantillas de los grupos principal y reservado (12 tareas cada uno) y sortearlos
+- [ ] Decidir cómo se mide el arreglo en los mismos momentos si se hace otro día: el sábado se podrán repetir con la tarjeta, pero no con todo el contexto
 - [ ] Guardar el protocolo y las huellas en `experiment/protocol/`
+
+**Falta programar**, y necesita autorización
+- [x] **Encontrar los momentos en Sentry.** Cada llamada lleva una marca con lo que el código comprobó, y una consulta da la ejecución y la decisión ([ADR-0012](adr/0012-los-momentos-salen-de-sentry.md))
+- [ ] **Preparar las tarjetas.** El resumen, las opciones y el dato que hacía falta se siguen escribiendo a mano
+- [ ] **Probar un arreglo.** No hay forma de cambiar la descripción de una herramienta sin tocar el servidor original
+- [ ] **La demo pública** para el jurado
 
 ## Riesgos
 
 | Riesgo | Probabilidad | Respuesta |
 |---|---|---|
-| Persona y modelo hacen casi lo mismo | Media | P3 y plan B |
-| Parece un truco simpático sin consecuencias | Media | El arreglo guiado por la comparación es obligatorio en el artículo |
-| Pocos participantes por las fiestas | Media | Con 2 personas a ciegas sigue siendo válido si se declara |
+| Las personas no tropiezan donde el modelo | Media | También es un diagnóstico: se empieza por el modelo o sus instrucciones |
+| Ningún momento señala nada claro | Media | P3 y plan B |
+| La tarjeta da pistas que el modelo no tuvo | **Confirmado** | Pasó en el ensayo. Las personas se comparan con el modelo en tarjeta y se declara la diferencia |
+| La regla de elegir momentos no cabe en el viernes | Media | Ya solo se repiten las decisiones que tropezaron: unos 20 minutos en vez de dos horas (estimación). Lo que más tarda ahora es escribir las tarjetas a mano |
+| Un arreglo de una frase no alcanza | Media | Describir el cambio completo antes de probarlo y publicar el resultado aunque no mejore |
+| No se entiende para qué sirve la silla | **Alta** | Ya pasó con la persona responsable. El artículo explica el porqué antes que el cómo, y termina con un arreglo medido |
+| Pocos participantes por las fiestas | Media | Las tarjetas piden mucho menos tiempo. Bastan 2 personas a ciegas si se declara. Si no hay ninguna el sábado a mediodía, plan B |
+| Faltan capturas o muestran conteos incompletos | Media | Sentry ya recibe trazas. Falta tomar las capturas, y nunca mientras la vista diga «Estimated» |
 | Los servicios públicos de mapas fallan o limitan | Media | Una petición por segundo, guardar respuestas y repetir solo lo afectado |
 | El modelo no cabe bien en 8 GB | Baja | Bajar de tamaño según el [ADR-0002](adr/0002-modelo-local.md) |
 | Alcance de más | Alta | Lo que no esté en el [planteamiento](planteamiento.md#dentro-del-alcance) no entra |
 
 ## Lo que necesito de ti
 
-**Para empezar a desarrollar**
-- [ ] Revisar las decisiones marcadas como *Propuesta* en los [ADR](adr/README.md)
+**Cuanto antes**
+- [ ] Revisar las decisiones marcadas como *Propuesta* en los [ADR](adr/README.md): de la 0003 a la 0008
 - [x] Autorizar la instalación de la tabla de abajo
-- [ ] Crear una cuenta en [Sentry](https://sentry.io/signup/) (el plan gratuito basta) y un proyecto de Node.js
+- [x] **Primero:** crear una cuenta en [Sentry](https://sentry.io/signup/) (el plan gratuito basta) y un proyecto de Node.js
 - [ ] Tener una cuenta en [DEV](https://dev.to/)
 
 **Para el viernes 25**
-- [ ] Invitar de 3 a 5 adultos, 20 minutos cada uno, **sin contarles de qué trata**
+- [ ] Invitar a 5 adultos o más, 2 como mínimo, unos minutos cada uno, **sin contarles de qué trata ni para qué sirve** hasta que terminen, y sin mostrarles las tarjetas de prueba
 
 **Antes de publicar**
 - [ ] Confirmar que participar no incumple ninguna política de tu empleador

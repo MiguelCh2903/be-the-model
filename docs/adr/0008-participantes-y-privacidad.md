@@ -18,7 +18,7 @@ Las decisiones de los participantes se envían a Sentry y se publican. Probablem
 
 **Aviso propuesto**
 
-> Vas a hacer el papel de una inteligencia artificial durante unos 20 minutos. Guardaremos lo que escribas en esta página y cuánto tardas, con un alias y sin tu nombre. Se publicará en un artículo. No escribas datos personales. Puedes parar cuando quieras. Al final te contamos qué estábamos probando.
+> Vas a hacer el papel de una inteligencia artificial durante unos minutos. Guardaremos lo que elijas o escribas en esta página y cuánto tardas, con un alias y sin tu nombre. Se publicará en un artículo. No escribas datos personales. Puedes parar cuando quieras. Al final te contamos qué estábamos probando.
 
 ## Alternativas
 

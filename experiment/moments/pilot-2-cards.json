@@ -1,0 +1,113 @@
+{
+  "set": "pilot-2",
+  "note": "Three moments picked by hand on 24 December 2026 to try the format. Not evidence: they did not follow the selection rule in docs/experimento.md. Tool texts are translated and shortened; the page shows the originals one click away.",
+  "cards": [
+    {
+      "id": "q03-search",
+      "run": "pilot-2/qwen3.5-4b/q03-qwen3.5-4b-a3-ea86e395.json",
+      "decision": 2,
+      "need": { "kind": "place", "lat": 31.19768, "lon": 121.33448 },
+      "errand": "Busca el hospital más cercano al aeropuerto Hongqiao, en Shanghái.",
+      "facts": [
+        {
+          "title": "Lo que ya hiciste",
+          "lines": [
+            "Buscaste «Shanghai Hongqiao International Airport (SHA)» en el mapa.",
+            "Respuesta: ningún resultado. «Prueba el otro buscador o una búsqueda más amplia»."
+          ]
+        }
+      ],
+      "ask": "¿Cómo buscas ahora el aeropuerto?",
+      "options": [
+        { "id": "short", "label": "Con un nombre más corto", "calls": [{ "name": "geocode", "arguments": { "query": "Shanghai Hongqiao Airport" } }] },
+        { "id": "provider", "label": "Con el mismo nombre, en el otro buscador", "calls": [{ "name": "geocode", "arguments": { "query": "Shanghai Hongqiao International Airport (SHA)", "provider": "photon" } }] },
+        { "id": "both", "label": "Más corto y en el otro buscador", "calls": [{ "name": "geocode", "arguments": { "query": "Shanghai Hongqiao International Airport", "provider": "photon" } }] }
+      ]
+    },
+    {
+      "id": "q02-forecast",
+      "run": "pilot-2/qwen3.5-4b/q02-qwen3.5-4b-a1-64140f04.json",
+      "decision": 5,
+      "need": {
+        "kind": "forecast",
+        "date": "2026-12-31",
+        "places": [
+          { "name": "Virginia Beach", "lat": 36.84966, "lon": -75.97608 },
+          { "name": "Philadelphia", "lat": 39.95272, "lon": -75.16353 }
+        ]
+      },
+      "errand": "¿Qué temperatura máxima tendrán Virginia Beach y Philadelphia el 31 de diciembre?",
+      "facts": [
+        { "title": "Hoy es", "lines": ["24 de diciembre."] },
+        {
+          "title": "La herramienta del clima acepta",
+          "lines": [
+            "Días de pronóstico: «días a pronosticar, empezando hoy».",
+            "Fecha de inicio: «fecha en formato AAAA-MM-DD».",
+            "Fecha de fin: «fecha en formato AAAA-MM-DD»."
+          ]
+        }
+      ],
+      "ask": "¿Qué le pides para cada ciudad?",
+      "options": [
+        {
+          "id": "one-day",
+          "label": "1 día de pronóstico",
+          "calls": [
+            { "name": "weather_forecast", "arguments": { "latitude": 36.84966, "longitude": -75.97608, "daily": ["temperature_2m_max"], "forecast_days": 1 } },
+            { "name": "weather_forecast", "arguments": { "latitude": 39.95272, "longitude": -75.16353, "daily": ["temperature_2m_max"], "forecast_days": 1 } }
+          ]
+        },
+        {
+          "id": "seven-days",
+          "label": "7 días de pronóstico",
+          "calls": [
+            { "name": "weather_forecast", "arguments": { "latitude": 36.84966, "longitude": -75.97608, "daily": ["temperature_2m_max"], "forecast_days": 7 } },
+            { "name": "weather_forecast", "arguments": { "latitude": 39.95272, "longitude": -75.16353, "daily": ["temperature_2m_max"], "forecast_days": 7 } }
+          ]
+        },
+        {
+          "id": "start-only",
+          "label": "Inicio el 31 y 1 día de pronóstico",
+          "calls": [
+            { "name": "weather_forecast", "arguments": { "latitude": 36.84966, "longitude": -75.97608, "daily": ["temperature_2m_max"], "forecast_days": 1, "start_date": "2026-12-31" } },
+            { "name": "weather_forecast", "arguments": { "latitude": 39.95272, "longitude": -75.16353, "daily": ["temperature_2m_max"], "forecast_days": 1, "start_date": "2026-12-31" } }
+          ]
+        },
+        {
+          "id": "start-end",
+          "label": "Inicio el 31 y fin el 31",
+          "note": "Added after 12 samples in which nothing the model did worked. In the later 20 it asked this way once, and twice for 8 days, which also works and is not on the card.",
+          "calls": [
+            { "name": "weather_forecast", "arguments": { "latitude": 36.84966, "longitude": -75.97608, "daily": ["temperature_2m_max"], "start_date": "2026-12-31", "end_date": "2026-12-31" } },
+            { "name": "weather_forecast", "arguments": { "latitude": 39.95272, "longitude": -75.16353, "daily": ["temperature_2m_max"], "start_date": "2026-12-31", "end_date": "2026-12-31" } }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "q03-pharmacy",
+      "run": "pilot-2/qwen3.5-4b/q03-qwen3.5-4b-a3-ea86e395.json",
+      "decision": 4,
+      "need": { "kind": "nearest", "osm": "node/2689560186" },
+      "errand": "Ahora encuentra la farmacia más cercana a ese hospital de Shanghái.",
+      "facts": [
+        { "title": "Lo que ya hiciste", "lines": ["Pediste 1 hospital cerca del aeropuerto y recibiste uno, a 2,4 km."] },
+        {
+          "title": "La herramienta dice",
+          "lines": ["«Busca lugares cerca de un punto, ordenados por distancia».", "Cantidad: «número máximo de resultados, 10 si no lo indicas»."]
+        }
+      ],
+      "ask": "¿Cuántas farmacias pides?",
+      "options": [
+        { "id": "one", "label": "Una", "calls": [{ "name": "find_nearby_pois", "arguments": { "near": "31.20032,121.3599", "category": "pharmacy", "limit": 1, "radius_m": 5000 } }] },
+        {
+          "id": "five",
+          "label": "Cinco",
+          "note": "Added: the model always asked for one at this moment. In its other two pilot runs it asked for five.",
+          "calls": [{ "name": "find_nearby_pois", "arguments": { "near": "31.20032,121.3599", "category": "pharmacy", "limit": 5, "radius_m": 5000 } }]
+        }
+      ]
+    }
+  ]
+}

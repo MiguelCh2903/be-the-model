@@ -1,6 +1,6 @@
 # Arquitectura
 
-**Borrador.** El bucle, las dos sillas, el verificador y las trazas ya funcionan en local ([app/](../app/README.md)). La repetición pública aún no existe.
+**Borrador.** Ya funcionan en local el bucle, las tarjetas para personas, las repeticiones del modelo, el verificador y el envío a Sentry ([app/](../app/README.md)). Faltan la demo pública y la forma de probar un arreglo.
 
 ## Principio
 
@@ -8,10 +8,10 @@ Hay **un solo bucle**. Lo único que cambia es quién ocupa la silla. Así, cual
 
 ```mermaid
 flowchart LR
-  T[Tarea] --> B[Bucle del agente]
+  T[Tarea o momento congelado] --> B[Bucle del agente]
   B -->|contexto| S{Silla}
   S -->|modelo local| O[Ollama]
-  S -->|persona| W[Página web]
+  S -->|persona| W[Tarjetas en una página web]
   O -->|decisión| B
   W -->|decisión| B
   B --> H[Herramientas públicas MCP]
@@ -27,10 +27,11 @@ flowchart LR
 |---|---|---|
 | **Bucle** | Arma el contexto, pide una decisión, ejecuta la herramienta, repite hasta responder o agotar pasos | No sabe quién decide |
 | **Silla** | Interfaz única: recibe contexto y herramientas, devuelve una llamada o la respuesta final | No ejecuta herramientas |
-| **Página** | Muestra a la persona lo mismo que recibe el modelo | No da pistas ni valida |
+| **Tarjetas** | Muestran un momento congelado, recogen la decisión y se la pasan al bucle | No dicen a los participantes si acertaron |
+| **Momentos** | Archivo con el contexto exacto que tenía el modelo antes de decidir y de qué ejecución sale | No se editan a mano |
 | **Herramientas** | Servidores MCP de terceros, sin modificar ([ADR-0004](adr/0004-herramientas-de-terceros.md)) | |
-| **Verificador** | Compara la respuesta con la calculada | No usa modelos |
-| **Repetición pública** | Página estática para el jurado con ejecuciones grabadas y una tarea jugable | No necesita Sentry ni un modelo encendido |
+| **Verificador** | En una tarea, compara la respuesta con la calculada. En un momento, decide si la decisión trajo el dato que hacía falta | No usa modelos |
+| **Demo pública**, por hacer | Página estática para el jurado: las mismas tarjetas con resultados grabados y la explicación al final | No necesita Sentry ni un modelo encendido |
 
 ## La traza
 
@@ -42,6 +43,10 @@ invoke_agent Travel Assistant        una tarea, un ocupante
 └── execute_tool ...
 ```
 
+Con las tarjetas, la traza de una persona tiene una sola decisión y su herramienta. Cada repetición del modelo en ese momento tiene la misma forma, y eso permite ponerlas juntas.
+
+**En los momentos, las herramientas responden con lo grabado** al congelarlos. Así todos reciben lo mismo: «7 días de pronóstico» significa otras fechas mañana, y un servicio caído parecería un error de quien decide. El span lo declara con `tool.recorded_at` y dura casi cero. Solo se graban respuestas y errores causados por la llamada. Si el servicio está caído, el intento se descarta como fallo técnico.
+
 El bucle crea los spans, no la silla, así que ambas trazas tienen la misma forma. Se sigue la [instrumentación manual de Sentry](https://docs.sentry.io/platforms/javascript/guides/node/agent-tracing/).
 
 **Atributos propios**
@@ -51,16 +56,25 @@ El bucle crea los spans, no la silla, así que ambas trazas tienen la misma form
 | `seat.occupant` | `human`, `model` | Comparar en una sola consulta |
 | `seat.alias` | `p2` | Separar participantes sin identificarlos |
 | `task.id`, `task.set` | `m07`, `main` | Unir las dos trazas de la misma tarea |
+| `task.attempt` | `1` | Separar los intentos de una misma tarea |
+| `decision.number` | `3` | Saber qué decisión de la ejecución congelar. Con `gen_ai.conversation.id` basta para encontrarla |
+| `tool.check` | `missing_data` | Encontrar las llamadas que tropezaron, también las que no dieron error ([valores](experimento.md#cómo-se-eligen)) |
+| `error.type` | `rejected_call`, `service_failure` | Separar una llamada mal hecha de un servicio caído. Antes todos eran `tool_error` |
+| `moment.id` | `m07-3` | Reunir a todos los que decidieron en el mismo momento |
+| `moment.stumbled` | `true` | Contar quién tropezó, aunque la herramienta no diera error. No se escribe si no se usó ninguna |
+| `seat.view` | `context`, `card` | Separar al modelo con todo su contexto del modelo con la tarjeta |
+| `seat.choice` | `start-end`, `other` | Saber qué opción de la tarjeta se eligió |
+| `tool.recorded_at` | fecha y hora | Declarar que la respuesta es grabada |
 | `task.correct` | `true` | Marcar respuestas equivocadas que no dieron error |
-| `task.outcome` | `answered`, `out_of_steps` | Distinguir una respuesta de quedarse sin turnos |
-| `protocol.version` | `1.0` | Saber con qué reglas se corrió |
+| `task.outcome` | `answered`, `out_of_steps`, `decided` | Distinguir una respuesta, quedarse sin turnos y una decisión suelta |
+| `protocol.version` | `0.6` | Saber con qué reglas se corrió |
 
 Cada tarea tiene su `gen_ai.conversation.id` para poder leerla completa en Conversations.
 
-## Avisos de otros participantes, por comprobar
+## Avisos de otros participantes
 
-- Un campo propio con la palabra `token` llegó oculto como `[Filtered]` ([fuente](https://dev.to/wst2002rk/the-tool-said-evidence-incomplete-my-agent-answered-anyway-597b)).
-- Una consulta en Explore puede leer solo una parte de los datos y dar conteos menores (misma fuente). Los números del artículo se contrastan con los archivos locales.
+- **Por comprobar:** un campo propio con la palabra `token` llegó oculto como `[Filtered]` ([fuente](https://dev.to/wst2002rk/the-tool-said-evidence-incomplete-my-agent-answered-anyway-597b)).
+- **Comprobado:** una consulta en Explore puede leer solo una parte de los datos (misma fuente). Justo después de enviar 394 spans, la vista agrupada decía «Estimated», mostraba 32 tropiezos donde hubo 17 y omitía un grupo. Minutos después coincidía con los archivos en los 11 grupos. No se captura nada mientras diga «Estimated», y los números del artículo salen de los archivos locales.
 
 ## Primera prueba técnica
 
@@ -74,20 +88,22 @@ Antes de construir nada más, una prueba mínima debe demostrar cuatro cosas:
 
 | Punto | Estado | Qué se vio |
 |---|---|---|
-| 1. Span con modelo `human` | **A medias** | El SDK lo genera con la forma prevista. Falta verlo en Sentry: aún no hay DSN |
-| 2. Tokens vacíos | **A medias** | Los spans humanos salen sin campos de tokens. Falta ver los paneles |
+| 1. Span con modelo `human` | **Cumplido** | Una decisión de prueba desde las tarjetas llegó con sus 3 spans y el modelo `human`. **La pulsó el asistente de IA, no una persona:** prueba la conexión, no es un dato |
+| 2. Tokens vacíos | **Cumplido** | La vista de agentes muestra la decisión humana con el costo vacío («—») y sin errores |
 | 3. Herramientas | **Cumplido** | Los dos servidores arrancan en Windows y ofrecen 12 herramientas |
 | 4. Modelo local | **Cumplido** | Tres modelos probados; detalle en el [ADR-0009](adr/0009-modelo-de-las-pruebas.md) |
 
 **Decisiones tomadas al construirla**
 - Las integraciones automáticas de Sentry están apagadas. Si no, el modelo tendría spans HTTP que la persona no tiene. Por eso `gen_ai.conversation.id` se escribe a mano en cada span.
-- El nombre del equipo no se envía.
+- El nombre del equipo no se envía. En los tres spans revisados en Sentry tampoco hay IP ni ubicación.
+- La vista de Sentry no muestra lo que el encargo pone entre `<` y `>`: «RESPUESTA: <temperatura>; <minutos>» se ve como «RESPUESTA: ;». Conviene cambiar ese formato antes de congelar el protocolo, para que las capturas se entiendan.
 - Los servidores MCP arrancan en una carpeta vacía: `open-meteo-mcp` lee el `.env` de donde se ejecuta y ahí está la clave de Sentry.
 - Las instrucciones generales que publican los servidores no se muestran a nadie. Las de `open-meteo-mcp` hablan de herramientas que aquí no están.
 
 **Fallos de las herramientas que nadie provocó**
 - La descripción de `route` recomienda `route_matrix` y `optimize_route`, pero el grupo `essential` no las incluye. El modelo intentó usar `route_matrix`.
-- `geocode` pide `query` y `geocoding` pide `name`. El modelo los confunde.
+- `geocode` pide `query` y `geocoding` pide `name`. El modelo los confunde: al quitar `geocoding`, el error desaparece ([prueba](experimento.md#tareas)).
+- `weather_forecast` no avisa de que `start_date` exige `end_date` ni de que no admite `forecast_days` a la vez, y su mensaje de error tampoco lo aclara.
 - `find_nearby_pois` promete resultados "sorted by distance", pero baja solo cuatro veces los lugares pedidos y ordena esos. Con `limit: 1` dio una farmacia a 1,8 km cuando la más cercana estaba a 893 m. Se comprobó con una consulta aparte a Overpass y leyendo su código.
 - `geocoding` con "Ciudad, País" suele devolver solo `{"generationtime_ms": …}`, sin decir que no encontró nada.
 - Las definiciones de las 12 herramientas ocupan unos 9.600 tokens en cada decisión.

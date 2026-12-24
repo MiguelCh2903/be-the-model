@@ -8,7 +8,7 @@
 import { createHash } from "node:crypto";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import type { Expected, Task, TaskSet } from "./types.ts";
+import type { DrawnSet, Expected, Task } from "./types.ts";
 import {
   addDays,
   dailyMaximum,
@@ -65,14 +65,15 @@ interface Airport extends Point {
 }
 
 const [set = "pilot", countText = "6", seedText = "20261224"] = process.argv.slice(2);
+const CHAINED = ["arrival_weather", "reachable_warmest", "hospital_pharmacy", "rainiest_drive"];
 /** Which templates each set draws from. The first pilot turned out too easy (ADR-0009). */
-const SETS: Record<TaskSet, string[]> = {
+const SETS: Record<DrawnSet, string[]> = {
   pilot: ["weather_drive", "closer", "nearest_poi", "best_order"],
-  "pilot-2": ["arrival_weather", "reachable_warmest", "hospital_pharmacy", "rainiest_drive"],
-  main: [],
-  reserved: [],
+  "pilot-2": CHAINED,
+  main: CHAINED,
+  reserved: CHAINED,
 };
-if (!isSet(set) || SETS[set].length === 0) throw new Error(`No templates decided for "${set}"`);
+if (!isSet(set)) throw new Error(`There is no set named "${set}"`);
 const random = mulberry32(Number(seedText));
 const pick = <T>(items: T[]): T => items[Math.floor(random() * items.length)]!;
 const km = (a: Point, b: Point) => haversine(a, b) / 1000;
@@ -103,7 +104,7 @@ const templates: Record<string, () => Promise<{ prompt: string; expected: Expect
     return {
       prompt:
         `¿Qué temperatura hace ahora en ${label(a!)} y cuántos minutos se tarda en auto desde ${label(a!)} hasta ${label(b!)}?\n` +
-        "Termina con esta línea: RESPUESTA: <temperatura en °C>; <minutos en auto>",
+        "Termina con esta línea: RESPUESTA: [temperatura en °C]; [minutos en auto]",
       expected: {
         kind: "weather_drive",
         lat: a!.lat,
@@ -125,7 +126,7 @@ const templates: Record<string, () => Promise<{ prompt: string; expected: Expect
     return {
       prompt:
         `¿Qué ciudad queda más cerca de ${label(a!)} por carretera, en kilómetros: ${label(b!)} o ${label(c!)}?\n` +
-        "Termina con esta línea: RESPUESTA: <ciudad>",
+        "Termina con esta línea: RESPUESTA: [ciudad]",
       expected: { kind: "closer", answer: answer.name, other: other.name, metres: near.metres, otherMetres: far.metres },
     };
   },
@@ -153,7 +154,7 @@ const templates: Record<string, () => Promise<{ prompt: string; expected: Expect
     return {
       prompt:
         `¿Qué hospital está más cerca, en línea recta, del aeropuerto ${airport.name} (${airport.iata}) y cuántos minutos se tarda en auto desde el aeropuerto?\n` +
-        "Termina con esta línea: RESPUESTA: <nombre del hospital>; <minutos en auto>",
+        "Termina con esta línea: RESPUESTA: [nombre del hospital]; [minutos en auto]",
       expected: { kind: "nearest_poi", accepted },
     };
   },
@@ -170,7 +171,7 @@ const templates: Record<string, () => Promise<{ prompt: string; expected: Expect
     return {
       prompt:
         `Salgo en auto de ${label(a!)} el ${spanish(date)} a las ${departure.slice(11)}, hora local, y voy sin paradas a ${label(b!)}. ¿A qué hora local llego y qué temperatura habrá allí a esa hora según el pronóstico?\n` +
-        "Termina con esta línea: RESPUESTA: <hora local de llegada, HH:MM>; <temperatura en °C>",
+        "Termina con esta línea: RESPUESTA: [hora local de llegada, HH:MM]; [temperatura en °C]",
       expected: {
         kind: "arrival_weather",
         destination: { name: b!.name, lat: b!.lat, lon: b!.lon },
@@ -196,7 +197,7 @@ const templates: Record<string, () => Promise<{ prompt: string; expected: Expect
     return {
       prompt:
         `Salgo en auto de ${label(start!)}. De estas ciudades: ${options.map(label).join("; ")}, ¿cuál tendrá la temperatura máxima más alta el ${spanish(date)}, contando solo las que quedan a menos de ${limit} horas en auto?\n` +
-        "Termina con esta línea: RESPUESTA: <ciudad>",
+        "Termina con esta línea: RESPUESTA: [ciudad]",
       expected: {
         kind: "reachable_warmest",
         date,
@@ -230,7 +231,7 @@ const templates: Record<string, () => Promise<{ prompt: string; expected: Expect
     return {
       prompt:
         `Busca el hospital más cercano, en línea recta, al aeropuerto ${airport.name} (${airport.iata}). ¿Cuál es la farmacia más cercana a ese hospital, en línea recta, y cuántos minutos se tarda a pie del hospital a la farmacia?\n` +
-        "Termina con esta línea: RESPUESTA: <nombre de la farmacia>; <minutos a pie>",
+        "Termina con esta línea: RESPUESTA: [nombre de la farmacia]; [minutos a pie]",
       expected: { kind: "nearest_poi", accepted },
     };
   },
@@ -248,7 +249,7 @@ const templates: Record<string, () => Promise<{ prompt: string; expected: Expect
     return {
       prompt:
         `¿En cuál de estas ciudades llovió más en total del ${spanish(from)} al ${spanish(to)}, ambos incluidos: ${options.map(label).join("; ")}? ¿Y cuántos minutos se tarda en auto desde ${label(start!)} hasta ella?\n` +
-        "Termina con esta línea: RESPUESTA: <ciudad>; <minutos en auto>",
+        "Termina con esta línea: RESPUESTA: [ciudad]; [minutos en auto]",
       expected: {
         kind: "rainiest_drive",
         answer: first!.city.name,
@@ -276,7 +277,7 @@ const templates: Record<string, () => Promise<{ prompt: string; expected: Expect
     return {
       prompt:
         `Salgo en auto de ${label(start!)} y quiero visitar ${stops.map(label).join(", ")}, sin volver al inicio. ¿En qué orden conviene visitarlas para conducir el menor tiempo total?\n` +
-        "Termina con esta línea: RESPUESTA: <primera ciudad> > <segunda ciudad> > <tercera ciudad>",
+        "Termina con esta línea: RESPUESTA: [primera ciudad] > [segunda ciudad] > [tercera ciudad]",
       expected: { kind: "best_order", accepted: [options[0]!.order], minutes: Math.round(options[0]!.seconds / 60) },
     };
   },
@@ -346,7 +347,7 @@ function spanish(date: string): string {
   return new Intl.DateTimeFormat("es", { dateStyle: "long", timeZone: "UTC" }).format(new Date(`${date}T00:00Z`));
 }
 
-function isSet(name: string): name is TaskSet {
+function isSet(name: string): name is DrawnSet {
   return Object.hasOwn(SETS, name);
 }
 

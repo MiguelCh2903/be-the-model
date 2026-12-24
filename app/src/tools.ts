@@ -4,7 +4,7 @@ import { dirname, join } from "node:path";
 import { createRequire } from "node:module";
 import { Client } from "@modelcontextprotocol/client";
 import { StdioClientTransport } from "@modelcontextprotocol/client/stdio";
-import type { ToolCall, ToolDefinition } from "./types.ts";
+import type { Task, ToolCall, ToolDefinition, ToolResult } from "./types.ts";
 
 const require = createRequire(import.meta.url);
 
@@ -30,9 +30,20 @@ const SERVERS: ServerSpec[] = [
   { packageName: "open-meteo-mcp-server", env: {}, allow: OPEN_METEO_CORE },
 ];
 
+/**
+ * OMIT_TOOLS=geocoding leaves a tool out, for whoever sits down: the setting
+ * belongs to the toolbox, so a person and the model keep getting the same tools.
+ */
+export const OMITTED_TOOLS = (process.env.OMIT_TOOLS ?? "").split(",").map((name) => name.trim()).filter(Boolean);
+
+/** Runs with fewer tools get their own group, so they never mix with the full set. */
+export function inToolGroup(task: Task): Task {
+  return OMITTED_TOOLS.length ? { ...task, set: `${task.set}-without-${OMITTED_TOOLS.join("-")}` as Task["set"] } : task;
+}
+
 export interface Toolbox {
   definitions: ToolDefinition[];
-  call(call: ToolCall): Promise<{ text: string; isError: boolean }>;
+  call(call: ToolCall): Promise<ToolResult>;
   close(): Promise<void>;
 }
 
@@ -43,6 +54,7 @@ export async function openToolbox(): Promise<Toolbox> {
   const clients: Client[] = [];
   const owner = new Map<string, Client>();
   const definitions: ToolDefinition[] = [];
+  const omitted = new Set<string>();
 
   for (const spec of SERVERS) {
     const manifest = require.resolve(`${spec.packageName}/package.json`);
@@ -60,6 +72,10 @@ export async function openToolbox(): Promise<Toolbox> {
     const { tools } = await client.listTools();
     for (const tool of tools) {
       if (spec.allow && !spec.allow.includes(tool.name)) continue;
+      if (OMITTED_TOOLS.includes(tool.name)) {
+        omitted.add(tool.name);
+        continue;
+      }
       if (owner.has(tool.name)) throw new Error(`Two servers offer a tool named ${tool.name}`);
       owner.set(tool.name, client);
       definitions.push({
@@ -68,6 +84,13 @@ export async function openToolbox(): Promise<Toolbox> {
         inputSchema: tool.inputSchema as Record<string, unknown>,
       });
     }
+  }
+
+  // A misspelled name would silently repeat the unchanged condition.
+  const unknown = OMITTED_TOOLS.filter((name) => !omitted.has(name));
+  if (unknown.length) {
+    await Promise.all(clients.map((client) => client.close()));
+    throw new Error(`OMIT_TOOLS names tools that do not exist: ${unknown.join(", ")}`);
   }
 
   return {
