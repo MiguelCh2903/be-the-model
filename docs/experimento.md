@@ -30,7 +30,29 @@ Tres grupos que no se mezclan:
 
 **Cómo se crean.** Plantillas fijas combinadas con ciudades sorteadas de una lista pública (Natural Earth, más de un millón de habitantes), con la semilla anotada. Nadie elige ciudades a mano.
 
-**Sorteo del 24 de diciembre.** Las 12 principales salieron a la primera, con 20 descartes por las reglas. El sorteo de las reservadas se cortó en la 11 porque los servidores públicos de Overpass respondían HTTP 502. Se termina con la misma semilla y sin mirar las tareas. Como las reglas consultan el pronóstico, que cambia con las horas, el resultado podría no ser idéntico al del primer intento; nadie puede elegirlo.
+**Sorteo del 24 de diciembre.** Las 12 principales salieron a la primera, con 20 descartes por las reglas. El sorteo de las reservadas se cortó en la 11 porque los servidores públicos de Overpass respondían HTTP 502. Se terminó hacia las 13:07 con la misma semilla y sin mirar las tareas, con 72 descartes, y su huella quedó guardada. Como las reglas consultan el pronóstico, que cambia con las horas, el resultado podría no ser idéntico al del primer intento; nadie pudo elegirlo.
+
+**Corrida del 24 de diciembre, pausada a las 12:43.** Overpass siguió caído y las tres tareas de farmacias (m03, m07 y m11) no se pudieron resolver: 51 de sus búsquedas fallaron por el servicio en cuatro corridas. Son fallos técnicos. Cada una se repite una vez con la misma semilla cuando el servicio esté estable, y se publican las dos. Mientras tanto se repiten los tropiezos de las otras nueve tareas, que no lo usan, porque deben hacerse el mismo día UTC.
+
+**Sentry y los archivos coinciden** (24 dic, 12:57). La consulta de tropiezos del primer intento da 74 llamadas en 19 grupos de tarea, herramienta y marca, los mismos que salen de los archivos. Diez minutos antes Sentry aún mostraba una estimación a partir de una muestra, con números distintos: solo se compara cuando la vista ya no dice «Estimated».
+
+**Un error que no parece error** (m03, intento 4). El modelo pidió la farmacia más cercana con `limit: 1` y recibió una a 2,0 km, aunque hay otra a 225 m. La llamada terminó bien y la respuesta final salió mal: 38 minutos a pie en vez de unos 5. La herramienta dice «sorted by distance», pero su código pide a Overpass `limit × 4` lugares sin ordenar y ordena solo esos (`osm-mcp`, `dist/tools/pois.js`). En Sentry el span tiene estado `ok`, y solo la marca `missing_data` lo delata. Es una observación: los momentos se eligen con la regla, no por interesantes.
+
+**Repeticiones del primer intento** (24 dic, terminadas a las 13:28), sin las tres tareas de farmacias. En orden del sorteo:
+
+| Candidato | Tropiezo | Tropieza | ¿Entra? |
+|---|---|---|---|
+| m02, decisión 7 | `weather_forecast` rechazada | 0 de 20 | No. En 9 respondió sin usar herramientas |
+| m08, decisión 1 | `geocode` rechazada | 15 de 20 | **Sí** |
+| m02, decisión 1 | `geocode` rechazada | 15 de 20 | **Sí** |
+| m02, decisión 3 | `geocoding` sin el dato | 8 de 20 | No |
+| m12, decisión 1 | `geocode` rechazada | 15 de 20 | No, ya hay dos iguales |
+| m09, decisión 3 | `weather_forecast` sin el dato | 20 de 20 | **Sí** |
+| m04, m06 y m10, decisión 1 | `geocode` rechazada | 16, 18 y 20 de 20 | No, ya hay dos iguales |
+| m05, decisión 3 | `weather_forecast` sin el dato | 19 de 20 | **Sí** |
+| m06, m10 y m01 | `weather_forecast` sin el dato | 18, 17 y 19 de 20 | No, ya hay dos iguales |
+
+Falta un quinto momento. Las decisiones sin tropiezo m09-1, m04-2 y m01-10 tropiezan 3, 4 y 1 de 20 y sirven de comparación; m06-4 tropieza 12 y se descarta. Todo es provisional: las corridas repetidas de m03, m07 y m11 entran en el mismo sorteo. Un fallo de red (`ECONNRESET`) se repitió una vez y se guardan las dos.
 
 **Plantillas candidatas**, por validar en el piloto:
 1. Temperatura actual en un lugar y minutos en auto hasta otro.

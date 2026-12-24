@@ -6,12 +6,12 @@ Horas de Lima. El cierre es el **28 de diciembre a las 2:59 a. m.**
 
 | Día | Resultado al terminar |
 |---|---|
-| **Jue 24** | Tarjetas conectadas al bucle y a Sentry, protocolo 1.0 congelado y, desde las 19:00, el modelo hace las tareas principales |
-| **Vie 25** | Se eligen los momentos con la regla, se escriben las tarjetas y empiezan las sesiones con quien pueda, porque es Navidad |
+| **Jue 24** | Tarjetas conectadas al bucle y a Sentry, protocolo 1.0 congelado, el modelo hace las tareas principales y se eligen los momentos con la regla |
+| **Vie 25** | Se terminan las tarjetas y empiezan las sesiones con quien pueda, porque es Navidad |
 | **Sáb 26** | Últimas sesiones por la mañana, un arreglo, prueba con tareas reservadas, capturas, video y borrador |
 | **Dom 27** | Revisión, publicación antes de las 18:00 y comprobación de enlaces |
 
-**Ojo con la hora.** Los momentos solo se pueden repetir con todo el contexto el mismo día UTC en que el modelo hizo las tareas, porque «7 días de pronóstico» cambia de fechas. En Lima ese día termina a las **19:00**. Las tareas, el congelado y las repeticiones del viernes deben acabar antes de esa hora.
+**Ojo con la hora.** Los momentos solo se pueden repetir con todo el contexto el mismo día UTC en que el modelo hizo las tareas, porque «7 días de pronóstico» cambia de fechas. En Lima ese día termina a las **19:00**. Las tareas y las repeticiones empezaron el jueves 24 a las 12:14 y deben acabar ese día antes de esa hora.
 
 El margen entre las 18:00 del domingo y el cierre es para imprevistos, no para funciones nuevas.
 
@@ -42,9 +42,9 @@ El margen entre las 18:00 del domingo y el cierre es para imprevistos, no para f
 **Protocolo 1.0 congelado** el 24 de diciembre ([reglas](../experiment/protocol/protocol-1.0.md)).
 
 **Lo que sigue**
-- [ ] Terminar el sorteo de las tareas reservadas, interrumpido por la caída del servicio de mapas, y añadir su huella
-- [ ] **Jue 24, desde las 19:00:** el modelo hace las 12 tareas principales, 5 intentos. El equipo queda encendido
-- [ ] Buscar los candidatos en Sentry, comprobar el conteo con los archivos y repetirlos 20 veces, antes de las 19:00 del viernes
+- [x] Terminar el sorteo de las tareas reservadas y añadir su huella
+- [ ] **Jue 24, desde las 12:14:** el modelo hace las 12 tareas principales, 5 intentos. Pausada a las 12:43 por la caída de Overpass y retomada a las 12:58 con las tareas de farmacias. A las 13:06 van 27 de 60, 4 de ellas por repetir
+- [ ] Buscar los candidatos en Sentry, comprobar el conteo con los archivos y repetirlos 20 veces, antes de las 19:00 del jueves
 - [ ] Escribir las 8 tarjetas y guardar sus huellas antes de la primera persona
 - [ ] El modelo responde cada tarjeta 20 veces
 - [ ] Medir con la primera persona cuánto se tarda. Se estiman 5 minutos
