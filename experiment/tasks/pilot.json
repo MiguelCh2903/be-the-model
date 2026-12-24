@@ -1,0 +1,211 @@
+{
+  "set": "pilot",
+  "seed": 20261224,
+  "source": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson (cities 500, airports 368)",
+  "rules": {
+    "minPopulation": 1000000,
+    "companionKm": [
+      50,
+      600
+    ],
+    "geocoderAgreesKm": 30,
+    "closerMargin": 0.1,
+    "orderMargin": 0.05,
+    "temperatureToleranceC": 2,
+    "minutesTolerance": 0.1,
+    "hospitalRadiusM": 10000,
+    "hospitalSlackM": 500,
+    "hospitalMinutesTolerance": 0.25,
+    "hospitalMinutesFloor": 4
+  },
+  "tasks": [
+    {
+      "id": "p01",
+      "set": "pilot",
+      "template": "weather_drive",
+      "prompt": "¿Qué temperatura hace ahora en Aleppo, Syria y cuántos minutos se tarda en auto desde Aleppo, Syria hasta Damascus, Syria?\nTermina con esta línea: RESPUESTA: <temperatura en °C>; <minutos en auto>",
+      "expected": {
+        "kind": "weather_drive",
+        "lat": 36.19924,
+        "lon": 37.1637253,
+        "toleranceC": 2,
+        "minutes": 246,
+        "toleranceMinutes": 25
+      }
+    },
+    {
+      "id": "p02",
+      "set": "pilot",
+      "template": "closer",
+      "prompt": "¿Qué ciudad queda más cerca de Virginia Beach, United States of America por carretera, en kilómetros: New York, United States of America o Raleigh, United States of America?\nTermina con esta línea: RESPUESTA: <ciudad>",
+      "expected": {
+        "kind": "closer",
+        "answer": "Raleigh",
+        "other": "New York",
+        "metres": 327708.4,
+        "otherMetres": 572482.8
+      }
+    },
+    {
+      "id": "p03",
+      "set": "pilot",
+      "template": "nearest_poi",
+      "prompt": "¿Qué hospital está más cerca, en línea recta, del aeropuerto Dane County Regional Airport (MSN) y cuántos minutos se tarda en auto desde el aeropuerto?\nTermina con esta línea: RESPUESTA: <nombre del hospital>; <minutos en auto>",
+      "expected": {
+        "kind": "nearest_poi",
+        "accepted": [
+          {
+            "names": [
+              "Eastpark Medical Center"
+            ],
+            "metres": 3183,
+            "minutes": 14,
+            "toleranceMinutes": 4
+          },
+          {
+            "names": [
+              "UW Health East Madison Hospital"
+            ],
+            "metres": 3299,
+            "minutes": 14,
+            "toleranceMinutes": 4
+          }
+        ]
+      }
+    },
+    {
+      "id": "p04",
+      "set": "pilot",
+      "template": "best_order",
+      "prompt": "Salgo en auto de Bandung, Indonesia y quiero visitar Surabaya, Indonesia, Palembang, Indonesia, Bekasi, Indonesia, sin volver al inicio. ¿En qué orden conviene visitarlas para conducir el menor tiempo total?\nTermina con esta línea: RESPUESTA: <primera ciudad> > <segunda ciudad> > <tercera ciudad>",
+      "expected": {
+        "kind": "best_order",
+        "accepted": [
+          [
+            "Surabaya",
+            "Bekasi",
+            "Palembang"
+          ]
+        ],
+        "minutes": 1727
+      }
+    },
+    {
+      "id": "p05",
+      "set": "pilot",
+      "template": "weather_drive",
+      "prompt": "¿Qué temperatura hace ahora en Mosul, Iraq y cuántos minutos se tarda en auto desde Mosul, Iraq hasta Baghdad, Iraq?\nTermina con esta línea: RESPUESTA: <temperatura en °C>; <minutos en auto>",
+      "expected": {
+        "kind": "weather_drive",
+        "lat": 36.343694,
+        "lon": 43.0997156,
+        "toleranceC": 2,
+        "minutes": 286,
+        "toleranceMinutes": 29
+      }
+    },
+    {
+      "id": "p06",
+      "set": "pilot",
+      "template": "closer",
+      "prompt": "¿Qué ciudad queda más cerca de Taipei, Taiwan por carretera, en kilómetros: Taichung, Taiwan o Tainan, Taiwan?\nTermina con esta línea: RESPUESTA: <ciudad>",
+      "expected": {
+        "kind": "closer",
+        "answer": "Taichung",
+        "other": "Tainan",
+        "metres": 157676.6,
+        "otherMetres": 309547
+      }
+    }
+  ],
+  "rejected": [
+    {
+      "template": "weather_drive",
+      "places": [
+        "Cape Town, South Africa"
+      ],
+      "reason": "not enough cities nearby in the same country"
+    },
+    {
+      "template": "closer",
+      "places": [
+        "Zigong, China",
+        "Nanchong, China",
+        "Wanzhou, China"
+      ],
+      "reason": "the geocoder puts Nanchong, China elsewhere"
+    },
+    {
+      "template": "best_order",
+      "places": [
+        "Hong Kong, Hong Kong S.A.R."
+      ],
+      "reason": "not enough cities nearby in the same country"
+    },
+    {
+      "template": "best_order",
+      "places": [
+        "Ufa, Russia",
+        "Samara, Russia",
+        "Yekaterinburg, Russia",
+        "Kazan, Russia"
+      ],
+      "reason": "two orders are too similar"
+    },
+    {
+      "template": "best_order",
+      "places": [
+        "Mandalay, Myanmar"
+      ],
+      "reason": "not enough cities nearby in the same country"
+    },
+    {
+      "template": "best_order",
+      "places": [
+        "Harare, Zimbabwe"
+      ],
+      "reason": "not enough cities nearby in the same country"
+    },
+    {
+      "template": "best_order",
+      "places": [
+        "Nanning, China",
+        "Liuzhou, China",
+        "Guiyang, China",
+        "Dongguan, China"
+      ],
+      "reason": "the geocoder puts Liuzhou, China elsewhere"
+    },
+    {
+      "template": "best_order",
+      "places": [
+        "Rostov, Russia"
+      ],
+      "reason": "not enough cities nearby in the same country"
+    },
+    {
+      "template": "best_order",
+      "places": [
+        "West Palm Beach, United States of America",
+        "Orlando, United States of America",
+        "Fort Lauderdale, United States of America",
+        "Miami, United States of America"
+      ],
+      "reason": "two orders are too similar"
+    },
+    {
+      "template": "weather_drive",
+      "places": [
+        "Mashhad, Iran"
+      ],
+      "reason": "not enough cities nearby in the same country"
+    },
+    {
+      "template": "weather_drive",
+      "places": [
+        "Tijuana, Mexico"
+      ],
+      "reason": "not enough cities nearby in the same country"
+    }
+  ]
+}

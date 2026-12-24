@@ -1,0 +1,23 @@
+# Decisiones de arquitectura (ADR)
+
+Un ADR explica una decisión importante: qué se eligió, qué se descartó y qué consecuencias trae. Sirve para no volver a discutir lo mismo y para saber cuándo conviene cambiar de opinión.
+
+| N.º | Decisión | Estado |
+|---|---|---|
+| [0001](0001-idea-elegida.md) | Una persona ocupa el lugar del modelo | Aceptada |
+| [0002](0002-modelo-local.md) | Modelo local con Ollama, no de nube | Aceptada |
+| [0003](0003-un-bucle-dos-ocupantes.md) | Un solo bucle con dos ocupantes | Propuesta |
+| [0004](0004-herramientas-de-terceros.md) | Herramientas públicas de terceros, sin modificar | Propuesta |
+| [0005](0005-registrar-a-la-persona-en-sentry.md) | Cómo aparece la persona en Sentry | Propuesta |
+| [0006](0006-protocolo-congelado.md) | Protocolo congelado y tareas reservadas | Propuesta |
+| [0007](0007-stack-node.md) | Una sola tecnología: Node.js | Propuesta |
+| [0008](0008-participantes-y-privacidad.md) | Participantes con alias y consentimiento | Propuesta |
+| [0009](0009-modelo-de-las-pruebas.md) | `qwen3.5:4b` ocupa la silla en las pruebas | Aceptada |
+
+## Estados
+
+- **Propuesta:** recomendada, a la espera de visto bueno o de una prueba.
+- **Aceptada:** se trabaja con ella.
+- **Reemplazada:** ya no vale; enlaza a la que la sustituye.
+
+Un ADR aceptado no se reescribe. Si cambia la decisión, se crea otro. Usa la [plantilla](plantilla.md).

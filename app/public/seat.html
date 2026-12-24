@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La silla</title>
+<style>
+:root { --bg:#f6f7f5; --panel:#fff; --ink:#1d2421; --muted:#5b6761; --line:#d3dad6; --accent:#1c6b52; --bad:#a33a2a }
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#151a18; --panel:#1e2522; --ink:#e6ece9; --muted:#9aa8a1; --line:#36413c; --accent:#5fc3a0; --bad:#ef9282 }
+}
+:root { color-scheme:light dark }
+* { box-sizing:border-box }
+body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 system-ui,"Segoe UI",sans-serif }
+header { padding:14px 20px; border-bottom:1px solid var(--line); display:flex; gap:16px; align-items:baseline; flex-wrap:wrap }
+h1 { font-size:18px; margin:0 }
+h2 { font-size:15px; margin:0 0 10px }
+#status { color:var(--muted) }
+main { display:grid; grid-template-columns:minmax(0,3fr) minmax(320px,2fr); gap:20px; padding:20px; max-width:1500px; margin:auto }
+@media (max-width:900px) { main { grid-template-columns:minmax(0,1fr) } }
+.message { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:12px 14px; margin-bottom:12px }
+.message.error { border-color:var(--bad) }
+.who { font-size:13px; color:var(--muted); margin-bottom:6px }
+pre { margin:0; white-space:pre-wrap; overflow-wrap:anywhere; font:14px/1.5 Consolas,ui-monospace,monospace; max-height:480px; overflow:auto }
+.user pre { font:16px/1.5 inherit; font-family:inherit }
+#side { align-self:start; position:sticky; top:20px; max-height:calc(100vh - 40px); overflow:auto; background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:16px }
+label { display:block; margin:12px 0 4px; font-weight:600 }
+.hint { font-size:13px; color:var(--muted); overflow-wrap:anywhere; max-height:160px; overflow:auto }
+input,select,textarea { width:100%; padding:8px 10px; font:inherit; color:inherit; background:var(--bg); border:1px solid var(--line); border-radius:6px }
+textarea { min-height:76px; resize:vertical }
+button { font:inherit; font-weight:600; padding:9px 16px; margin-top:14px; border:0; border-radius:6px; background:var(--accent); color:var(--panel); cursor:pointer }
+button:disabled { opacity:.5; cursor:default }
+button.task { margin:0 8px 8px 0 }
+:focus-visible { outline:2px solid var(--accent); outline-offset:2px }
+hr { border:0; border-top:1px solid var(--line); margin:20px 0 }
+details { margin-top:10px } summary { cursor:pointer; color:var(--muted); font-size:14px }
+#problem { color:var(--bad); margin-top:10px }
+</style>
+</head>
+<body>
+<header><h1>La silla</h1><span id="status" role="status">Cargando…</span></header>
+<main>
+  <section id="context" aria-label="Contexto"></section>
+  <aside id="side" aria-label="Tu turno"></aside>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+// Everything is written as text: tool results come from outside.
+const el = (tag, props = {}, ...children) => {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...children);
+  return node;
+};
+let shown = "";
+
+async function refresh() {
+  let state;
+  try { state = await (await fetch("/state")).json(); }
+  catch { $("status").textContent = "Sin conexión con el programa"; return; }
+  const key = JSON.stringify([state.running, state.waiting?.turn, state.tasks]);
+  if (key === shown) return;
+  shown = key;
+  if (state.waiting) showTurn(state);
+  else if (state.running) { $("status").textContent = "Esperando el resultado…"; $("side").querySelectorAll("button").forEach((b) => (b.disabled = true)); }
+  else showTasks(state);
+}
+
+function showTasks(state) {
+  $("status").textContent = state.lastOutcome ? "Encargo guardado. Elige el siguiente." : "Elige un encargo para empezar.";
+  $("context").replaceChildren();
+  const pending = state.tasks.filter((task) => !task.done);
+  $("side").replaceChildren(
+    el("h2", { textContent: pending.length ? "Encargos" : "No quedan encargos. Gracias." }),
+    ...pending.map((task) => el("button", { className: "task", textContent: task.id, onclick: () => post("/start", { task: task.id }) })),
+    el("div", { id: "problem", role: "alert" }),
+  );
+}
+
+function showTurn({ waiting: { turn, context }, maxDecisions }) {
+  $("status").textContent = `Turno ${turn} de ${maxDecisions}`;
+  const blocks = [message("Instrucciones", context.system)];
+  for (const m of context.messages) {
+    if (m.role === "user") blocks.push(message("Encargo", m.text, "user"));
+    else if (m.role === "tool") blocks.push(message(`Resultado de ${m.name}`, m.text, m.isError ? "error" : ""));
+    else for (const call of m.toolCalls) blocks.push(message(`Usaste ${call.name}`, JSON.stringify(call.arguments, null, 2)));
+  }
+  $("context").replaceChildren(...blocks);
+  if (turn > 1) blocks.at(-1).scrollIntoView({ block: "start" });
+
+  const select = el("select", { id: "tool" }, el("option", { value: "", textContent: "Elige una herramienta" }), ...context.tools.map((t) => el("option", { value: t.name, textContent: t.name })));
+  const form = el("form");
+  select.onchange = () => showTool(form, context.tools.find((t) => t.name === select.value), turn);
+  const answer = el("textarea", { id: "answer", required: true });
+  const answerForm = el("form", {}, el("label", { htmlFor: "answer", textContent: "Respuesta final" }), answer, el("button", { textContent: "Enviar respuesta final" }));
+  answerForm.onsubmit = (event) => { event.preventDefault(); post("/decide", { turn, answer: answer.value }); };
+  $("side").replaceChildren(
+    el("h2", { textContent: "Usa una herramienta o da la respuesta final" }),
+    el("label", { htmlFor: "tool", textContent: "Herramienta" }), select, form,
+    el("hr"), answerForm, el("div", { id: "problem", role: "alert" }),
+  );
+}
+
+function message(who, text, kind = "") {
+  return el("article", { className: `message ${kind}` }, el("div", { className: "who", textContent: who }), el("pre", { textContent: text }));
+}
+
+function showTool(form, tool, turn) {
+  form.replaceChildren();
+  if (!tool) return;
+  form.append(el("p", { textContent: tool.description }));
+  const required = tool.inputSchema.required ?? [];
+  // Required fields first; nothing else is reordered, hidden or explained.
+  const fields = Object.entries(tool.inputSchema.properties ?? {}).sort(([a], [b]) => required.includes(b) - required.includes(a));
+  const readers = [];
+  for (const [name, schema] of fields) {
+    const must = required.includes(name);
+    const id = `field-${name}`;
+    const { input, read } = field(schema, must);
+    input.id = id;
+    form.append(el("label", { htmlFor: id, textContent: `${name}${must ? " (obligatorio)" : ""}` }));
+    const hint = [schema.description, schema.items?.description, kindOf(schema)].filter(Boolean).join(" · ");
+    if (hint) form.append(el("div", { className: "hint", textContent: hint }));
+    form.append(input);
+    readers.push(() => { const value = read(); return value === undefined ? [] : [[name, value]]; });
+  }
+  form.append(
+    el("button", { textContent: `Usar ${tool.name}` }),
+    el("details", {}, el("summary", { textContent: "Definición completa" }), el("pre", { textContent: JSON.stringify(tool, null, 2) })),
+  );
+  form.onsubmit = (event) => {
+    event.preventDefault();
+    try { post("/decide", { turn, tool: tool.name, arguments: Object.fromEntries(readers.flatMap((read) => read())) }); }
+    catch (error) { $("problem").textContent = error.message; }
+  };
+}
+
+function kindOf(schema) {
+  if (schema.type === "array") {
+    const options = schema.items?.enum;
+    return `una por línea${options ? `: ${options.join(", ")}` : ""}`;
+  }
+  if (schema.type === "number" || schema.type === "integer") {
+    const range = [schema.minimum, schema.maximum];
+    return range.every((n) => n !== undefined && Math.abs(n) < 1e9) ? `número de ${range[0]} a ${range[1]}` : "número";
+  }
+  return schema.type === "string" || schema.enum || schema.type === "boolean" ? "" : "JSON";
+}
+
+function field(schema, required) {
+  const options = schema.enum ?? (schema.type === "boolean" ? [true, false] : null);
+  if (options) {
+    const input = el("select", { required }, el("option", { value: "", textContent: "—" }), ...options.map((o, i) => el("option", { value: String(i), textContent: String(o) })));
+    return { input, read: () => (input.value === "" ? undefined : options[Number(input.value)]) };
+  }
+  if (schema.type === "array") {
+    const input = el("textarea", { required });
+    const convert = ["number", "integer"].includes(schema.items?.type) ? Number : String;
+    return { input, read: () => { const rows = input.value.split("\n").map((r) => r.trim()).filter(Boolean); return rows.length ? rows.map(convert) : undefined; } };
+  }
+  if (schema.type === "number" || schema.type === "integer") {
+    const input = el("input", { type: "number", step: "any", required });
+    return { input, read: () => (input.value === "" ? undefined : Number(input.value)) };
+  }
+  const input = el("input", { type: "text", required, autocomplete: "off" });
+  const text = schema.type === "string";
+  return { input, read: () => (input.value.trim() === "" ? undefined : text ? input.value.trim() : JSON.parse(input.value)) };
+}
+
+async function post(path, body) {
+  $("side").querySelectorAll("button").forEach((b) => (b.disabled = true));
+  const response = await fetch(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+  if (!response.ok) {
+    $("problem").textContent = (await response.json()).error;
+    $("side").querySelectorAll("button").forEach((b) => (b.disabled = false));
+  }
+  refresh();
+}
+
+refresh();
+setInterval(refresh, 700);
+</script>
+</body>
+</html>
