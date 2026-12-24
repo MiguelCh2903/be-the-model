@@ -6,7 +6,7 @@ Proyecto para el [Sentry Agent Tracing Challenge](https://dev.to/challenges/sent
 
 | | |
 |---|---|
-| **Estado** | Las tarjetas funcionan y llegan a Sentry, y el modelo ya se midió en tres momentos de ensayo. Falta congelar el protocolo y que participen personas ([estado](docs/plan.md#estado-al-24-de-diciembre)). |
+| **Estado** | Las tarjetas funcionan y llegan a Sentry, y el modelo ya se midió en tres momentos de ensayo. El [protocolo](experiment/protocol/protocol-1.0.md) está congelado. Falta que el modelo haga las tareas principales y que participen personas ([estado](docs/plan.md#estado-al-24-de-diciembre)). |
 | **Cierre** | 28 de diciembre de 2026, 2:59 a. m. hora de Lima (27 de diciembre, 23:59 PST) |
 | **Meta propia** | Publicar el 27 de diciembre antes de las 18:00 de Lima |
 | **Premio** | Tres ganadores de USD 1.000 |
@@ -59,7 +59,7 @@ be-the-model/
 ├── docs/             Planteamiento, plan, experimento y arquitectura
 │   └── adr/          Una decisión por archivo
 ├── app/              El bucle del agente, las tarjetas y las mediciones
-├── experiment/       Tareas, momentos y resultados crudos; aquí irá el protocolo
+├── experiment/       Protocolo congelado, tareas, momentos y resultados crudos
 ├── evidence/         Capturas de Sentry y material del video (aún vacía)
 ├── article/          Esquema del artículo para DEV; el texto irá en inglés
 └── reference/        Prototipos previos; no son el producto

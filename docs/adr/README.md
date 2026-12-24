@@ -9,13 +9,14 @@ Un ADR explica una decisión importante: qué se eligió, qué se descartó y qu
 | [0003](0003-un-bucle-dos-ocupantes.md) | Un solo bucle con dos ocupantes | Propuesta |
 | [0004](0004-herramientas-de-terceros.md) | Herramientas públicas de terceros, sin modificar | Propuesta |
 | [0005](0005-registrar-a-la-persona-en-sentry.md) | Cómo aparece la persona en Sentry | Propuesta |
-| [0006](0006-protocolo-congelado.md) | Protocolo congelado y tareas reservadas | Propuesta |
+| [0006](0006-protocolo-congelado.md) | Protocolo congelado y tareas reservadas | Aceptada |
 | [0007](0007-stack-node.md) | Una sola tecnología: Node.js | Propuesta |
 | [0008](0008-participantes-y-privacidad.md) | Participantes con alias y consentimiento | Propuesta |
 | [0009](0009-modelo-de-las-pruebas.md) | `qwen3.5:4b` ocupa la silla en las pruebas | Aceptada |
 | [0010](0010-comparar-los-pasos.md) | Comparar los pasos, no solo el acierto | Reemplazada por la 0011 |
 | [0011](0011-decisiones-en-tarjetas.md) | La persona toma decisiones sueltas en tarjetas | Aceptada |
 | [0012](0012-los-momentos-salen-de-sentry.md) | Los momentos se buscan primero en Sentry | Aceptada |
+| [0013](0013-encargos-en-espanol.md) | Los encargos y las tarjetas van en español | Aceptada |
 
 ## Estados
 

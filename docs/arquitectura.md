@@ -67,7 +67,7 @@ El bucle crea los spans, no la silla, así que ambas trazas tienen la misma form
 | `tool.recorded_at` | fecha y hora | Declarar que la respuesta es grabada |
 | `task.correct` | `true` | Marcar respuestas equivocadas que no dieron error |
 | `task.outcome` | `answered`, `out_of_steps`, `decided` | Distinguir una respuesta, quedarse sin turnos y una decisión suelta |
-| `protocol.version` | `0.6` | Saber con qué reglas se corrió |
+| `protocol.version` | `1.0` | Saber con qué reglas se corrió |
 
 Cada tarea tiene su `gen_ai.conversation.id` para poder leerla completa en Conversations.
 
@@ -96,7 +96,7 @@ Antes de construir nada más, una prueba mínima debe demostrar cuatro cosas:
 **Decisiones tomadas al construirla**
 - Las integraciones automáticas de Sentry están apagadas. Si no, el modelo tendría spans HTTP que la persona no tiene. Por eso `gen_ai.conversation.id` se escribe a mano en cada span.
 - El nombre del equipo no se envía. En los tres spans revisados en Sentry tampoco hay IP ni ubicación.
-- La vista de Sentry no muestra lo que el encargo pone entre `<` y `>`: «RESPUESTA: <temperatura>; <minutos>» se ve como «RESPUESTA: ;». Conviene cambiar ese formato antes de congelar el protocolo, para que las capturas se entiendan.
+- La vista de Sentry no muestra lo que el encargo pone entre `<` y `>`: «RESPUESTA: <temperatura>; <minutos>» se ve como «RESPUESTA: ;». Desde el protocolo 1.0 el formato va entre corchetes.
 - Los servidores MCP arrancan en una carpeta vacía: `open-meteo-mcp` lee el `.env` de donde se ejecuta y ahí está la clave de Sentry.
 - Las instrucciones generales que publican los servidores no se muestran a nadie. Las de `open-meteo-mcp` hablan de herramientas que aquí no están.
 

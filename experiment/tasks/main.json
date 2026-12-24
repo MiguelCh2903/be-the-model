@@ -1,0 +1,463 @@
+{
+  "set": "main",
+  "seed": 20261226,
+  "source": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson (cities 500, airports 368)",
+  "rules": {
+    "minPopulation": 1000000,
+    "companionKm": [
+      50,
+      600
+    ],
+    "geocoderAgreesKm": 30,
+    "closerMargin": 0.1,
+    "orderMargin": 0.05,
+    "temperatureToleranceC": 2,
+    "minutesTolerance": 0.1,
+    "hospitalRadiusM": 10000,
+    "hospitalSlackM": 500,
+    "hospitalMinutesTolerance": 0.25,
+    "hospitalMinutesFloor": 4,
+    "forecastDates": [
+      "2026-12-29",
+      "2027-01-02"
+    ],
+    "departureHours": [
+      6,
+      14
+    ],
+    "arrivalToleranceFloor": 10,
+    "limitMargin": 0.1,
+    "warmestMarginC": 2,
+    "warmestSlackC": 1,
+    "rainWeeks": [
+      "2025-01-01",
+      "2026-11-30"
+    ],
+    "rainiestMinimumMm": 10,
+    "rainiestMargin": 0.25,
+    "pharmacyRadiusM": 5000
+  },
+  "tasks": [
+    {
+      "id": "m01",
+      "set": "main",
+      "template": "arrival_weather",
+      "prompt": "Salgo en auto de Agra, India el 30 de diciembre de 2026 a las 12:00, hora local, y voy sin paradas a Faridabad, India. ¿A qué hora local llego y qué temperatura habrá allí a esa hora según el pronóstico?\nTermina con esta línea: RESPUESTA: [hora local de llegada, HH:MM]; [temperatura en °C]",
+      "expected": {
+        "kind": "arrival_weather",
+        "destination": {
+          "name": "Faridabad",
+          "lat": 28.4031478,
+          "lon": 77.3105561
+        },
+        "arrival": "2026-12-30T14:04",
+        "toleranceMinutes": 12,
+        "toleranceC": 2
+      }
+    },
+    {
+      "id": "m02",
+      "set": "main",
+      "template": "reachable_warmest",
+      "prompt": "Salgo en auto de Ankara, Turkey. De estas ciudades: Bursa, Turkey; Istanbul, Turkey; Gaziantep, Turkey, ¿cuál tendrá la temperatura máxima más alta el 2 de enero de 2027, contando solo las que quedan a menos de 6 horas en auto?\nTermina con esta línea: RESPUESTA: [ciudad]",
+      "expected": {
+        "kind": "reachable_warmest",
+        "date": "2027-01-02",
+        "reachable": [
+          {
+            "name": "Istanbul",
+            "lat": 41.006381,
+            "lon": 28.9758715
+          },
+          {
+            "name": "Bursa",
+            "lat": 40.1825734,
+            "lon": 29.0675039
+          }
+        ],
+        "tooFar": [
+          {
+            "name": "Gaziantep",
+            "lat": 37.0628317,
+            "lon": 37.3792617
+          }
+        ],
+        "slackC": 1
+      }
+    },
+    {
+      "id": "m03",
+      "set": "main",
+      "template": "hospital_pharmacy",
+      "prompt": "Busca el hospital más cercano, en línea recta, al aeropuerto Logan International Airport (BOS). ¿Cuál es la farmacia más cercana a ese hospital, en línea recta, y cuántos minutos se tarda a pie del hospital a la farmacia?\nTermina con esta línea: RESPUESTA: [nombre de la farmacia]; [minutos a pie]",
+      "expected": {
+        "kind": "nearest_poi",
+        "accepted": [
+          {
+            "names": [
+              "Walgreens"
+            ],
+            "metres": 225,
+            "minutes": 5,
+            "toleranceMinutes": 4
+          },
+          {
+            "names": [
+              "CVS Pharmacy",
+              "CVS"
+            ],
+            "metres": 382,
+            "minutes": 7,
+            "toleranceMinutes": 4
+          }
+        ]
+      }
+    },
+    {
+      "id": "m04",
+      "set": "main",
+      "template": "rainiest_drive",
+      "prompt": "¿En cuál de estas ciudades llovió más en total del 8 de octubre de 2026 al 14 de octubre de 2026, ambos incluidos: Wanzhou, China; Nanyang, China; Wuhan, China? ¿Y cuántos minutos se tarda en auto desde Changsha, China hasta ella?\nTermina con esta línea: RESPUESTA: [ciudad]; [minutos en auto]",
+      "expected": {
+        "kind": "rainiest_drive",
+        "answer": "Wanzhou",
+        "millimetres": {
+          "Wanzhou": 19.4,
+          "Nanyang": 1,
+          "Wuhan": 0
+        },
+        "minutes": 559,
+        "toleranceMinutes": 56
+      }
+    },
+    {
+      "id": "m05",
+      "set": "main",
+      "template": "arrival_weather",
+      "prompt": "Salgo en auto de Rotterdam, Netherlands el 1 de enero de 2027 a las 10:00, hora local, y voy sin paradas a Amsterdam, Netherlands. ¿A qué hora local llego y qué temperatura habrá allí a esa hora según el pronóstico?\nTermina con esta línea: RESPUESTA: [hora local de llegada, HH:MM]; [temperatura en °C]",
+      "expected": {
+        "kind": "arrival_weather",
+        "destination": {
+          "name": "Amsterdam",
+          "lat": 52.3730796,
+          "lon": 4.8924534
+        },
+        "arrival": "2027-01-01T11:08",
+        "toleranceMinutes": 10,
+        "toleranceC": 2
+      }
+    },
+    {
+      "id": "m06",
+      "set": "main",
+      "template": "reachable_warmest",
+      "prompt": "Salgo en auto de León, Mexico. De estas ciudades: Nezahualcoyotl, Mexico; Torreón, Mexico; Toluca, Mexico, ¿cuál tendrá la temperatura máxima más alta el 29 de diciembre de 2026, contando solo las que quedan a menos de 6 horas en auto?\nTermina con esta línea: RESPUESTA: [ciudad]",
+      "expected": {
+        "kind": "reachable_warmest",
+        "date": "2026-12-29",
+        "reachable": [
+          {
+            "name": "Toluca",
+            "lat": 19.292545,
+            "lon": -99.6569007
+          },
+          {
+            "name": "Nezahualcoyotl",
+            "lat": 19.4325047,
+            "lon": -99.0352121
+          }
+        ],
+        "tooFar": [
+          {
+            "name": "Torreón",
+            "lat": 25.542698,
+            "lon": -103.410512
+          }
+        ],
+        "slackC": 1
+      }
+    },
+    {
+      "id": "m07",
+      "set": "main",
+      "template": "hospital_pharmacy",
+      "prompt": "Busca el hospital más cercano, en línea recta, al aeropuerto Canberra International Airport (CBR). ¿Cuál es la farmacia más cercana a ese hospital, en línea recta, y cuántos minutos se tarda a pie del hospital a la farmacia?\nTermina con esta línea: RESPUESTA: [nombre de la farmacia]; [minutos a pie]",
+      "expected": {
+        "kind": "nearest_poi",
+        "accepted": [
+          {
+            "names": [
+              "Campbell Pharmacy"
+            ],
+            "metres": 1495,
+            "minutes": 31,
+            "toleranceMinutes": 8
+          }
+        ]
+      }
+    },
+    {
+      "id": "m08",
+      "set": "main",
+      "template": "rainiest_drive",
+      "prompt": "¿En cuál de estas ciudades llovió más en total del 27 de mayo de 2026 al 2 de junio de 2026, ambos incluidos: Nezahualcoyotl, Mexico; Mexico City, Mexico; León, Mexico? ¿Y cuántos minutos se tarda en auto desde Toluca, Mexico hasta ella?\nTermina con esta línea: RESPUESTA: [ciudad]; [minutos en auto]",
+      "expected": {
+        "kind": "rainiest_drive",
+        "answer": "Mexico City",
+        "millimetres": {
+          "Nezahualcoyotl": 10.3,
+          "Mexico City": 17.4,
+          "León": 2.6
+        },
+        "minutes": 70,
+        "toleranceMinutes": 7
+      }
+    },
+    {
+      "id": "m09",
+      "set": "main",
+      "template": "arrival_weather",
+      "prompt": "Salgo en auto de Samara, Russia el 30 de diciembre de 2026 a las 09:00, hora local, y voy sin paradas a Ufa, Russia. ¿A qué hora local llego y qué temperatura habrá allí a esa hora según el pronóstico?\nTermina con esta línea: RESPUESTA: [hora local de llegada, HH:MM]; [temperatura en °C]",
+      "expected": {
+        "kind": "arrival_weather",
+        "destination": {
+          "name": "Ufa",
+          "lat": 54.7261409,
+          "lon": 55.947499
+        },
+        "arrival": "2026-12-30T16:26",
+        "toleranceMinutes": 39,
+        "toleranceC": 2
+      }
+    },
+    {
+      "id": "m10",
+      "set": "main",
+      "template": "reachable_warmest",
+      "prompt": "Salgo en auto de Pune, India. De estas ciudades: Hyderabad, India; Kalyan, India; Surat, India, ¿cuál tendrá la temperatura máxima más alta el 31 de diciembre de 2026, contando solo las que quedan a menos de 6 horas en auto?\nTermina con esta línea: RESPUESTA: [ciudad]",
+      "expected": {
+        "kind": "reachable_warmest",
+        "date": "2026-12-31",
+        "reachable": [
+          {
+            "name": "Kalyan",
+            "lat": 19.2396742,
+            "lon": 73.1366482
+          },
+          {
+            "name": "Surat",
+            "lat": 21.2094892,
+            "lon": 72.8317058
+          }
+        ],
+        "tooFar": [
+          {
+            "name": "Hyderabad",
+            "lat": 17.360589,
+            "lon": 78.4740613
+          }
+        ],
+        "slackC": 1
+      }
+    },
+    {
+      "id": "m11",
+      "set": "main",
+      "template": "hospital_pharmacy",
+      "prompt": "Busca el hospital más cercano, en línea recta, al aeropuerto Melbourne Airport (MEL). ¿Cuál es la farmacia más cercana a ese hospital, en línea recta, y cuántos minutos se tarda a pie del hospital a la farmacia?\nTermina con esta línea: RESPUESTA: [nombre de la farmacia]; [minutos a pie]",
+      "expected": {
+        "kind": "nearest_poi",
+        "accepted": [
+          {
+            "names": [
+              "The Greater Diacount Chemist"
+            ],
+            "metres": 298,
+            "minutes": 7,
+            "toleranceMinutes": 4
+          }
+        ]
+      }
+    },
+    {
+      "id": "m12",
+      "set": "main",
+      "template": "rainiest_drive",
+      "prompt": "¿En cuál de estas ciudades llovió más en total del 2 de julio de 2025 al 8 de julio de 2025, ambos incluidos: Valencia, Venezuela; Caracas, Venezuela; Maracay, Venezuela? ¿Y cuántos minutos se tarda en auto desde Maracaibo, Venezuela hasta ella?\nTermina con esta línea: RESPUESTA: [ciudad]; [minutos en auto]",
+      "expected": {
+        "kind": "rainiest_drive",
+        "answer": "Valencia",
+        "millimetres": {
+          "Valencia": 39.1,
+          "Caracas": 16.9,
+          "Maracay": 27.5
+        },
+        "minutes": 508,
+        "toleranceMinutes": 51
+      }
+    }
+  ],
+  "rejected": [
+    {
+      "template": "arrival_weather",
+      "places": [
+        "Nairobi, Kenya"
+      ],
+      "reason": "not enough cities nearby in the same country"
+    },
+    {
+      "template": "reachable_warmest",
+      "places": [
+        "Ciudad Juárez, Mexico"
+      ],
+      "reason": "not enough cities nearby in the same country"
+    },
+    {
+      "template": "reachable_warmest",
+      "places": [
+        "Huainan, China",
+        "Luan, China",
+        "Wuhan, China",
+        "Huaiyin, China"
+      ],
+      "reason": "the geocoder puts Luan, China elsewhere"
+    },
+    {
+      "template": "reachable_warmest",
+      "places": [
+        "Xining, China"
+      ],
+      "reason": "not enough cities nearby in the same country"
+    },
+    {
+      "template": "rainiest_drive",
+      "places": [
+        "Karachi, Pakistan"
+      ],
+      "reason": "not enough cities nearby in the same country"
+    },
+    {
+      "template": "rainiest_drive",
+      "places": [
+        "Adelaide, Australia"
+      ],
+      "reason": "not enough cities nearby in the same country"
+    },
+    {
+      "template": "reachable_warmest",
+      "places": [
+        "Atlanta, United States of America",
+        "Memphis, United States of America",
+        "Birmingham, United States of America",
+        "Cincinnati, United States of America"
+      ],
+      "reason": "no whole number of hours leaves exactly one out"
+    },
+    {
+      "template": "reachable_warmest",
+      "places": [
+        "Huambo, Angola"
+      ],
+      "reason": "not enough cities nearby in the same country"
+    },
+    {
+      "template": "reachable_warmest",
+      "places": [
+        "Yokohama, Japan",
+        "Sendai, Japan",
+        "Ōsaka, Japan",
+        "Kyoto, Japan"
+      ],
+      "reason": "no whole number of hours leaves exactly one out"
+    },
+    {
+      "template": "reachable_warmest",
+      "places": [
+        "Harbin, China",
+        "Jilin, China",
+        "Jiamusi, China",
+        "Benxi, China"
+      ],
+      "reason": "the geocoder puts Jilin, China elsewhere"
+    },
+    {
+      "template": "rainiest_drive",
+      "places": [
+        "Brazzaville, Congo (Brazzaville)"
+      ],
+      "reason": "not enough cities nearby in the same country"
+    },
+    {
+      "template": "rainiest_drive",
+      "places": [
+        "Shantou, China",
+        "Shenzhen, China",
+        "Fuzhou, China",
+        "Zhuhai, China"
+      ],
+      "reason": "it barely rained that week"
+    },
+    {
+      "template": "rainiest_drive",
+      "places": [
+        "Fortaleza, Brazil"
+      ],
+      "reason": "not enough cities nearby in the same country"
+    },
+    {
+      "template": "reachable_warmest",
+      "places": [
+        "Orlando, United States of America",
+        "West Palm Beach, United States of America",
+        "Miami, United States of America",
+        "Fort Lauderdale, United States of America"
+      ],
+      "reason": "no whole number of hours leaves exactly one out"
+    },
+    {
+      "template": "reachable_warmest",
+      "places": [
+        "Birmingham, United States of America"
+      ],
+      "reason": "not enough cities nearby in the same country"
+    },
+    {
+      "template": "reachable_warmest",
+      "places": [
+        "Warsaw, Poland"
+      ],
+      "reason": "not enough cities nearby in the same country"
+    },
+    {
+      "template": "reachable_warmest",
+      "places": [
+        "Ottawa, Canada"
+      ],
+      "reason": "not enough cities nearby in the same country"
+    },
+    {
+      "template": "reachable_warmest",
+      "places": [
+        "Fushun, China",
+        "Chifeng, China",
+        "Qinhuangdao, China",
+        "Changchun, China"
+      ],
+      "reason": "the geocoder puts Fushun, China elsewhere"
+    },
+    {
+      "template": "reachable_warmest",
+      "places": [
+        "Singapore, Singapore"
+      ],
+      "reason": "not enough cities nearby in the same country"
+    },
+    {
+      "template": "reachable_warmest",
+      "places": [
+        "Athens, Greece"
+      ],
+      "reason": "not enough cities nearby in the same country"
+    }
+  ]
+}

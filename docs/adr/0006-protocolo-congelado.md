@@ -1,6 +1,6 @@
 # ADR-0006: Protocolo congelado y tareas reservadas
 
-- **Estado:** Propuesta
+- **Estado:** Aceptada. El [protocolo 1.0](../../experiment/protocol/protocol-1.0.md) se congeló el 24 de diciembre.
 - **Fecha:** 2026-12-24
 
 ## Contexto

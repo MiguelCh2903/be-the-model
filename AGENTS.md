@@ -4,7 +4,7 @@ Lee primero [docs/planteamiento.md](docs/planteamiento.md), [docs/plan.md](docs/
 
 ## Estado
 
-Al 24 de diciembre funcionan en local el bucle, las tarjetas para personas, las repeticiones del modelo y el envío a Sentry. El protocolo **no** está congelado y no ha participado nadie. El detalle está en el [plan](docs/plan.md#estado-al-24-de-diciembre).
+Al 24 de diciembre funcionan en local el bucle, las tarjetas para personas, las repeticiones del modelo y el envío a Sentry. El [protocolo 1.0](experiment/protocol/protocol-1.0.md) está **congelado**: no se edita, y nadie abre `experiment/tasks/reserved.json` hasta describir el arreglo. Todavía no ha participado nadie. El detalle está en el [plan](docs/plan.md#estado-al-24-de-diciembre).
 
 La persona responsable autorizó esa instalación y ese código, paso por paso. No instales nada más, no descargues otros modelos ni amplíes `app/` hasta que lo pida.
 

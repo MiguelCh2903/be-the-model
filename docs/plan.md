@@ -6,8 +6,8 @@ Horas de Lima. El cierre es el **28 de diciembre a las 2:59 a. m.**
 
 | Día | Resultado al terminar |
 |---|---|
-| **Jue 24** | Tarjetas conectadas al bucle y a Sentry, primera decisión de una persona vista allí, protocolo 1.0 congelado |
-| **Vie 25** | El modelo hace las tareas principales, se eligen los momentos con la regla y empiezan las sesiones con quien pueda, porque es Navidad |
+| **Jue 24** | Tarjetas conectadas al bucle y a Sentry, protocolo 1.0 congelado y, desde las 19:00, el modelo hace las tareas principales |
+| **Vie 25** | Se eligen los momentos con la regla, se escriben las tarjetas y empiezan las sesiones con quien pueda, porque es Navidad |
 | **Sáb 26** | Últimas sesiones por la mañana, un arreglo, prueba con tareas reservadas, capturas, video y borrador |
 | **Dom 27** | Revisión, publicación antes de las 18:00 y comprobación de enlaces |
 
@@ -39,21 +39,19 @@ El margen entre las 18:00 del domingo y el cierre es para imprevistos, no para f
 
 **Las tareas principales se corren con las 12 herramientas originales**, también `geocoding`. El arreglo se elige después de comparar a las personas con el modelo y se prueba con las tareas reservadas.
 
-**Falta para congelar el protocolo 1.0**
-- [x] Conectar las tarjetas al bucle y revisar en Sentry una decisión de prueba
-- [x] Hacer que el modelo repita un momento 20 veces y responda también la tarjeta
-- [ ] Confirmar que las personas se comparan con el modelo en tarjeta, y no con el que tuvo todo el contexto
-- [ ] Dar el visto bueno a la [regla que elige los momentos](experimento.md#cómo-se-eligen), ya escrita, y decidir cómo se cuentan las respuestas libres: hoy quedan sin veredicto
-- [ ] Decidir cuántas tarjetas ve cada persona y comprobar cuánto tarda
-- [ ] Decidir el idioma de los encargos: el español ayuda a los participantes, pero el jurado vería las capturas en español
-- [ ] Cambiar el formato `RESPUESTA: <…>` de los encargos, porque Sentry oculta lo que va entre `<` y `>`
-- [ ] Definir las plantillas de los grupos principal y reservado (12 tareas cada uno) y sortearlos
-- [ ] Decidir cómo se mide el arreglo en los mismos momentos si se hace otro día: el sábado se podrán repetir con la tarjeta, pero no con todo el contexto
-- [ ] Guardar el protocolo y las huellas en `experiment/protocol/`
+**Protocolo 1.0 congelado** el 24 de diciembre ([reglas](../experiment/protocol/protocol-1.0.md)).
+
+**Lo que sigue**
+- [ ] Terminar el sorteo de las tareas reservadas, interrumpido por la caída del servicio de mapas, y añadir su huella
+- [ ] **Jue 24, desde las 19:00:** el modelo hace las 12 tareas principales, 5 intentos. El equipo queda encendido
+- [ ] Buscar los candidatos en Sentry, comprobar el conteo con los archivos y repetirlos 20 veces, antes de las 19:00 del viernes
+- [ ] Escribir las 8 tarjetas y guardar sus huellas antes de la primera persona
+- [ ] El modelo responde cada tarjeta 20 veces
+- [ ] Medir con la primera persona cuánto se tarda. Se estiman 5 minutos
 
 **Falta programar**, y necesita autorización
 - [x] **Encontrar los momentos en Sentry.** Cada llamada lleva una marca con lo que el código comprobó, y una consulta da la ejecución y la decisión ([ADR-0012](adr/0012-los-momentos-salen-de-sentry.md))
-- [ ] **Preparar las tarjetas.** El resumen, las opciones y el dato que hacía falta se siguen escribiendo a mano
+- [ ] **Preparar las tarjetas.** El resumen y las opciones se siguen escribiendo a mano
 - [ ] **Probar un arreglo.** No hay forma de cambiar la descripción de una herramienta sin tocar el servidor original
 - [ ] **La demo pública** para el jurado
 
@@ -69,7 +67,7 @@ El margen entre las 18:00 del domingo y el cierre es para imprevistos, no para f
 | No se entiende para qué sirve la silla | **Alta** | Ya pasó con la persona responsable. El artículo explica el porqué antes que el cómo, y termina con un arreglo medido |
 | Pocos participantes por las fiestas | Media | Las tarjetas piden mucho menos tiempo. Bastan 2 personas a ciegas si se declara. Si no hay ninguna el sábado a mediodía, plan B |
 | Faltan capturas o muestran conteos incompletos | Media | Sentry ya recibe trazas. Falta tomar las capturas, y nunca mientras la vista diga «Estimated» |
-| Los servicios públicos de mapas fallan o limitan | Media | Una petición por segundo, guardar respuestas y repetir solo lo afectado |
+| Los servicios públicos de mapas fallan o limitan | **Alta** | Pasó el 24 al mediodía con Overpass. Una petición por segundo, guardar respuestas y repetir solo lo afectado: 3 de las 12 tareas principales lo usan |
 | El modelo no cabe bien en 8 GB | Baja | Bajar de tamaño según el [ADR-0002](adr/0002-modelo-local.md) |
 | Alcance de más | Alta | Lo que no esté en el [planteamiento](planteamiento.md#dentro-del-alcance) no entra |
 

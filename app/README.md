@@ -26,9 +26,10 @@ Todo se ejecuta desde esta carpeta.
 | `npm run seat -- p1 pilot-2` | Silla anterior, con tareas completas, en `http://127.0.0.1:8790`. Ya no se usa en las sesiones |
 | `npm run model -- qwen3.5:4b pilot-2 3` | El modelo hace tres veces las tareas del segundo piloto |
 | `$env:OMIT_TOOLS="geocoding"; npm run model -- qwen3.5:4b pilot-2 3` | Lo mismo sin una herramienta. Se guarda aparte, en `pilot-2-without-geocoding`. La variable sigue activa hasta cerrar la terminal |
-| `npm run summary -- pilot-2` | Cuenta aciertos, errores y marcas `tool.check` desde los archivos, y lista los momentos por repetir |
+| `npm run summary -- pilot-2 1` | Cuenta aciertos, errores y marcas `tool.check` desde los archivos, y lista los momentos por repetir de ese intento, en el orden del sorteo |
 | `npm run tasks -- pilot-2 6 20261225` | Vuelve a sortear las tareas con su semilla. Sobrescribe el archivo, y los datos que cambian con el tiempo, como el pronóstico, pueden alterar el sorteo |
 | `node src/recheck.ts pilot-2` | Aplica el verificador actual a respuestas ya guardadas, sin modificarlas |
+| `npm run fingerprints` | Comprueba que nada de lo congelado en el protocolo haya cambiado |
 | `npm run check:tools` | Comprueba que las herramientas de terceros respondan |
 | `npm test` | Prueba el verificador y la regla de tropiezo |
 
@@ -63,4 +64,5 @@ El `gen_ai.conversation.id` es el nombre del archivo de resultados, y `decision.
 | `src/verify.ts`, `src/truth.ts` | Verificador y respuestas correctas, calculadas sin usar las herramientas |
 | `src/generate-tasks.ts` | Tareas sorteadas con semilla |
 | `src/run-model.ts`, `src/summary.ts`, `src/recheck.ts` | Correr el modelo, contar resultados y revisar veredictos |
+| `src/fingerprints.ts` | Huellas de lo congelado |
 | `src/telemetry.ts` | Sentry o archivo local |

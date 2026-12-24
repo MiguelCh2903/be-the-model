@@ -42,7 +42,7 @@ Para que siga siendo una comparación y no un juego de preguntas:
 ## Nota del 24 de diciembre, después de probarlas
 
 - `app/` ya arranca el bucle desde un momento congelado, para personas y para el modelo.
-- **Se cumplió uno de los motivos para revisar esta decisión:** el modelo decide distinto con la tarjeta ([ensayo](../experimento.md#ensayo-del-24-de-diciembre)). Se propone mantener las tarjetas y comparar a las personas con el modelo en tarjeta, que vio las mismas opciones. Falta el visto bueno de la persona responsable.
+- **Se cumplió uno de los motivos para revisar esta decisión:** el modelo decide distinto con la tarjeta ([ensayo](../experimento.md#ensayo-del-24-de-diciembre)). Se propone mantener las tarjetas y comparar a las personas con el modelo en tarjeta, que vio las mismas opciones. La persona responsable lo aprobó el mismo día, al congelar el [protocolo 1.0](../../experiment/protocol/protocol-1.0.md).
 
 ## Cuándo revisarla
 

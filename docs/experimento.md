@@ -1,6 +1,6 @@
 # Experimento
 
-**Versión 0.6, borrador.** Se congela como 1.0 antes de la primera sesión real ([ADR-0006](adr/0006-protocolo-congelado.md)). Los números de esta página son una propuesta.
+**Las reglas están congeladas en el [protocolo 1.0](../experiment/protocol/protocol-1.0.md), y ese archivo manda.** Aquí están el porqué, los ensayos y los límites.
 
 | Versión | Fecha | Qué cambió y por qué |
 |---|---|---|
@@ -10,6 +10,7 @@
 | 0.4 | 24 dic | Se puede quitar una herramienta para una prueba. Primera prueba: sin `geocoding`. Se comparan los pasos además del acierto ([ADR-0010](adr/0010-comparar-los-pasos.md)) y bastan 2 participantes |
 | 0.5 | 24 dic | La persona decide momentos sueltos en tarjetas, no tareas completas ([ADR-0011](adr/0011-decisiones-en-tarjetas.md)). En los momentos, las herramientas dan a todos la misma respuesta grabada |
 | 0.6 | 24 dic | Los momentos se buscan primero en Sentry ([ADR-0012](adr/0012-los-momentos-salen-de-sentry.md)). Cada llamada a una herramienta lleva una marca con lo que el código comprobó. Dos correcciones en qué cuenta como tropiezo, que no cambian ninguno de los 120 resultados del ensayo |
+| **1.0** | 24 dic | Congelado. Cada momento se juzga con los datos de su tarea, sin nada escrito a mano. Las personas se comparan con el modelo que vio la tarjeta. Encargos en español ([ADR-0013](adr/0013-encargos-en-espanol.md)) y con el formato entre corchetes, porque Sentry ocultaba lo que iba entre `<` y `>` |
 
 ## Pregunta
 
@@ -28,6 +29,8 @@ Tres grupos que no se mezclan:
 | Reservado | 12 | Comprobar el arreglo | Nadie hasta después del arreglo |
 
 **Cómo se crean.** Plantillas fijas combinadas con ciudades sorteadas de una lista pública (Natural Earth, más de un millón de habitantes), con la semilla anotada. Nadie elige ciudades a mano.
+
+**Sorteo del 24 de diciembre.** Las 12 principales salieron a la primera, con 20 descartes por las reglas. El sorteo de las reservadas se cortó en la 11 porque los servidores públicos de Overpass respondían HTTP 502. Se termina con la misma semilla y sin mirar las tareas. Como las reglas consultan el pronóstico, que cambia con las horas, el resultado podría no ser idéntico al del primer intento; nadie puede elegirlo.
 
 **Plantillas candidatas**, por validar en el piloto:
 1. Temperatura actual en un lugar y minutos en auto hasta otro.
@@ -95,20 +98,13 @@ Un **momento** es un punto real de una ejecución del modelo, congelado justo an
 
 ### Cómo se eligen
 
-Con una regla que se escribe al congelar el protocolo, antes de ver las tareas principales. Propuesta:
-1. El modelo hace las tareas principales y sus trazas llegan a Sentry.
-2. **Una consulta de Sentry** reúne las llamadas que tropezaron en el primer intento de cada tarea ([cómo hacerla](../app/README.md#trazas)).
-3. De cada tarea se toma el primer tropiezo con cada herramienta. Esos son los candidatos.
-4. Cada candidato se repite 20 veces desde el mismo punto, con semillas distintas. Entran los momentos donde el modelo **tropieza** en la mitad de sus intentos o más. Si sobran, se sortean con la semilla anotada.
-5. Si entran menos de 5, se sigue con el segundo intento de cada tarea, luego el tercero, y así hasta el último.
-6. Se añaden momentos donde no tropieza, al menos uno por cada tres tarjetas, para que no parezcan todas trampas. Se sortean entre las decisiones del primer intento cuyas llamadas están todas en `ok`.
-7. `npm run summary` hace la misma cuenta desde los archivos. Si no coincide con Sentry, no se sigue hasta saber por qué.
+Sentry señala dónde tropezó el modelo, el modelo repite esas decisiones 20 veces y entran las que fallan en la mitad o más, junto con otras donde no tropieza. Los pasos exactos y el sorteo están en el [protocolo](../experiment/protocol/protocol-1.0.md#elegir-los-momentos), y la consulta, en [app](../app/README.md#trazas).
 
 **Cuánto tarda.** Con las trazas de los pilotos, seis tareas dieron 4 y 5 candidatos. Doce tareas darían entre 8 y 10, unos 20 minutos de repeticiones (estimación con los tiempos del ensayo). Repetir todas las decisiones habría tomado cerca de dos horas.
 
-**Límites de esta regla, por resolver al congelar:**
-- **La tarjeta sigue siendo manual.** Sentry señala la ejecución y la decisión, pero el resumen, las opciones y el dato exacto que hacía falta se escriben a mano.
-- **El código no juzga todo.** No revisa rutas, clima pasado ni el hospital de las tareas con farmacia: quedan como `unchecked` y no serán candidatos. En `geocode` y `geocoding` solo comprueba que haya algún resultado, no que sea el lugar correcto.
+**Límites de esta regla:**
+- **La tarjeta sigue siendo manual.** Sentry señala la ejecución y la decisión, pero el resumen y las opciones los escribe el asistente de IA con las [reglas del protocolo](../experiment/protocol/protocol-1.0.md#escribir-las-tarjetas).
+- **El código no juzga todo.** No revisa rutas, clima pasado ni el hospital de las tareas con farmacia: quedan como `unchecked`. Ahí solo ve los rechazos. En `geocode` y `geocoding` solo comprueba que haya algún resultado, no que sea el lugar correcto.
 - **Caduca.** Con todo el contexto, un momento solo se puede repetir el mismo día UTC. En Lima ese día termina a las 19:00.
 
 **Qué es tropezar.** La herramienta devuelve un error, o su respuesta no contiene el dato que hacía falta. Lo decide el código, nunca un modelo ni una persona.
@@ -127,9 +123,7 @@ Es una pista para saber dónde mirar. El veredicto de un momento sale de repetir
 
 Aplicada a las 195 llamadas del segundo piloto, da 40 rechazadas, 24 sin el dato y 1 fallo de servicio. Las 24 se revisaron una por una y en todas faltaba el dato.
 
-**Respuestas sin veredicto.** Si no se usa ninguna herramienta, como en «Haría otra cosa», no hay nada que comprobar. Hoy se cuentan aparte; falta decidir cómo entran en «la mitad o más».
-
-**Opciones de la tarjeta.** Las que tomó el modelo en sus 20 intentos, agrupadas, más «Haría otra cosa». Si ninguna sirve, se añade una que sí y se declara. El orden se sortea.
+**Respuestas sin veredicto.** Si no se usa ninguna herramienta, como en «Haría otra cosa», no hay nada que comprobar. Se cuentan aparte.
 
 **Respuesta correcta.** La calcula el código, con una tolerancia definida antes de correr. Nunca la decide un modelo.
 
@@ -146,11 +140,12 @@ Tres momentos del segundo piloto, elegidos a mano. El modelo decidió 20 veces e
 - **El pronóstico falla sobre todo en silencio.** De los 17 tropiezos, 8 trajeron el clima de hoy, 6 dieron el error de las fechas, 2 se quedaron a un día y 1 no trajo temperaturas diarias. Explicar solo que las dos fechas van juntas atendería 6 de 17.
 - **Corrige una cifra anterior.** En una muestra previa de 12 el modelo no acertó ninguna. Con 20 acierta 3.
 - **Con la tarjeta tropieza menos,** claramente en la farmacia. Al ver «Cinco» entre las opciones, a veces la elige; sin verla, siempre pidió una. Las opciones dan pistas, como se temía.
-- **Por eso las personas se comparan con el modelo en tarjeta,** que vio lo mismo que ellas. El contexto completo sirve para elegir los momentos y medir cuánto ayuda la tarjeta. Es una propuesta, se decide al congelar.
+- **Por eso las personas se comparan con el modelo en tarjeta,** que vio lo mismo que ellas. El contexto completo sirve para elegir los momentos y medir cuánto ayuda la tarjeta.
 - **Hay respuestas sin veredicto:** 5 de 60 tarjetas fueron «Haría otra cosa».
 - **A la tarjeta del pronóstico le falta una opción.** En 2 de 20 intentos el modelo pidió 8 días, que también funciona. Las opciones se escribieron con la muestra anterior de 12.
 - **La primera versión de la tarjeta estaba mal** y se corrigió antes de medir. «¿Cómo lo buscas ahora?» se podía entender como buscar el hospital. Además, pedir una letra por escrito hacía que el modelo pensara más de un minuto; ahora responde con una herramienta, como en el resto de sus decisiones.
 - **Sin fallos técnicos** en los 120 intentos.
+- **Con el criterio del protocolo 1.0,** 119 de 120 dan el mismo resultado. Cambia una farmacia a 984 m: cuenta como buena porque las tareas admiten 500 m de margen sobre la más cercana.
 
 ## Condiciones iguales
 
@@ -167,7 +162,7 @@ Persona y modelo deciden desde el mismo punto y con la misma información. La ta
 
 ## Participantes
 
-- Cinco personas adultas o más, dos como mínimo, con unas 8 tarjetas cada una en orden aleatorio. Todas ven los mismos momentos.
+- Meta de 5 personas adultas y mínimo 2, con 8 tarjetas cada una. Todas ven los mismos momentos. Cuentan todas las sesiones hasta el sábado 26 a las 12:00.
 - **A ciegas:** no saben qué hizo el modelo ni para qué sirve la prueba. Se les explica al terminar.
 - Durante la sesión no se les dice si acertaron, porque eso enseña. **El prototipo sí lo muestra:** es la versión para el lector.
 - Quien diseñó el proyecto y quien ya jugó el prototipo **no participan** en la muestra. Pueden aparecer en el video, declarados como demostración.
@@ -193,27 +188,23 @@ Dos caminos distintos no son un error por sí mismos: solo cuenta la decisión q
 
 ## Diagnóstico
 
-Para cada momento:
-- El modelo **tropieza** si le pasa en la mitad de sus 20 intentos **con la tarjeta** o más. Es una propuesta: antes no se decía con cuál de las dos vistas.
-- Las personas **tropiezan** si le pasa a la mitad o más de quienes lo vieron.
+Los umbrales y la tabla que dice por dónde empezar están en el [protocolo](../experiment/protocol/protocol-1.0.md#comparar).
 
-| ¿Quién tropieza? | Por dónde se empieza |
-|---|---|
-| Los dos | La descripción o el diseño de la herramienta |
-| Solo el modelo | Las instrucciones del agente o el modelo |
-| Solo las personas | La tarjeta: quizá no se entiende |
-| Nadie | Si el modelo sí tropieza con todo su contexto, cómo le llega la información. Si tampoco, no hay nada que arreglar ahí |
+**Por qué al menos dos personas.** Con solo dos participantes, una ya sería la mitad, y un despiste parecería un defecto de la herramienta.
+
+**Por qué se dice cuántas opciones tropiezan.** Si tres de cuatro opciones fallan, quien elige al azar falla casi siempre. Sin ese dato, un «tropezaron todos» diría más de lo que prueba.
 
 **Es una pista, no una prueba.** Varias personas pueden compartir una interpretación equivocada. Lo que confirma o descarta el diagnóstico es el arreglo.
 
-Se arregla lo que más se repita. Si hay empate, se empieza por «los dos».
-
 ## Comprobar el arreglo
 
-1. Un solo cambio, descrito antes de probarlo.
-2. El modelo repite los mismos momentos y después hace las tareas reservadas, con la versión anterior y la nueva. **Por resolver:** si el arreglo llega otro día, los momentos ya no se pueden repetir con todo el contexto, y todavía no hay forma de cambiar la descripción de una herramienta.
-3. En las reservadas se cuenta cuántas veces tropieza en la misma herramienta.
-4. Se publica el resultado aunque no mejore.
+Un solo cambio, escrito antes de probarlo, y las 12 tareas reservadas con las dos versiones ([pasos y criterio](../experiment/protocol/protocol-1.0.md#probar-el-arreglo)).
+
+**Por qué no en los mismos momentos.** Son los que inspiraron el arreglo: mejorar ahí no prueba nada. Además, otro día «7 días de pronóstico» significa otras fechas.
+
+**Por qué se cuentan ejecuciones y no llamadas.** Quien falla una llamada suele repetirla, y un solo tropiezo contaría varias veces. En los pilotos, `weather_forecast` hizo tropezar 9 y 10 de cada 18 ejecuciones, así que hay de dónde bajar.
+
+**Falta:** todavía no hay forma de cambiar la descripción de una herramienta.
 
 ## Cómo se cuenta
 
