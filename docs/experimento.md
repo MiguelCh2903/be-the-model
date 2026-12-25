@@ -38,6 +38,10 @@ Tres grupos que no se mezclan:
 
 **Un error que no parece error** (m03, intento 4). El modelo pidió la farmacia más cercana con `limit: 1` y recibió una a 2,0 km, aunque hay otra a 225 m. La llamada terminó bien y la respuesta final salió mal: 38 minutos a pie en vez de unos 5. La herramienta dice «sorted by distance», pero su código pide a Overpass `limit × 4` lugares sin ordenar y ordena solo esos (`osm-mcp`, `dist/tools/pois.js`). En Sentry el span tiene estado `ok`, y solo la marca `missing_data` lo delata. Es una observación: los momentos se eligen con la regla, no por interesantes.
 
+**Las 60 corridas principales** terminaron el 24 de diciembre a las 13:59: 47 correctas, 4 fallos técnicos por Overpass (m03, m07 y m11 en el intento 1, m03 en el 2) y 9 fallos con los servicios respondiendo. De esos 9, cinco son de m09. En tres de ellos el modelo llegó a la hora de Samara, 15:26, y no a la de Ufá, 16:26: es un error suyo, porque el encargo pide la hora local de llegada.
+
+Con las 60 corridas, Sentry y los archivos coinciden en las **733 llamadas**, en 20 grupos de herramienta y marca. El tropiezo más repetido es `geocode` rechazada: 149 de 255 llamadas. En las 149 el modelo usó `name`, el parámetro de `geocoding`, la herramienta parecida del otro servidor; `geocode` pide `query`.
+
 **Repeticiones del primer intento** (24 dic, terminadas a las 13:28), sin las tres tareas de farmacias. En orden del sorteo:
 
 | Candidato | Tropiezo | Tropieza | ¿Entra? |
@@ -52,7 +56,15 @@ Tres grupos que no se mezclan:
 | m05, decisión 3 | `weather_forecast` sin el dato | 19 de 20 | **Sí** |
 | m06, m10 y m01 | `weather_forecast` sin el dato | 18, 17 y 19 de 20 | No, ya hay dos iguales |
 
-Falta un quinto momento. Las decisiones sin tropiezo m09-1, m04-2 y m01-10 tropiezan 3, 4 y 1 de 20 y sirven de comparación; m06-4 tropieza 12 y se descarta. Todo es provisional: las corridas repetidas de m03, m07 y m11 entran en el mismo sorteo. Un fallo de red (`ECONNRESET`) se repitió una vez y se guardan las dos.
+Quedaba un quinto momento por elegir. Las decisiones sin tropiezo m09-1, m04-2 y m01-10 tropiezan 3, 4 y 1 de 20 y sirven de comparación; m06-4 tropieza 12 y se descarta. Era provisional, porque las corridas repetidas de m03, m07 y m11 entran en el mismo sorteo ([elección final](#momentos-elegidos)). Un fallo de red (`ECONNRESET`) se repitió una vez y se guardan las dos.
+
+**Las 4 corridas que fallaron por el servicio se repitieron** el 24 de diciembre, de 16:06 a 16:10, una vez cada una y con la misma semilla. A las 16:01 Overpass volvía a fallar, así que se esperó a que uno de sus dos servidores respondiera bien 5 veces seguidas. Las cuatro salieron correctas y sin fallos del servicio: m03, m07 y m11 en el intento 1, y m03 en el 2. Contando la repetición en lugar de la corrida que falló, quedan **51 de 60 correctas**; las 64 están guardadas. Con ellas, Sentry y los archivos coinciden en las **751 llamadas**, en los mismos 20 grupos (17:01).
+
+**Qué cambian en el sorteo.** Las corridas que fallaron por el servicio no dan candidatos, aunque `npm run summary` todavía los muestra: m03, decisión 7, y m11, decisión 15. De las repetidas salieron dos decisiones, que el modelo repitió 20 veces de 16:59 a 17:01. Sentry y los archivos coinciden en las 40:
+- **m03, decisión 1:** `geocode` sin el dato. **Tropieza 20 de 20 y es el quinto momento.** El encargo dice «Logan International Airport (BOS)». Las 20 veces el modelo buscó ese nombre con «BOS» y la herramienta respondió sin resultados y sin error. El nombre salió del sorteo de tareas, y con la misma fórmula «Canberra International Airport (CBR)» sí apareció en m07.
+- **m07, decisión 3:** sin tropiezo. **Tropieza 0 de 20 y sirve de comparación.** En el sorteo sale antes que m04-2 y m01-10, así que m01-10 queda fuera.
+
+**Reserva del segundo intento** (14:12). Por el límite de las 19:00 se repitieron por adelantado los seis candidatos que podrían entrar, en orden del sorteo: m02, decisión 5, 18 de 20; m07, decisión 5, 2 de 20; m09, decisión 10, 15 de 20; m05, decisión 3, 19 de 20; m11, decisión 3, 12 de 20; m11, decisión 1, 1 de 20. Solo se usan si el quinto momento no sale del primer intento.
 
 **Plantillas candidatas**, por validar en el piloto:
 1. Temperatura actual en un lugar y minutos en auto hasta otro.
@@ -168,6 +180,62 @@ Tres momentos del segundo piloto, elegidos a mano. El modelo decidió 20 veces e
 - **La primera versión de la tarjeta estaba mal** y se corrigió antes de medir. «¿Cómo lo buscas ahora?» se podía entender como buscar el hospital. Además, pedir una letra por escrito hacía que el modelo pensara más de un minuto; ahora responde con una herramienta, como en el resto de sus decisiones.
 - **Sin fallos técnicos** en los 120 intentos.
 - **Con el criterio del protocolo 1.0,** 119 de 120 dan el mismo resultado. Cambia una farmacia a 984 m: cuenta como buena porque las tareas admiten 500 m de margen sobre la más cercana.
+
+### Momentos elegidos
+
+Cerrados el 24 de diciembre a las 17:02 con la regla del protocolo. La reserva del segundo intento no hizo falta.
+
+| Momento | Papel | Herramienta y marca | Tropieza con todo el contexto |
+|---|---|---|---|
+| m08, decisión 1 | Tropiezo | `geocode` rechazada | 15 de 20 |
+| m02, decisión 1 | Tropiezo | `geocode` rechazada | 15 de 20 |
+| m09, decisión 3 | Tropiezo | `weather_forecast` sin el dato | 20 de 20 |
+| m05, decisión 3 | Tropiezo | `weather_forecast` sin el dato | 19 de 20 |
+| m03, decisión 1 | Tropiezo | `geocode` sin el dato | 20 de 20 |
+| m09, decisión 1 | Comparación | `geocode` | 3 de 20 |
+| m07, decisión 3 | Comparación | `find_nearby_pois` | 0 de 20 |
+| m04, decisión 2 | Comparación | `geocode` | 4 de 20 |
+
+### Cómo se escribieron las tarjetas
+
+Las redactó el asistente de IA el 24 de diciembre, con las reglas del protocolo y **antes de que el modelo respondiera ninguna**. Están en `experiment/moments/main-cards.json`. La persona responsable las aprobó sin cambios y sus huellas se guardaron el 25 de diciembre, antes de que respondieran el modelo o cualquier persona. Cada opción guarda en `asked` cuántas de las 20 repeticiones cayeron en ella.
+
+- **Cómo se agruparon las peticiones:** por herramienta y casillas usadas. En los pronósticos, por la forma de indicar el periodo. En el aeropuerto, por cómo se escribe «BOS». En la farmacia, por el radio. Los grupos con menos de 2 peticiones quedan fuera.
+- **Qué ejecuta cada opción:** una petición que el modelo hizo de verdad, con el periodo más repetido de su grupo. Se quitan la zona horaria y el formato de fecha, que la etiqueta no menciona.
+- **Tres opciones añadidas,** porque ninguna otra servía: en m09-3, inicio y fin el 30; en m05-3, 16 días, que el modelo pidió bien una sola vez; en m03-1, el nombre sin «BOS».
+
+| Tarjeta | Opciones que tropiezan |
+|---|---|
+| m08-1 y m02-1 | 2 de 3 en cada una |
+| m09-3 y m05-3 | 4 de 5 en cada una |
+| m03-1 | 2 de 3 |
+| m09-1 y m04-2 | 1 de 4 en cada una |
+| m07-3 | 0 de 2 |
+
+**Límite.** Cuatro de las ocho tarjetas preguntan casi lo mismo: qué herramienta y qué casillas usar para buscar una ciudad. Sale de la regla, y quien aprenda en la primera acertará en las demás. En m07-3 solo se puede tropezar escribiendo otra cosa, que no tiene veredicto, así que esa tarjeta no mide nada por sí sola.
+
+### El modelo ante las tarjetas
+
+El 25 de diciembre el modelo respondió cada tarjeta 20 veces, con las huellas ya guardadas. Se cuenta con `npm run stumbles -- main`.
+
+| Momento | Con todo el contexto | Con la tarjeta | Sin veredicto | ¿Tropieza con la tarjeta? |
+|---|---|---|---|---|
+| m08-1 | 15 de 20 | 18 de 19 | 1 | **Sí** |
+| m05-3 | 19 de 20 | 15 de 15 | 5 | **Sí** |
+| m09-3 | 20 de 20 | 7 de 12 | 8 | **Sí**, por poco |
+| m03-1 | 20 de 20 | 9 de 19 | 1 | No, por poco |
+| m02-1 | 15 de 20 | 7 de 16 | 4 | No, por poco |
+| m09-1 | 3 de 20 | 1 de 20 | 0 | No |
+| m04-2 | 4 de 20 | 0 de 20 | 0 | No |
+| m07-3 | 0 de 20 | 0 de 13 | 7 | No |
+
+- **Todavía no hay diagnóstico.** Falta comparar con las personas.
+- **Tres resultados están cerca del límite.** En m09-3, m03-1 y m02-1, una o dos respuestas distintas cambiarían el «sí» o el «no».
+- **Las opciones pesan mucho.** m08-1 y m02-1 hacen la misma pregunta y muestran los mismos textos de las herramientas. En m02-1 está la opción `geocode` con `query`, y el modelo la eligió 9 veces. En m08-1 no está, porque nunca la pidió ahí, y solo 1 de 20 respuestas funcionó.
+- **26 de 160 respuestas no tienen veredicto:** 24 fueron «Haría otra cosa» y 2 llegaron sin ninguna opción marcada. No se repiten.
+- **La tarjeta de la farmacia (m07-3) se puede entender mal.** No dice que las opciones buscan desde el hospital, y en 4 de sus 7 «Haría otra cosa» el modelo creyó que partían del aeropuerto. Ya estaba sellada y no se cambia.
+- **La laptop entró en reposo de 04:10 a 13:47**, con la respuesta 7 de m09-1 a medias. La elección cuenta. Su duración, de 34.452 segundos, no se usa. Las otras 159 tomaron entre 3 y 28 segundos.
+- **Sentry tiene 159 de las 160 decisiones,** y todas coinciden con los archivos en opción y veredicto. Falta esa misma respuesta de m09-1: su traza no llegó a enviarse.
 
 ## Condiciones iguales
 

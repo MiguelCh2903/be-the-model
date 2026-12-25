@@ -18,8 +18,8 @@ Todo se ejecuta desde esta carpeta.
 
 | Comando | Qué hace |
 |---|---|
-| `npm run cards -- test` | Abre las tarjetas en `http://127.0.0.1:8792` para probarlas. Llegan a Sentry en el entorno `test` y sus archivos quedan en `app/.local`, fuera de los resultados |
-| `npm run cards -- p1` | Lo mismo para el participante `p1`. **Esto sí cuenta:** se guarda en `experiment/results`. Si se reinicia, no repite tarjetas ya respondidas |
+| `npm run cards -- test main` | Abre las tarjetas en `http://127.0.0.1:8792` para probarlas. Llegan a Sentry en el entorno `test` y sus archivos quedan en `app/.local`, fuera de los resultados |
+| `npm run cards -- p1 main` | Lo mismo para el participante `p1`. **Sin `main` se abren las tarjetas de ensayo.** **Esto sí cuenta:** se guarda en `experiment/results`. Si se reinicia, no repite tarjetas ya respondidas |
 | `npm run moments -- pilot-2` | Congela los momentos de `experiment/moments/pilot-2-cards.json` y dice qué opciones tropiezan |
 | `npm run repeat -- qwen3.5:4b pilot-2 20` | El modelo decide 20 veces en cada momento: con el contexto completo y con la tarjeta. Si se corta, al repetirlo sigue donde quedó. Con el contexto completo solo funciona el mismo día UTC de la ejecución original, que en Lima termina a las 19:00, porque «7 días de pronóstico» cambia de fechas |
 | `npm run stumbles -- pilot-2` | Cuenta quién tropieza en cada momento, desde los archivos de resultados |

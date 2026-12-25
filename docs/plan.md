@@ -28,7 +28,7 @@ El margen entre las 18:00 del domingo y el cierre es para imprevistos, no para f
 
 ## Estado al 24 de diciembre
 
-**En marcha.** La persona responsable probó las tarjetas, le gustaron y eligió seguir con ellas ([ADR-0011](adr/0011-decisiones-en-tarjetas.md)). Ya están en `app/`, usan el mismo bucle que el modelo y llegan a Sentry ([cómo abrirlas](../app/README.md#usar)). Por ahora solo tienen los tres momentos de ensayo.
+**En marcha.** La persona responsable probó las tarjetas, le gustaron y eligió seguir con ellas ([ADR-0011](adr/0011-decisiones-en-tarjetas.md)). Ya están en `app/`, usan el mismo bucle que el modelo y llegan a Sentry ([cómo abrirlas](../app/README.md#usar)). Desde el 25 de diciembre tienen los 8 momentos definitivos, ya sellados.
 
 - **P1, cumplido.** Sentry recibe trazas de los dos ocupantes. Del modelo, una tarea completa y 120 decisiones sueltas. De la silla humana, una sola decisión de prueba, que pulsó el asistente de IA. **Todavía no ha decidido ninguna persona.**
 - **Sentry ya señala dónde tropezó el agente,** también cuando la herramienta no dio error ([ADR-0012](adr/0012-los-momentos-salen-de-sentry.md)). Comprobado en el entorno `test` con dos tareas y tres repeticiones de la farmacia: la consulta y los archivos coinciden. Los pilotos nunca llegaron a Sentry, así que las primeras trazas que cuentan serán las de las tareas principales.
@@ -43,10 +43,10 @@ El margen entre las 18:00 del domingo y el cierre es para imprevistos, no para f
 
 **Lo que sigue**
 - [x] Terminar el sorteo de las tareas reservadas y añadir su huella
-- [ ] **Jue 24, desde las 12:14:** el modelo hace las 12 tareas principales, 5 intentos. Pausada a las 12:43 por la caída de Overpass y retomada a las 12:58 con las tareas de farmacias. A las 13:06 van 27 de 60, 4 de ellas por repetir
-- [ ] Buscar los candidatos en Sentry, comprobar el conteo con los archivos y repetirlos 20 veces, antes de las 19:00 del jueves
-- [ ] Escribir las 8 tarjetas y guardar sus huellas antes de la primera persona
-- [ ] El modelo responde cada tarjeta 20 veces
+- [x] **Jue 24, desde las 12:14:** el modelo hace las 12 tareas principales, 5 intentos. Pausada a las 12:43 por la caída de Overpass y terminada a las 13:59: 60 corridas, 47 correctas. Las 4 que fallaron por el servicio se repitieron a las 16:06 y salieron bien: quedan 51 de 60
+- [x] Buscar los candidatos en Sentry, comprobar el conteo con los archivos y repetirlos 20 veces. Terminado a las 17:01 del jueves: [5 momentos con tropiezo y 3 de comparación](experimento.md#momentos-elegidos)
+- [x] Escribir las 8 tarjetas y guardar sus huellas antes de la primera persona. Escritas el jueves a las 17:10 ([cómo](experimento.md#cómo-se-escribieron-las-tarjetas)), aprobadas y selladas el viernes 25
+- [x] El modelo responde cada tarjeta 20 veces. Terminado el viernes 25 a las 13:54: con la tarjeta sigue tropezando en 3 de los 5 momentos ([resultado](experimento.md#el-modelo-ante-las-tarjetas))
 - [ ] Medir con la primera persona cuánto se tarda. Se estiman 5 minutos
 
 **Falta programar**, y necesita autorización
