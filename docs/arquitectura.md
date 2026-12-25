@@ -1,6 +1,6 @@
 # Arquitectura
 
-**Borrador.** Ya funcionan en local el bucle, las tarjetas para personas, las repeticiones del modelo, el verificador y el envío a Sentry ([app/](../app/README.md)). Faltan la demo pública y la forma de probar un arreglo.
+**Borrador.** Ya funcionan en local el bucle, las tarjetas para personas, las repeticiones del modelo, el verificador, el envío a Sentry y el programa para probar un arreglo ([app/](../app/README.md)). Falta la demo pública.
 
 ## Principio
 
@@ -30,6 +30,7 @@ flowchart LR
 | **Tarjetas** | Muestran un momento congelado, recogen la decisión y se la pasan al bucle | No dicen a los participantes si acertaron |
 | **Momentos** | Archivo con el contexto exacto que tenía el modelo antes de decidir y de qué ejecución sale | No se editan a mano |
 | **Herramientas** | Servidores MCP de terceros, sin modificar ([ADR-0004](adr/0004-herramientas-de-terceros.md)) | |
+| **Arreglo** | Cambia los textos que lee el modelo, corre las dos versiones y aplica el criterio del protocolo | No toca los servidores ni el bucle |
 | **Verificador** | En una tarea, compara la respuesta con la calculada. En un momento, decide si la decisión trajo el dato que hacía falta | No usa modelos |
 | **Demo pública**, por hacer | Página estática para el jurado: las mismas tarjetas con resultados grabados y la explicación al final | No necesita Sentry ni un modelo encendido |
 
@@ -55,7 +56,7 @@ El bucle crea los spans, no la silla, así que ambas trazas tienen la misma form
 |---|---|---|
 | `seat.occupant` | `human`, `model` | Comparar en una sola consulta |
 | `seat.alias` | `p2` | Separar participantes sin identificarlos |
-| `task.id`, `task.set` | `m07`, `main` | Unir las dos trazas de la misma tarea |
+| `task.id`, `task.set` | `m07`, `main` | Unir las trazas de la misma tarea. Al probar el arreglo, separa `reserved-original` de `reserved-fixed` |
 | `task.attempt` | `1` | Separar los intentos de una misma tarea |
 | `decision.number` | `3` | Saber qué decisión de la ejecución congelar. Con `gen_ai.conversation.id` basta para encontrarla |
 | `tool.check` | `missing_data` | Encontrar las llamadas que tropezaron, también las que no dieron error ([valores](experimento.md#cómo-se-eligen)) |

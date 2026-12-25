@@ -29,11 +29,25 @@ Todo se ejecuta desde esta carpeta.
 | `npm run summary -- pilot-2 1` | Cuenta aciertos, errores y marcas `tool.check` desde los archivos, y lista los momentos por repetir de ese intento, en el orden del sorteo |
 | `npm run tasks -- pilot-2 6 20261225` | Vuelve a sortear las tareas con su semilla. Sobrescribe el archivo, y los datos que cambian con el tiempo, como el pronóstico, pueden alterar el sorteo |
 | `node src/recheck.ts pilot-2` | Aplica el verificador actual a respuestas ya guardadas, sin modificarlas |
+| `npm run fix -- qwen3.5:4b` | Prueba el arreglo: las 12 tareas reservadas, 3 veces con los textos originales y 3 con los cambiados. **No arranca hasta que el arreglo esté escrito y sellado** ([pasos](#probar-el-arreglo)) |
 | `npm run fingerprints` | Comprueba que nada de lo congelado en el protocolo haya cambiado |
 | `npm run check:tools` | Comprueba que las herramientas de terceros respondan |
 | `npm test` | Prueba el verificador y la regla de tropiezo |
 
 Las tarjetas con `test` no ensucian los resultados. Para probar cualquier otro comando, define antes `RESULTS_DIR` con otra carpeta.
+
+## Probar el arreglo
+
+1. Escribe el cambio en `experiment/fixes/reserved.json`, con la misma forma que [el del ensayo](../experiment/fixes/pilot-2.json): `why` dice qué lo sugirió y `tool`, qué herramienta se cuenta. El cambio va en `edits` (textos de herramientas) o en `instruction` (una línea más para el agente), nunca en los dos.
+2. Séllalo con `npm run fingerprints -- write fix` y guárdalo en Git. Después ya no se cambia.
+3. Ejecuta `npm run fix -- qwen3.5:4b`. Son 72 corridas, **entre una hora y casi dos**, y todas deben caber en el mismo día UTC: en Lima, ese día cambia a las 19:00. El programa pide 2 h 24 min de margen, así que hay que empezar **antes de las 16:30** o esperar a que den las 19:00.
+4. Si se corta, repite el mismo comando: sigue donde quedó. Si algo falló por un servicio caído, añade `retry` cuando vuelva; cada corrida se repite una sola vez.
+
+En cada edición, `from` es el texto exacto que da el servidor, en inglés, y `field` es la casilla; sin `field` se cambia la descripción de la herramienta. Si `from` no aparece tal cual, el programa se detiene. No sirve para quitar una herramienta ni para cambiar lo que hace.
+
+**En Sentry,** agrupa por `task.set` (`reserved-original` y `reserved-fixed`) y `tool.check`. La traza guarda la descripción de cada herramienta, pero no la de sus casillas: si el arreglo cambia una casilla, el texto nuevo no se ve ahí.
+
+Con otro grupo, como `npm run fix -- qwen3.5:4b pilot-2 1 q01,q02`, es un ensayo: va al entorno `test` y a `app/.local`.
 
 ## Trazas
 
@@ -64,5 +78,6 @@ El `gen_ai.conversation.id` es el nombre del archivo de resultados, y `decision.
 | `src/verify.ts`, `src/truth.ts` | Verificador y respuestas correctas, calculadas sin usar las herramientas |
 | `src/generate-tasks.ts` | Tareas sorteadas con semilla |
 | `src/run-model.ts`, `src/summary.ts`, `src/recheck.ts` | Correr el modelo, contar resultados y revisar veredictos |
+| `src/fixes.ts`, `src/run-fix.ts` | Aplicar un arreglo a los textos que lee el modelo, comparar las dos versiones y aplicar el criterio del protocolo |
 | `src/fingerprints.ts` | Huellas de lo congelado |
 | `src/telemetry.ts` | Sentry o archivo local |

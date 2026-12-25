@@ -9,7 +9,7 @@ import { RESULTS_DIR, TASKS_DIR } from "./paths.ts";
 const set = process.argv[2] ?? "pilot";
 const root = join(RESULTS_DIR, set);
 const attempt = Number(process.argv[3] ?? 1);
-const { tasks, seed }: { tasks: Task[]; seed: number } = JSON.parse(readFileSync(join(TASKS_DIR, `${set.split("-without-")[0]}.json`), "utf8"));
+const { tasks, seed }: { tasks: Task[]; seed: number } = JSON.parse(readFileSync(join(TASKS_DIR, `${set.split(/-(?:without-|original$|fixed$)/)[0]}.json`), "utf8"));
 const targets = new Map(tasks.map((task) => [task.id, targetOfTask(task)]));
 const average = (values: number[]) => values.reduce((a, b) => a + b, 0) / values.length;
 

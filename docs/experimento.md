@@ -294,7 +294,14 @@ Un solo cambio, escrito antes de probarlo, y las 12 tareas reservadas con las do
 
 **Por qué se cuentan ejecuciones y no llamadas.** Quien falla una llamada suele repetirla, y un solo tropiezo contaría varias veces. En los pilotos, `weather_forecast` hizo tropezar 9 y 10 de cada 18 ejecuciones, así que hay de dónde bajar.
 
-**Falta:** todavía no hay forma de cambiar la descripción de una herramienta.
+**El programa ya existe** desde el 25 de diciembre ([pasos](../app/README.md#probar-el-arreglo)). Cambia solo los textos que lee el modelo, en una capa propia; los servidores siguen intactos. Todavía no hay ningún arreglo elegido.
+
+**Lo que el protocolo no detallaba,** decidido antes de escribir el arreglo y de abrir las tareas reservadas:
+- **Fallo técnico:** la corrida se cortó, o respondió mal después de que un servicio fallara. Aplicada a las 64 corridas principales, esta regla señala las mismas 4 que se apartaron a mano.
+- **Si una corrida falla así dos veces,** se deja fuera en las dos versiones, para que ambas se cuenten sobre las mismas tareas.
+- **Quién va primero se alterna** entre una tarea y la siguiente.
+
+**Ensayo del programa** (25 dic, 14:14). Dos tareas piloto con un cambio neutro: una frase más en `air_quality`, una herramienta que esas tareas no usan. **No es evidencia.** Sirvió para comprobar que el texto llega al modelo: su primera decisión recibió 7 tokens más. También dejó un aviso: en q01, con la misma semilla, el modelo acertó con los textos originales y falló por 0,1 °C con los otros. **Cualquier cambio de texto mueve algún resultado,** y por eso el protocolo pide que los tropiezos bajen a la mitad y no se conforma con una diferencia pequeña.
 
 ## Cómo se cuenta
 

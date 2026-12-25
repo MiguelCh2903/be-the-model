@@ -80,8 +80,8 @@ export type Expected =
   | { kind: "rainiest_drive"; answer: string; millimetres: Record<string, number>; minutes: number; toleranceMinutes: number };
 
 export type DrawnSet = "pilot" | "pilot-2" | "main" | "reserved";
-/** The suffix marks runs made with a tool left out, or single decisions at frozen moments. */
-export type TaskSet = DrawnSet | `${DrawnSet}-without-${string}` | `${DrawnSet}-moments`;
+/** The suffix marks runs made with a tool left out, single decisions at frozen moments, or the two versions a fix is tried with. */
+export type TaskSet = DrawnSet | `${DrawnSet}-without-${string}` | `${DrawnSet}-moments` | `${DrawnSet}-original` | `${DrawnSet}-fixed`;
 
 export interface Task {
   id: string;

@@ -6,7 +6,7 @@ Proyecto para el [Sentry Agent Tracing Challenge](https://dev.to/challenges/sent
 
 | | |
 |---|---|
-| **Estado** | Las tarjetas funcionan y llegan a Sentry, y el modelo ya se midió en tres momentos de ensayo. El [protocolo](experiment/protocol/protocol-1.0.md) está congelado. Falta que el modelo haga las tareas principales y que participen personas ([estado](docs/plan.md#estado-al-24-de-diciembre)). |
+| **Estado** | El [protocolo](experiment/protocol/protocol-1.0.md) está congelado, el modelo ya hizo las tareas principales y respondió las 8 tarjetas, y el programa para probar el arreglo está listo. Falta que participen personas ([estado](docs/plan.md#estado-al-24-de-diciembre)). |
 | **Cierre** | 28 de diciembre de 2026, 2:59 a. m. hora de Lima (27 de diciembre, 23:59 PST) |
 | **Meta propia** | Publicar el 27 de diciembre antes de las 18:00 de Lima |
 | **Premio** | Tres ganadores de USD 1.000 |

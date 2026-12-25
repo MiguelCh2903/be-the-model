@@ -52,7 +52,7 @@ El margen entre las 18:00 del domingo y el cierre es para imprevistos, no para f
 **Falta programar**, y necesita autorización
 - [x] **Encontrar los momentos en Sentry.** Cada llamada lleva una marca con lo que el código comprobó, y una consulta da la ejecución y la decisión ([ADR-0012](adr/0012-los-momentos-salen-de-sentry.md))
 - [ ] **Preparar las tarjetas.** El resumen y las opciones se siguen escribiendo a mano
-- [ ] **Probar un arreglo.** No hay forma de cambiar la descripción de una herramienta sin tocar el servidor original
+- [x] **Probar un arreglo.** El programa está listo y ensayado desde el viernes 25 ([pasos](../app/README.md#probar-el-arreglo)). Falta elegir el arreglo, cuando terminen las sesiones
 - [ ] **La demo pública** para el jurado
 
 ## Riesgos
