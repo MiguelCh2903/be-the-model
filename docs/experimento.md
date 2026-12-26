@@ -1,6 +1,6 @@
 # Experimento
 
-**Las reglas están congeladas en el [protocolo 1.0](../experiment/protocol/protocol-1.0.md), y ese archivo manda.** Aquí están el porqué, los ensayos y los límites.
+**Las reglas están congeladas en el [protocolo 1.0](../experiment/protocol/protocol-1.0.md), y ese archivo manda.** El [1.1](../experiment/protocol/protocol-1.1.md) solo cambia el diseño del aviso. Aquí están el porqué, los ensayos y los límites.
 
 | Versión | Fecha | Qué cambió y por qué |
 |---|---|---|
@@ -11,6 +11,7 @@
 | 0.5 | 24 dic | La persona decide momentos sueltos en tarjetas, no tareas completas ([ADR-0011](adr/0011-decisiones-en-tarjetas.md)). En los momentos, las herramientas dan a todos la misma respuesta grabada |
 | 0.6 | 24 dic | Los momentos se buscan primero en Sentry ([ADR-0012](adr/0012-los-momentos-salen-de-sentry.md)). Cada llamada a una herramienta lleva una marca con lo que el código comprobó. Dos correcciones en qué cuenta como tropiezo, que no cambian ninguno de los 120 resultados del ensayo |
 | **1.0** | 24 dic | Congelado. Cada momento se juzga con los datos de su tarea, sin nada escrito a mano. Las personas se comparan con el modelo que vio la tarjeta. Encargos en español ([ADR-0013](adr/0013-encargos-en-espanol.md)) y con el formato entre corchetes, porque Sentry ocultaba lo que iba entre `<` y `>` |
+| **1.1** | 25 dic | Nuevo diseño de la pantalla del aviso, con el mismo texto, antes de la primera persona. Las tarjetas y las reglas no cambian ([detalle](../experiment/protocol/protocol-1.1.md)) |
 
 ## Pregunta
 

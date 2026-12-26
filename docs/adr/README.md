@@ -11,7 +11,7 @@ Un ADR explica una decisión importante: qué se eligió, qué se descartó y qu
 | [0005](0005-registrar-a-la-persona-en-sentry.md) | Cómo aparece la persona en Sentry | Propuesta |
 | [0006](0006-protocolo-congelado.md) | Protocolo congelado y tareas reservadas | Aceptada |
 | [0007](0007-stack-node.md) | Una sola tecnología: Node.js | Propuesta |
-| [0008](0008-participantes-y-privacidad.md) | Participantes con alias y consentimiento | Propuesta |
+| [0008](0008-participantes-y-privacidad.md) | Participantes con alias y consentimiento | Aceptada |
 | [0009](0009-modelo-de-las-pruebas.md) | `qwen3.5:4b` ocupa la silla en las pruebas | Aceptada |
 | [0010](0010-comparar-los-pasos.md) | Comparar los pasos, no solo el acierto | Reemplazada por la 0011 |
 | [0011](0011-decisiones-en-tarjetas.md) | La persona toma decisiones sueltas en tarjetas | Aceptada |

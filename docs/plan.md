@@ -15,6 +15,41 @@ Horas de Lima. El cierre es el **28 de diciembre a las 2:59 a. m.**
 
 El margen entre las 18:00 del domingo y el cierre es para imprevistos, no para funciones nuevas.
 
+## Paso a paso para terminar
+
+Escrito el viernes 25 a las 22:00, después de revisar el repositorio. **Lo único que frena el proyecto es que todavía no ha participado nadie.** Las casillas de lo que falta se marcan aquí.
+
+**Viernes 25, esta noche**
+- [ ] **1. Invitar** a 5 personas adultas, 2 como mínimo, para antes del sábado a las 12:00. Si hay alguien en casa, empezar hoy. *(tú)*
+- [x] **2. Aprobar el [aviso a participantes](adr/0008-participantes-y-privacidad.md)** antes de la primera sesión. Aprobado el viernes 25
+- [ ] **3. Crear la cuenta de DEV.** Se adelanta porque sin ella no se puede publicar. Que tu trabajo no es un impedimento ya está confirmado. *(tú)*
+- [ ] **4. Guardar en Git** el borrador del artículo, su comprobador y las dos capturas. *(asistente, con tu visto bueno)*
+
+**Sábado 26, hasta las 12:00: sesiones**
+- [ ] **5. Una sesión por persona** en esta laptop, con `npm run cards -- p1 main`, luego `p2`, `p3`… La terminal va minimizada, porque dice si la persona tropezó. Se cierra con Ctrl+C. *(tú)*
+- [ ] **6. Después de la primera,** comprobar que su traza llegó a Sentry y cuánto tardó. *(asistente)*
+
+**Sábado 26, de 12:00 a 16:30: diagnóstico y arreglo**
+- [ ] **7. Contar** con `npm run stumbles -- main` y aplicar la [tabla del protocolo](../experiment/protocol/protocol-1.0.md#comparar). *(asistente)*
+- [ ] **8. Escribir un solo cambio,** aprobarlo, sellarlo y guardarlo en Git ([pasos](../app/README.md#probar-el-arreglo)). *(los dos)*
+- [ ] **9. Medirlo** con `npm run fix -- qwen3.5:4b`, **antes de las 16:30**. Son 72 corridas, entre una y dos horas, con la laptop enchufada y la tapa abierta. Si falla un servicio, hay hasta las 19:00 para repetir. *(asistente)*
+
+**Sábado 26, tarde y noche: material**
+- [ ] **10. Dos capturas:** la persona junto al modelo, y antes y después del arreglo. *(asistente)*
+- [ ] **11. Video** de menos de dos minutos, con subtítulos en inglés porque las tarjetas están en español. Es la demo que piden las bases. *(tú grabas y lo subes; el asistente escribe el guion)*
+- [ ] **12. Completar los 17 `[TODO]`** de [`post.md`](../article/post.md) y añadir las cifras nuevas al comprobador. *(asistente)*
+
+**Domingo 27, antes de las 18:00: publicar**
+- [ ] **13. Leer el artículo completo** y corregirlo. El pie dice que revisaste el texto y tiene que ser cierto. *(tú)*
+- [ ] **14. Decidir si el repositorio será público.** Si es que sí, faltan una licencia, un README en inglés, unir `protocol-1.0` con `main`, revisar lo que escribieron las personas y crear el repositorio en GitHub. *(tú decides)*
+- [ ] **15. Subir imágenes y video a DEV,** repasar las [bases](bases.md#lista-de-verificación-de-la-postulación) y publicar una sola vez. *(tú)*
+- [ ] **16. Abrir la publicación sin iniciar sesión** y probar cada enlace, la etiqueta y las imágenes. *(los dos)*
+
+**Si algo falla**
+- **P3 no se puede responder esta noche,** porque no hay sesiones. Pasa al sábado a las 12:00.
+- **Si el sábado a las 12:00 hay menos de 2 personas,** el plan dice pasar al plan B. **Propuesta, por decidir:** ampliar las sesiones hasta las 18:30 con un protocolo 1.2 que declare el motivo, y medir el arreglo desde las 19:00. Se decide por el número de personas, sin mirar sus resultados. El plan B obligaría a programar, medir y reescribir el artículo en un día y medio.
+- **Si falta tiempo,** se sacrifican primero la demo jugable y el repositorio público. Las personas, el arreglo, el video y el artículo no.
+
 ## Puntos de decisión
 
 | Cuándo | Pregunta | Si la respuesta es no |
@@ -39,7 +74,7 @@ El margen entre las 18:00 del domingo y el cierre es para imprevistos, no para f
 
 **Las tareas principales se corren con las 12 herramientas originales**, también `geocoding`. El arreglo se elige después de comparar a las personas con el modelo y se prueba con las tareas reservadas.
 
-**Protocolo 1.0 congelado** el 24 de diciembre ([reglas](../experiment/protocol/protocol-1.0.md)).
+**Protocolo 1.0 congelado** el 24 de diciembre ([reglas](../experiment/protocol/protocol-1.0.md)). El [1.1](../experiment/protocol/protocol-1.1.md), del 25, solo cambia el diseño del aviso.
 
 **Lo que sigue**
 - [x] Terminar el sorteo de las tareas reservadas y añadir su huella
@@ -74,7 +109,7 @@ El margen entre las 18:00 del domingo y el cierre es para imprevistos, no para f
 ## Lo que necesito de ti
 
 **Cuanto antes**
-- [ ] Revisar las decisiones marcadas como *Propuesta* en los [ADR](adr/README.md): de la 0003 a la 0008
+- [ ] Revisar las decisiones marcadas como *Propuesta* en los [ADR](adr/README.md): 0003, 0004, 0005 y 0007
 - [x] Autorizar la instalación de la tabla de abajo
 - [x] **Primero:** crear una cuenta en [Sentry](https://sentry.io/signup/) (el plan gratuito basta) y un proyecto de Node.js
 - [ ] Tener una cuenta en [DEV](https://dev.to/)
@@ -83,7 +118,7 @@ El margen entre las 18:00 del domingo y el cierre es para imprevistos, no para f
 - [ ] Invitar a 5 adultos o más, 2 como mínimo, unos minutos cada uno, **sin contarles de qué trata ni para qué sirve** hasta que terminen, y sin mostrarles las tarjetas de prueba
 
 **Antes de publicar**
-- [ ] Confirmar que participar no incumple ninguna política de tu empleador
+- [x] Confirmar que participar no incumple ninguna política de tu empleador
 - [ ] Decidir si el repositorio será público
 - [ ] Leer el artículo completo y dar el visto bueno
 

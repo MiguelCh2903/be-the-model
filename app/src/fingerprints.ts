@@ -1,7 +1,7 @@
 /**
  * node src/fingerprints.ts [write [cards | fix]]
  *
- * SHA-256 of everything protocol 1.0 froze, with line endings normalized so
+ * SHA-256 of everything protocols 1.0 and 1.1 froze, with line endings normalized so
  * that a fresh clone gives the same values. "write" adds what did not exist
  * before, such as the cards, and never touches a value already written.
  */
@@ -17,6 +17,7 @@ const ON_REQUEST: Record<string, string[]> = {
 };
 const FROZEN = [
   "experiment/protocol/protocol-1.0.md",
+  "experiment/protocol/protocol-1.1.md",
   "experiment/tasks/main.json",
   "experiment/tasks/reserved.json",
   ...Object.values(ON_REQUEST).flat(),
@@ -31,7 +32,7 @@ const present = (path: string) => existsSync(join(ROOT_DIR, path));
 export const hash = (path: string) => createHash("sha256").update(readFileSync(join(ROOT_DIR, path), "utf8").replaceAll("\r\n", "\n")).digest("hex");
 
 export const savedFingerprints = (): { protocol: string; how: string; files: Record<string, { sha256: string; frozenAt: string }> } =>
-  existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : { protocol: "1.0", how: "sha256 with LF line endings; check with: npm run fingerprints", files: {} };
+  existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : { protocol: "1.1", how: "sha256 with LF line endings; check with: npm run fingerprints", files: {} };
 
 export const changedFiles = (saved = savedFingerprints()) =>
   Object.entries(saved.files).filter(([path, { sha256 }]) => !present(path) || hash(path) !== sha256).map(([path]) => path);

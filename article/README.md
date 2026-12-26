@@ -1,6 +1,8 @@
 # article
 
-El artículo final irá en `post.md`, en inglés. Esto es solo el esquema.
+**[`post.md`](post.md)** es el borrador, en inglés. Tiene escrito todo lo que ya se midió; lo que falta está marcado con `[TODO]`: las personas, el arreglo, las capturas, el video y el cierre.
+
+`node article/check-numbers.ts` recalcula cada cifra medida desde los archivos, avisa si el texto dice otra cosa y cuenta lo que falta. Hay que ejecutarlo después de cada cambio y antes de publicar.
 
 **Título provisional:** *My Agent Failed. I Put People in Its Chair to Find Out Whose Fault It Was.*
 
@@ -47,9 +49,12 @@ Sale del ensayo del 24 de diciembre, con momentos elegidos a mano. Sirve para es
 ## Antes de publicar
 
 - [ ] [Lista de verificación de las bases](../docs/bases.md#lista-de-verificación-de-la-postulación) completa
-- [ ] Cada número tiene su archivo o captura
+- [ ] No queda ningún `[TODO]` y `node article/check-numbers.ts` no marca errores
+- [ ] Cada número nuevo tiene su archivo o captura, y está en el comprobador
+- [ ] Las imágenes se subieron a DEV: las rutas a `../evidence/` solo funcionan aquí
 - [ ] Se dice cuántas personas participaron y que la muestra es pequeña
 - [ ] Se cuenta lo que no funcionó
 - [ ] Se declara que la tarjeta da pistas y que en los momentos las herramientas responden con datos grabados
 - [ ] Créditos a `osm-mcp`, `open-meteo-mcp`, OpenStreetMap y Open-Meteo
+- [ ] El pie dice que quien postula tomó las decisiones y revisó el texto: tiene que ser cierto
 - [ ] Visto bueno explícito de quien postula

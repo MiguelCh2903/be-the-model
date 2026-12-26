@@ -1,6 +1,6 @@
 # ADR-0008: Participantes con alias y consentimiento
 
-- **Estado:** Propuesta
+- **Estado:** Aceptada. El 25 de diciembre la persona responsable aprobó el aviso y que las respuestas se publiquen sin nombre.
 - **Fecha:** 2026-12-24
 
 ## Contexto

@@ -68,7 +68,7 @@ El bucle crea los spans, no la silla, así que ambas trazas tienen la misma form
 | `tool.recorded_at` | fecha y hora | Declarar que la respuesta es grabada |
 | `task.correct` | `true` | Marcar respuestas equivocadas que no dieron error |
 | `task.outcome` | `answered`, `out_of_steps`, `decided` | Distinguir una respuesta, quedarse sin turnos y una decisión suelta |
-| `protocol.version` | `1.0` | Saber con qué reglas se corrió |
+| `protocol.version` | `1.0` | Saber con qué reglas se corrió. Sigue en 1.0 con el [protocolo 1.1](../experiment/protocol/protocol-1.1.md), que no toca el bucle |
 
 Cada tarea tiene su `gen_ai.conversation.id` para poder leerla completa en Conversations.
 

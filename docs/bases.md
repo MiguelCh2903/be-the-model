@@ -32,7 +32,7 @@ Si hay empate entre jueces, gana la publicación con más reacciones positivas.
 | Una postulación por persona; si hay más, solo cuenta la primera | No publicar borradores ni pruebas con la etiqueta |
 | El desarrollo debe empezar dentro del periodo (desde el 9 de diciembre) | El proyecto empezó el 24 de diciembre |
 | Mayores de 18 años y fuera de los países excluidos | Perú no figura en la lista de exclusión |
-| No debe incumplir políticas del empleador | **Por confirmar por quien postula** |
+| No debe incumplir políticas del empleador | Confirmado por quien postula el 25 de diciembre: no hay problema |
 | Nombrar Sentry o mostrar su logo no basta | Las trazas son el centro del artículo |
 
 Las bases dicen que los proyectos con **modelos abiertos y herramientas de código abierto encajan bien**. No es obligatorio.

@@ -39,6 +39,27 @@ pre { max-height:420px; overflow:auto; margin:8px 0 0; padding:12px; white-space
 .moral { font-size:19px; font-weight:600 }
 .agree { display:flex; gap:10px; align-items:flex-start; margin:18px 0 } .agree input { width:20px; height:20px; margin:3px 0 0; accent-color:var(--you) }
 @media (max-width:480px) { h1 { font-size:27px } h2 { font-size:22px } }
+
+/* The notice, before the cards. Nothing here applies to the cards themselves. */
+:root { --sky:#cde5db; --dawn:#fbe9cf; --sun:#f3b562; --hill1:#a5cdbb; --hill2:#6dab93; --hill3:#3a8369; --hill4:#1b6a53; --lit:#fff; --route:#fff; --stop:#17211d; --pin:#b4551d; --tint:#e3eee8 }
+@media (prefers-color-scheme:dark) { :root { --sky:#0f211d; --dawn:#2c4a3f; --sun:#e9e3cf; --hill1:#2f5749; --hill2:#25483c; --hill3:#1c382f; --hill4:#142a23; --lit:#68c5a5; --route:#dbe9e2; --stop:#131816; --pin:#ea9a62; --tint:#1f2d28 } }
+.welcome { max-width:none; min-height:100vh; padding:0; display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr) }
+.scene { display:block; width:100%; height:100%; background:var(--sky) }
+.scene-box { position:relative; min-height:100% } .scene-box .scene { position:absolute; inset:0 }
+.notice { align-self:center; width:100%; max-width:660px; padding:32px clamp(20px,5vw,72px) }
+.notice h1 { font-size:clamp(28px,3.1vw,42px); line-height:1.08; letter-spacing:-.02em; margin-bottom:14px }
+.notice .errand { color:var(--soft); margin-bottom:22px }
+.promises { list-style:none; margin:0 0 22px; padding:0; display:grid; gap:14px }
+.promises li { display:grid; grid-template-columns:40px minmax(0,1fr); gap:14px; align-items:center }
+.promises svg { width:40px; height:40px; padding:9px; border-radius:50%; background:var(--tint); fill:none; stroke:var(--you); stroke-width:2; stroke-linecap:round; stroke-linejoin:round }
+.notice .agree { align-items:center; gap:14px; margin:0 0 16px; padding:15px 18px; font-weight:600; background:var(--card); border:2px solid var(--line); border-radius:12px; cursor:pointer }
+.notice .agree:hover, .notice .agree:has(:checked) { border-color:var(--you) }
+.notice .agree:has(:checked) { background:var(--tint) }
+.notice .agree:focus-within { outline:3px solid var(--focus); outline-offset:2px } .notice .agree input:focus-visible { outline:none }
+.notice .agree input { flex:none; width:22px; height:22px; margin:0 }
+.notice .main { width:100%; min-height:54px; font-size:18px; border-radius:12px }
+.notice .main:disabled { background:var(--line); color:var(--soft); opacity:1 }
+@media (max-width:680px) { .welcome { grid-template-columns:minmax(0,1fr); grid-template-rows:auto 1fr } .scene-box { min-height:0; height:min(64vw,300px); overflow:hidden } .scene-box .scene { height:calc(100% + 40px) } .notice { align-self:start; margin:0 auto; padding-block:24px 40px } .notice h1 { font-size:28px } }
 </style>
 </head>
 <body>
@@ -46,7 +67,7 @@ pre { max-height:420px; overflow:auto; margin:8px 0 0; padding:12px; white-space
 <script>
 const app = document.getElementById("app");
 const el = (tag, props = {}, ...children) => { const n = Object.assign(document.createElement(tag), props); n.append(...children.filter(Boolean)); return n; };
-const show = (...nodes) => { app.replaceChildren(...nodes); scrollTo(0, 0); app.querySelector("[tabindex='-1']")?.focus(); };
+const show = (...nodes) => { app.className = ""; app.replaceChildren(...nodes); scrollTo(0, 0); app.querySelector("[tabindex='-1']")?.focus(); };
 const heading = (tag, text) => el(tag, { textContent: text, tabIndex: -1 });
 
 async function send(path, body = {}) {
@@ -69,17 +90,57 @@ async function advance(state) {
   advance(await send("/next"));
 }
 
+const drawing = (className, viewBox, inside) => {
+  const box = document.createElement("template");
+  box.innerHTML = `<svg class="${className}" viewBox="${viewBox}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${inside}</svg>`;
+  return box.content.firstChild;
+};
+
+/** Each sentence of the notice, with its drawing. */
+const PROMISES = [
+  ['<path d="M5 3h11l4 4v14H5z"/><path d="M8 3v5h7V3M8 21v-7h9v7"/>', "Guardaremos lo que elijas o escribas en esta página y cuánto tardas, con un alias y sin tu nombre. Se publicará en un artículo."],
+  ['<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>', "No escribas datos personales ni busques nada fuera de esta página."],
+  ['<circle cx="12" cy="12" r="9"/><path d="M10 9v6M14 9v6"/>', "Puedes parar cuando quieras."],
+  ['<path d="M4 5h16v11H11l-5 4v-4H4z"/><path d="M8 9h8M8 12h5"/>', "Al final te contamos qué estábamos probando."],
+];
+
+const SCENE = `<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="var(--sky)"/><stop offset="1" stop-color="var(--dawn)"/></linearGradient></defs>
+<path fill="url(#sky)" d="M0 0h600v420H0z"/><circle cx="250" cy="168" r="46" fill="var(--sun)"/>
+<g fill="var(--lit)" opacity=".55"><path d="M96 118a22 22 0 0 1 42-9 17 17 0 0 1 27 9z"/><path d="M452 92a17 17 0 0 1 33-7 13 13 0 0 1 21 7z"/></g>
+<path fill="var(--hill1)" d="M0 262Q90 196 190 240T400 214T600 236V760H0z"/>
+<path fill="var(--hill2)" d="M0 338Q130 262 290 318T600 288V760H0z"/>
+<path fill="var(--hill3)" d="M0 430Q170 372 330 420T600 392V760H0z"/>
+<path fill="var(--hill4)" d="M0 590Q190 522 370 566T600 540V760H0z"/>
+<g fill="var(--hill4)"><path d="M522 392l17-46 17 46z"/><path d="M548 398l13-36 13 36z"/><path d="M38 416l15-42 15 42z"/></g>
+<g fill="var(--hill3)"><path d="M84 640l24-68 24 68z"/><path d="M126 650l18-50 18 50z"/><path d="M452 672l22-62 22 62z"/></g>
+<path class="route" fill="none" stroke="var(--route)" stroke-width="7" stroke-linecap="round" d="M112 508C250 548 508 532 492 456S136 420 132 350S300 268 446 274"/>
+<g class="stops"></g>
+<path fill="var(--pin)" d="M446 270c-24-32-33-45-33-61a33 33 0 0 1 66 0c0 16-9 29-33 61z"/><circle cx="446" cy="209" r="12" fill="var(--route)"/>`;
+
+/** The road has one stop for each decision; the ones already taken are filled in. */
+function road({ total, done }) {
+  const scene = drawing("scene", "0 0 600 760", SCENE);
+  requestAnimationFrame(() => {
+    const route = scene.querySelector(".route"), length = route.getTotalLength();
+    scene.querySelector(".stops").innerHTML = Array.from({ length: total }, (_, i) => {
+      const { x, y } = route.getPointAtLength((length * i) / total);
+      return `<circle cx="${x}" cy="${y}" r="11" fill="var(${i < done ? "--pin" : "--route"})" stroke="var(--stop)" stroke-width="4"/>`;
+    }).join("");
+  });
+  return el("div", { className: "scene-box" }, scene);
+}
+
 function intro(state) {
   const agree = el("input", { type: "checkbox", onchange: () => (start.disabled = !agree.checked) });
   const start = el("button", { className: "main", textContent: state.done ? "Continuar" : "Empezar", disabled: true, onclick: () => advance(state) });
-  show(
+  show(road(state), el("div", { className: "notice" },
     heading("h1", "Vas a hacer el papel de una inteligencia artificial"),
     el("p", { className: "errand", textContent: `Son ${state.total - state.done} decisiones cortas de un asistente de viaje. Elige lo que harías de verdad: no hace falta saber de IA.` }),
-    el("p", { textContent: "Guardaremos lo que elijas o escribas en esta página y cuánto tardas, con un alias y sin tu nombre. Se publicará en un artículo." }),
-    el("p", { textContent: "No escribas datos personales ni busques nada fuera de esta página. Puedes parar cuando quieras. Al final te contamos qué estábamos probando." }),
+    el("ul", { className: "promises" }, ...PROMISES.map(([icon, text]) => el("li", {}, drawing("", "0 0 24 24", icon), el("span", { textContent: text })))),
     el("label", { className: "agree" }, agree, el("span", { textContent: "Soy mayor de edad, lo he leído y quiero participar." })),
     start,
-  );
+  ));
+  app.className = "welcome";
 }
 
 function card({ total, done, card }) {
