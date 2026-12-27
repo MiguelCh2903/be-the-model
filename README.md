@@ -6,7 +6,7 @@ Proyecto para el [Sentry Agent Tracing Challenge](https://dev.to/challenges/sent
 
 | | |
 |---|---|
-| **Estado** | El modelo ya hizo las tareas principales y sus fallos están agrupados en 7 causas. Un experto humano los está revisando: 3 comentados y 4 pendientes. Falta sellar las reglas, escribir el arreglo y medirlo ([estado](docs/plan.md#estado-al-26-de-diciembre)). |
+| **Estado** | Un experto humano respondió ocho casos y el modelo hizo 63 corridas sobre siete de ellos. El arreglo está escrito, aprobado y sellado; falta medirlo ([estado](docs/plan.md#estado-al-27-de-diciembre)). |
 | **Cierre** | 28 de diciembre de 2026, 2:59 a. m. hora de Lima (27 de diciembre, 23:59 PST) |
 | **Meta propia** | Publicar el 27 de diciembre antes de las 18:00 de Lima |
 | **Premio** | Tres ganadores de USD 1.000 |
