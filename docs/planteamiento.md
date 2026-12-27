@@ -16,7 +16,7 @@ Sentar a un experto humano en el lugar del modelo. Lee lo mismo que él leyó en
 
 Hasta el 26 de diciembre la idea era que varias personas tomaran las decisiones del modelo en tarjetas. El cambio y sus motivos están en el [ADR-0015](adr/0015-un-experto-revisa-los-fallos.md).
 
-El [README](../README.md#la-idea-en-30-segundos) tiene la tabla completa y un ejemplo.
+El [README](../README.es.md#la-idea-en-30-segundos) tiene la tabla completa y un ejemplo.
 
 ## Qué aporta cada pieza
 
