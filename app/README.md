@@ -29,6 +29,9 @@ Todo se ejecuta desde esta carpeta.
 | `npm run tasks -- pilot-2 6 20261225` | Vuelve a sortear las tareas con su semilla. Sobrescribe el archivo, y los datos que cambian con el tiempo, como el pronóstico, pueden alterar el sorteo |
 | `node src/recheck.ts pilot-2` | Aplica el verificador actual a respuestas ya guardadas, sin modificarlas |
 | `npm run fix -- qwen3.5:4b` | Prueba el arreglo: las 12 tareas reservadas, 3 veces con los textos originales y 3 con los cambiados. **No arranca hasta que el arreglo esté escrito y sellado** ([pasos](#probar-el-arreglo)) |
+| `npm run cases -- qwen3.5:4b` | Las 21 tareas del protocolo 1.4, 3 veces cada una. Si se corta, repite el comando y sigue donde quedó; `retry` repite una vez lo que falló por un servicio caído. En Sentry, entorno `cases`: `task.silent_failure` marca una respuesta equivocada sin ningún error, y `tool.quiet_check`, una llamada que trajo otra cosa sin avisar |
+| `npm run draw:cases` | Sortea esas tareas con su semilla. Se niega si el archivo ya existe |
+| `npm run fix -- qwen3.5:4b cases-reserved` | Prueba el arreglo del 1.4: cuenta respuestas incorrectas |
 | `npm run fingerprints` | Comprueba que nada de lo congelado en el protocolo haya cambiado |
 | `npm run check:tools` | Comprueba que las herramientas de terceros respondan |
 | `npm test` | Prueba el verificador y la regla de tropiezo |

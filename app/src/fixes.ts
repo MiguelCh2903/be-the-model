@@ -64,7 +64,7 @@ function placeOf(definitions: ToolDefinition[], { tool, field }: Edit): { descri
 }
 
 /** Each version has its own group, in the files and in Sentry. */
-export function taskFor(task: Task, version: Version, fix: Fix): Task {
+export function taskFor<T extends Pick<Task, "set" | "prompt">>(task: T, version: Version, fix: Fix): T {
   return {
     ...task,
     set: `${task.set}-${version}` as Task["set"],
@@ -86,6 +86,9 @@ export function isTechnical(run: RunRecord): boolean {
 /** The protocol allows one repeat, with the same seed. */
 export const MAX_TRIES = 2;
 
+type Planned = { taskId: string; attempt: number }[];
+type Conclusion = "unfinished" | "cannot conclude" | "worked" | "did not work";
+
 export interface Comparison {
   /** Task and attempt with a valid run of both versions. */
   pairs: number;
@@ -95,15 +98,14 @@ export interface Comparison {
   pending: number;
   original: Count;
   fixed: Count;
-  conclusion: "unfinished" | "cannot conclude" | "worked" | "did not work";
+  conclusion: Conclusion;
 }
 interface Count {
   stumbled: number;
   correct: number;
 }
 
-/** The criterion of protocol 1.0, "Probar el arreglo", steps 4 to 6. */
-export function compare(runs: RunRecord[], fix: Pick<Fix, "tool">, planned: { taskId: string; attempt: number }[]): Comparison {
+function pairUp(runs: RunRecord[], planned: Planned) {
   const pairs: Record<Version, RunRecord>[] = [];
   const lost: string[] = [];
   let pending = 0;
@@ -114,6 +116,12 @@ export function compare(runs: RunRecord[], fix: Pick<Fix, "tool">, planned: { ta
     else if (VERSIONS.some((version) => tries(version).filter(isTechnical).length >= MAX_TRIES)) lost.push(`${taskId} a${attempt}`);
     else pending++;
   }
+  return { pairs, lost, pending };
+}
+
+/** The criterion of protocol 1.0, "Probar el arreglo", steps 4 to 6. */
+export function compare(runs: RunRecord[], fix: Pick<Fix, "tool">, planned: Planned): Comparison {
+  const { pairs, lost, pending } = pairUp(runs, planned);
   const count = (version: Version): Count => ({
     stumbled: pairs.filter((pair) => pair[version].steps.some(({ call, check }) => call?.name === fix.tool && isStumble(check))).length,
     correct: pairs.filter((pair) => pair[version].verdict?.correct).length,
@@ -133,4 +141,16 @@ export function compare(runs: RunRecord[], fix: Pick<Fix, "tool">, planned: { ta
           ? "worked"
           : "did not work",
   };
+}
+
+/** The criterion of protocol 1.4, step 6: wrong answers, because those failures give no sign. */
+export function compareAnswers(runs: RunRecord[], planned: Planned) {
+  const { pairs, lost, pending } = pairUp(runs, planned);
+  const count = (version: Version) => ({
+    wrong: pairs.filter((pair) => !pair[version].verdict?.correct).length,
+    silent: pairs.filter((pair) => pair[version].silentFailure).length,
+  });
+  const [original, fixed] = [count("original"), count("fixed")];
+  const conclusion: Conclusion = pending ? "unfinished" : original.wrong < 4 ? "cannot conclude" : fixed.wrong <= original.wrong / 2 ? "worked" : "did not work";
+  return { pairs: pairs.length, lost, pending, original, fixed, conclusion };
 }

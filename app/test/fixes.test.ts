@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { compare, fixedToolbox, isTechnical, taskFor, type Fix } from "../src/fixes.ts";
+import { compare, compareAnswers, fixedToolbox, isTechnical, taskFor, type Fix } from "../src/fixes.ts";
 import type { RunRecord, Task, ToolCheck } from "../src/types.ts";
 
 const toolbox = () => ({
@@ -89,4 +89,13 @@ test("a technical failure is repeated once, and then neither version counts", ()
   assert.equal(compare([original, down(), run("r0", "fixed", "ok"), good, mate], { tool: "weather" }, plan(2)).pairs, 2);
   const twice = compare([original, down(), down(), good, mate], { tool: "weather" }, plan(2));
   assert.deepEqual([twice.pairs, twice.lost, twice.pending, twice.original.stumbled], [1, ["r0 a1"], 0, 0]);
+});
+
+test("the fix of protocol 1.4 worked if wrong answers halve", () => {
+  const answers = (original: number, fixed: number) =>
+    compareAnswers(plan(10).flatMap(({ taskId }, i) => [run(taskId, "original", "ok", i >= original), run(taskId, "fixed", "ok", i >= fixed)]), plan(10)).conclusion;
+  assert.equal(answers(8, 4), "worked");
+  assert.equal(answers(8, 5), "did not work");
+  assert.equal(answers(3, 0), "cannot conclude");
+  assert.equal(compareAnswers([run("r0", "original", "ok", false)], plan(1)).conclusion, "unfinished");
 });

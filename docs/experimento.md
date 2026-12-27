@@ -1,6 +1,6 @@
 # Experimento
 
-**Las reglas están en los protocolos, y esos archivos mandan.** Están congelados el [1.0](../experiment/protocol/protocol-1.0.md), el [1.1](../experiment/protocol/protocol-1.1.md) y el [1.3](../experiment/protocol/protocol-1.3.md), que cambia a las personas por un experto. Aquí están el porqué, los ensayos y los límites.
+**Las reglas están en los protocolos, y esos archivos mandan.** Están congelados el [1.0](../experiment/protocol/protocol-1.0.md), el [1.1](../experiment/protocol/protocol-1.1.md), el [1.3](../experiment/protocol/protocol-1.3.md), que cambia a las personas por un experto, y el [1.4](../experiment/protocol/protocol-1.4.md), que cambia los casos. Aquí están el porqué, los ensayos y los límites.
 
 | Versión | Fecha | Qué cambió y por qué |
 |---|---|---|

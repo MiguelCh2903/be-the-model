@@ -19,6 +19,7 @@ Un ADR explica una decisión importante: qué se eligió, qué se descartó y qu
 | [0013](0013-encargos-en-espanol.md) | Los encargos y las tarjetas van en español | Aceptada |
 | [0014](0014-rehacer-las-tarjetas.md) | Las tarjetas se rehacen antes de la primera persona | Reemplazada por la 0015 |
 | [0015](0015-un-experto-revisa-los-fallos.md) | Un experto humano revisa los fallos | Aceptada |
+| [0016](0016-casos-variados-y-sutiles.md) | Los casos se cambian por fallos variados y sutiles | Aceptada |
 
 ## Estados
 
