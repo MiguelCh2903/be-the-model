@@ -81,7 +81,9 @@ export type Expected =
 
 export type DrawnSet = "pilot" | "pilot-2" | "main" | "reserved";
 /** The suffix marks runs made with a tool left out, single decisions at frozen moments, or the two versions a fix is tried with. */
-export type TaskSet = DrawnSet | `${DrawnSet}-without-${string}` | `${DrawnSet}-moments` | `${DrawnSet}-original` | `${DrawnSet}-fixed`;
+/** The tasks of protocol 1.4 (cases.ts), and the ones kept for its fix. */
+export type CaseSet = "cases" | "cases-reserved";
+export type TaskSet = DrawnSet | CaseSet | `${CaseSet}-original` | `${CaseSet}-fixed` | `${DrawnSet}-without-${string}` | `${DrawnSet}-moments` | `${DrawnSet}-original` | `${DrawnSet}-fixed`;
 
 export interface Task {
   id: string;
@@ -142,6 +144,8 @@ export interface StepRecord {
   result?: ToolResult;
   /** Missing in runs from before protocol 0.6. */
   check?: ToolCheck;
+  /** Only in protocol 1.4: an answer without an error that lacks what the case needs. */
+  quietCheck?: "as_needed" | "quiet_miss";
 }
 
 export interface RunRecord {
@@ -165,6 +169,10 @@ export interface RunRecord {
   failure?: string;
   finalText: string;
   verdict: Verdict | null;
+  /** Only in protocol 1.4: the case, the values it was checked against, and a wrong answer that no error announced. */
+  case?: number;
+  truth?: number[];
+  silentFailure?: boolean;
   decidingMs: number;
   toolMs: number;
   usage: { inputTokens: number; outputTokens: number } | null;
