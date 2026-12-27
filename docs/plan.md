@@ -32,7 +32,8 @@ Reescrito el domingo 27 a las 18:15, con el [protocolo 1.4](../experiment/protoc
 - [ ] **5. Completar los `[TODO]`** de [`post.md`](../article/post.md) con el resultado. *(asistente)*
 - [ ] **6. Grabar el video** con el [guion](../article/video-script.md) y subirlo. Es la demo que piden las bases. *(tú)*
 - [ ] **7. Leer el artículo completo** y corregirlo. El pie dice que revisaste el texto y tiene que ser cierto. *(tú)*
-- [ ] **8. Decidir si el repositorio será público.** Si es que sí, faltan una licencia, un README en inglés, unir `protocol-1.0` con `main`, revisar que no haya datos personales y crear el repositorio en GitHub. *(tú decides)*
+- [x] **8. Decidir si el repositorio será público.** Sí, completo. Ya tiene licencia MIT y README en inglés, y no contiene claves ni datos personales
+- [ ] **8b. Subirlo a GitHub** cuando esté el resultado: unir `protocol-1.0` con `main`, crear el repositorio y poner el enlace en el artículo. *(tú das el sí final y la cuenta)*
 - [ ] **9. Subir imágenes y video a DEV,** repasar las [bases](bases.md#lista-de-verificación-de-la-postulación) y publicar una sola vez, **antes de las 2:59 a. m.** *(tú)*
 - [ ] **10. Abrir la publicación sin iniciar sesión** y probar cada enlace, la etiqueta y las imágenes. *(los dos)*
 
@@ -123,7 +124,7 @@ Reescrito el domingo 27 a las 18:15, con el [protocolo 1.4](../experiment/protoc
 
 **Antes de publicar**
 - [x] Confirmar que participar no incumple ninguna política de tu empleador
-- [ ] Decidir si el repositorio será público
+- [x] Decidir si el repositorio será público: sí, completo
 - [ ] Leer el artículo completo y dar el visto bueno
 
 ## Instalación
