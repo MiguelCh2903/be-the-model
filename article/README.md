@@ -1,6 +1,6 @@
 # article
 
-**[`post.md`](post.md)** es el borrador, en inglés. Tiene escrito todo lo que ya se midió; lo que falta está marcado con `[TODO]`: la revisión del experto, el arreglo, las capturas, el video y el cierre.
+**[`post.md`](post.md)** es el borrador, en inglés. Tiene escrito todo lo que ya se midió; lo que falta está marcado con `[TODO]`: el resultado del arreglo, dos capturas, el video y el cierre. El guion del video está en [`video-script.md`](video-script.md).
 
 `node article/check-numbers.ts` recalcula cada cifra medida desde los archivos, avisa si el texto dice otra cosa y cuenta lo que falta. Con `causes` al final, muestra además las causas de los tropiezos. Hay que ejecutarlo después de cada cambio y antes de publicar.
 
@@ -16,8 +16,8 @@ La persona responsable del proyecto jugó las tarjetas, le gustaron y aun así n
 
 1. **Una decisión para el lector,** sin contarle nada todavía.
 2. **La pregunta:** el modelo falló ahí. ¿Es culpa del modelo o de la herramienta?
-3. **La silla:** antes de pagar un modelo más grande, leí lo mismo que él. Yo tampoco lo entendí.
-4. **La revisión:** los 7 tipos de fallo y qué no se entiende en cada uno.
+3. **La silla:** antes de pagar un modelo más grande, leí lo mismo que él, elegí y dije si se entendía.
+4. **Los ocho casos:** qué elegí, si funcionaba y cuántas veces falló el modelo.
 5. **El arreglo** y si funcionó en tareas nuevas.
 
 Nunca decir «personas» ni «participantes»: hubo un solo experto, y es quien postula. Tampoco presentar como suyo lo que propuso el asistente.
@@ -54,8 +54,8 @@ Sale del ensayo del 24 de diciembre, con momentos elegidos a mano. Sirve para es
 - [ ] Las imágenes se subieron a DEV: las rutas a `../evidence/` solo funcionan aquí
 - [ ] Se dice que hubo un solo experto, que es quien postula y que ya conocía el proyecto
 - [ ] Se cuenta lo que no funcionó
-- [ ] Se declara que tres comentarios son anteriores a las reglas y que el experto leyó los textos en español
-- [ ] Cada comentario citado está en la [revisión](../experiment/review/expert-review.md), con la redacción aprobada
+- [ ] Se declara que el experto recibió pistas de tres casos, leyó los textos en español y no escribió porqués
+- [ ] La explicación y el arreglo figuran como redactados por la IA ([quién dijo qué](../experiment/review/cases-review.md))
 - [ ] Créditos a `osm-mcp`, `open-meteo-mcp`, OpenStreetMap y Open-Meteo
 - [ ] El pie dice que quien postula tomó las decisiones y revisó el texto: tiene que ser cierto
 - [ ] Visto bueno explícito de quien postula

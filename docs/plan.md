@@ -9,47 +9,38 @@ Horas de Lima. El cierre es el **28 de diciembre a las 2:59 a. m.**
 | **Jue 24** (hecho) | Tarjetas conectadas al bucle y a Sentry, protocolo 1.0 congelado, el modelo hace las tareas principales y se eligen los momentos con la regla |
 | **Vie 25** (hecho) | Tarjetas terminadas y respondidas por el modelo, programa del arreglo ensayado, borrador del artículo |
 | **Sáb 26** | Cambio de enfoque: un experto revisa los fallos. Un arreglo, prueba con tareas reservadas, capturas y video |
-| **Dom 27** | Revisión, publicación antes de las 18:00 y comprobación de enlaces |
+| **Dom 27** | Ocho casos nuevos, 63 corridas, arreglo medido desde las 19:00, capturas, video y publicación antes de las 2:59 a. m. del lunes |
 
-**Ojo con la hora.** El arreglo se mide en 72 corridas que deben caber en el mismo día UTC, que en Lima cambia a las **19:00**. Hay que empezar antes de las 16:30 o después de las 19:00.
-
-El margen entre las 18:00 del domingo y el cierre es para imprevistos, no para funciones nuevas.
+**Ojo con la hora.** El arreglo se mide en 72 corridas que deben caber en el mismo día UTC, que en Lima cambia a las **19:00**. Hay que empezar a las 19:00 o después.
 
 ## Paso a paso para terminar
 
-Reescrito el sábado 26 de madrugada, al cambiar de enfoque ([ADR-0015](adr/0015-un-experto-revisa-los-fallos.md)). **Ya no depende de reunir a nadie.** Las casillas de lo que falta se marcan aquí.
+Reescrito el domingo 27 a las 18:15, con el [protocolo 1.4](../experiment/protocol/protocol-1.4.md) ya corrido. Las casillas de lo que falta se marcan aquí.
 
-**Sábado 26: revisión del experto**
-- [x] Agrupar los fallos del modelo por causa: 7 causas, 264 de 271 tropiezos
-- [x] **1. Aprobar el [protocolo 1.3](../experiment/protocol/protocol-1.3.md).** *(tú)*
-- [x] **2. Sellarlo,** después de retirar los cambios del 1.2 que quedaron sin sellar en `experiment/moments/` y `app/`. Hecho el sábado a las 10:06. *(asistente)*
-- [ ] **3. Aprobar la redacción** de los casos 1, 2 y 3 en la [revisión](../experiment/review/expert-review.md). *(tú)*
-- [ ] **4. Comentar los casos 4, 5, 6 y 7.** Los 4 y 5 son los que hacen falta para el arreglo. *(tú comentas; el asistente solo redacta)*
+**Hecho**
+- [x] El experto responde los ocho casos (15:53 a 15:58). No escribió porqués
+- [x] Aprobar y sellar el protocolo 1.4, y sortear las 21 tareas *(tú apruebas; el asistente sella)*
+- [x] Correr las 63 pruebas: 27 respuestas incorrectas, 22 sin ningún error de herramienta
+- [x] Redactar el arreglo del caso de la lluvia, aprobarlo y sellarlo ([quién dijo qué](../experiment/review/cases-review.md))
+- [x] Reescribir el artículo para los ocho casos, con sus cifras en el comprobador
 
-**Sábado 26: arreglo**
-- [ ] **5. Escribir un solo cambio** en los textos de `weather_forecast`, con lo que digan los casos 2 a 5. *(asistente)*
-- [ ] **6. Aprobarlo,** y después sellarlo ([pasos](../app/README.md#probar-el-arreglo)). *(tú apruebas; el asistente sella)*
-- [ ] **7. Medirlo** con `npm run fix -- qwen3.5:4b`, **antes de las 16:30 o después de las 19:00**. Son 72 corridas, entre una y dos horas, con la laptop enchufada y la tapa abierta. *(asistente)*
-- [ ] **8. Guardar en Git** todo lo anterior. *(asistente, con tu visto bueno)*
-- [ ] **9. Crear la cuenta de DEV.** Sin ella no se puede publicar. *(tú)*
-
-**Sábado 26, tarde y noche: material**
-- [ ] **10. La captura que falta:** antes y después del arreglo. *(asistente)*
-- [ ] **11. Video** de menos de dos minutos, con subtítulos en inglés: el fallo en Sentry, el texto que leyó el modelo, tu comentario y el antes y después. Es la demo que piden las bases. *(tú grabas y lo subes; el asistente escribe el guion)*
-- [ ] **12. Completar los 7 `[TODO]`** de [`post.md`](../article/post.md) y añadir las cifras nuevas al comprobador. *(asistente)*
-
-**Domingo 27, antes de las 18:00: publicar**
-- [ ] **13. Leer el artículo completo** y corregirlo. El pie dice que revisaste el texto y tiene que ser cierto. *(tú)*
-- [ ] **14. Decidir si el repositorio será público.** Si es que sí, faltan una licencia, un README en inglés, unir `protocol-1.0` con `main`, revisar que no haya datos personales y crear el repositorio en GitHub. *(tú decides)*
-- [ ] **15. Subir imágenes y video a DEV,** repasar las [bases](bases.md#lista-de-verificación-de-la-postulación) y publicar una sola vez. *(tú)*
-- [ ] **16. Abrir la publicación sin iniciar sesión** y probar cada enlace, la etiqueta y las imágenes. *(los dos)*
+**Esta noche**
+- [ ] **1. Medir el arreglo** desde las 19:00: 72 corridas, una media hora, con la laptop enchufada y la tapa abierta. *(asistente)*
+- [ ] **2. Iniciar sesión en Sentry** en el navegador de la app, para las capturas. *(tú)*
+- [ ] **3. Crear la cuenta de DEV.** Sin ella no se puede publicar. *(tú)*
+- [ ] **4. Dos capturas:** las 63 corridas por `task.case` y el antes y después por `task.set`. *(asistente)*
+- [ ] **5. Completar los `[TODO]`** de [`post.md`](../article/post.md) con el resultado. *(asistente)*
+- [ ] **6. Grabar el video** con el [guion](../article/video-script.md) y subirlo. Es la demo que piden las bases. *(tú)*
+- [ ] **7. Leer el artículo completo** y corregirlo. El pie dice que revisaste el texto y tiene que ser cierto. *(tú)*
+- [ ] **8. Decidir si el repositorio será público.** Si es que sí, faltan una licencia, un README en inglés, unir `protocol-1.0` con `main`, revisar que no haya datos personales y crear el repositorio en GitHub. *(tú decides)*
+- [ ] **9. Subir imágenes y video a DEV,** repasar las [bases](bases.md#lista-de-verificación-de-la-postulación) y publicar una sola vez, **antes de las 2:59 a. m.** *(tú)*
+- [ ] **10. Abrir la publicación sin iniciar sesión** y probar cada enlace, la etiqueta y las imágenes. *(los dos)*
 
 **Por decidir**
 - **Cómo se ve la revisión en Sentry.** Hoy el comentario del experto solo está en un documento. El SDK instalado permite enviar comentarios a Sentry; falta probar si se pueden unir a la llamada que falló. Aporta al concurso, pero necesita código nuevo.
 
 **Si algo falla**
 - **Si el arreglo no funciona,** se publica el resultado negativo con su explicación.
-- **Si no da tiempo a medirlo el sábado antes de las 16:30,** se empieza a las 19:00.
 - **Si falta tiempo,** se sacrifican primero el repositorio público y la revisión en Sentry. El arreglo, el video y el artículo no.
 
 ## Puntos de decisión
@@ -62,6 +53,13 @@ Reescrito el sábado 26 de madrugada, al cambiar de enfoque ([ADR-0015](adr/0015
 | **P4.** Al terminar la medición | ¿El arreglo funcionó en las tareas reservadas? | Publicar el resultado negativo con su explicación |
 
 **Plan B, sin uso desde el cambio de enfoque.** Eran herramientas de apoyo reales y otras vacías con la misma forma, para medir cuáles ayudan.
+
+## Estado al 27 de diciembre
+
+- **Enfoque vigente:** ocho casos variados, un solo experto y un arreglo medido ([ADR-0016](adr/0016-casos-variados-y-sutiles.md)). La revisión de 7 causas del 1.3 no hizo falta.
+- **Qué se arregla:** `weather_forecast`, por el caso de la lluvia: 6 de 9 respuestas incorrectas y un texto que el experto no entendió. Sin contar los fallos de formato, empataría a 5 con el del viento.
+- **El arreglo** copia las definiciones oficiales de Open-Meteo en un campo que estaba vacío. Lo redactó el asistente y el experto lo aprobó.
+- **Todo está en el Git local,** en la rama `protocol-1.0`, sin subir nada.
 
 ## Estado al 26 de diciembre
 
@@ -120,9 +118,8 @@ Reescrito el sábado 26 de madrugada, al cambiar de enfoque ([ADR-0015](adr/0015
 
 **Para el sábado 26**
 - [x] Aprobar el protocolo 1.3
-- [ ] Aprobar la redacción de los casos 1 a 3
-- [ ] Comentar los casos 4 a 7
-- [ ] Aprobar el arreglo antes de medirlo
+- [x] Responder los ocho casos del 1.4, que sustituyen a los comentarios de las 7 causas
+- [x] Aprobar el arreglo antes de medirlo
 
 **Antes de publicar**
 - [x] Confirmar que participar no incumple ninguna política de tu empleador

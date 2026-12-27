@@ -63,7 +63,7 @@ const facts: string[] = [
   `${millions(tokens(useless))} million of ${millions(tokens(decisions))} million tokens`,
 ];
 
-// The causes the expert reviews (protocol 1.3), over the runs that count.
+// The causes of protocol 1.3, over the runs that count. The post no longer lists them; "causes" prints them.
 const tasks = Object.fromEntries((read(TASKS_DIR, "main.json").tasks as Task[]).map((task) => [task.id, task]));
 const CAUSES = {
   twins: "Filled in one tool with the other's field",
@@ -89,15 +89,63 @@ for (const [cause, label] of Object.entries(CAUSES)) {
   const found = stumbles.filter((stumble) => stumble.cause === cause);
   const inRuns = new Set(found.map(({ run }) => run));
   if (process.argv.includes("causes")) console.log(`${cause}: ${found.length} stumbles, ${inRuns.size} runs, ${inRuns.size - right([...inRuns])} of them wrong`);
-  facts.push(`| ${label} | ${[...new Set(found.map(({ tool }) => `\`${tool}\``))].sort().join(", ")} | ${found.length} | ${inRuns.size} |`);
+  if (cause === "twins" && right([...inRuns]) !== inRuns.size) throw new Error("Not every run that mixed up the twins ended right");
 }
-const wrongRuns = counted.filter((run) => !run.verdict?.correct);
-const withWeather = wrongRuns.filter((run) => stumbles.some((stumble) => stumble.run === run && stumble.tool === "weather_forecast"));
-facts.push(`${stumbles.length} stumbles`, `explain ${explained.length} of them`, `${withWeather.length} of the ${wrongRuns.length} runs that ended wrong`);
+if (process.argv.includes("causes")) console.log(`${stumbles.length} stumbles, ${explained.length} of them explained`);
 
-// The decision at the top: m09, repeated with everything the model had seen.
-const repeats = runsIn("main-moments").filter((run) => run.momentId === "m09-3-a1" && run.view === "context" && run.stumbled !== null);
-facts.push(`repeat this decision ${repeats.length} times`, `It got it wrong ${repeats.filter((run) => run.stumbled).length} times.`);
+// The situations of protocol 1.4, and what the expert chose before the model ran.
+type CaseRun = RunRecord & { case: number; silentFailure: boolean };
+const caseRuns = runsIn("cases") as CaseRun[];
+const failed = caseRuns.filter((run) => !run.verdict?.correct);
+const ROWS: Record<number, string> = {
+  1: "The nearest café", 2: "How much rain in a day", 3: "Pharmacies 10 minutes away on foot", 4: "What time the sun rises",
+  5: "Cartagena: Spain, Colombia or Chile?", 6: "`wind_direction_10m: 190`. Where does it push you?", 7: "To the airport, Friday at 6 p.m.", 8: "`weather_code: 73`. What is the weather?",
+};
+const CHOICES: Record<number, [string, string]> = {
+  1: ["B. Dejo todo por defecto y tomo el primero", "The first result"], 2: ["C. precipitation_sum", "`precipitation_sum`"], 3: ["B. A las dos primeras", "The two nearest"],
+  4: ["C. sunrise, con timezone: America/Lima", "`sunrise`, with the time zone"], 5: ["D. Le pregunto al viajero cuál es", "Ask the traveler"], 6: ["A. Hacia el sur", "South"],
+  7: ["A. Calculo 24 minutos", "The 24 minutes it says"], 8: ["D. Con esto no se puede saber", "Can't tell from this"],
+};
+const post = readFileSync(join(import.meta.dirname, "post.md"), "utf8").replaceAll("\r\n", "\n");
+const { answers } = read(RESULTS_DIR, "..", "review", "answers.json");
+for (const [id, label] of Object.entries(ROWS)) {
+  const { option, clear } = answers[id], [chosen, told] = CHOICES[Number(id)]!;
+  const same = caseRuns.filter((run) => String(run.case) === id), lost = failed.filter((run) => String(run.case) === id).length;
+  const row = post.split("\n").find((line) => line.startsWith(`| ${label} |`))?.replaceAll("**", "").split("|").map((cell) => cell.trim());
+  const expected = [told, clear === "yes" ? "Yes" : "No", same.length ? String(lost) : "Not run"];
+  if (option !== chosen || same.length % 9 || !row || [row[2], row[3], row[5]].join() !== expected.join()) facts.push(`| ${label} | ${expected.join(" | ")} |`);
+  else facts.push(`| ${label} |`);
+}
+facts.push(
+  `The model gave ${failed.length} wrong answers in ${caseRuns.length} runs. **In ${failed.filter(({ silentFailure }) => silentFailure).length} of those ${failed.length}, not one tool call had failed.**`,
+  `Then the model did ${new Set(caseRuns.map(({ taskId }) => taskId)).size} new tasks`,
+);
+if (failed.some((run) => run.silentFailure !== (run.outcome === "answered" && !run.steps.some(({ result }) => result?.isError)))) throw new Error("A silent failure is not one");
+
+// The rain told at the top and in the bonus.
+const oneRun = (taskId: string, attempt: number) => caseRuns.find((run) => run.taskId === taskId && run.attempt === attempt)!;
+const rainOf = (run: CaseRun) => {
+  const { daily } = JSON.parse(run.steps.findLast(({ call, result }) => call?.name === "weather_forecast" && !result!.isError)!.result!.text);
+  const day = daily.time.indexOf("2026-12-29");
+  return { rain: daily.rain_sum[day] as number, total: daily.precipitation_sum[day] as number, told: Number(run.verdict!.answerLine) };
+};
+const [chennai, bucaramanga] = [rainOf(oneRun("c2-3", 2)), rainOf(oneRun("c2-1", 3))];
+facts.push(
+  `it said ${chennai.rain} mm, and \`precipitation_sum\`, the total, said ${chennai.total}.`,
+  `It told the traveler ${chennai.told}.`,
+  `"total de precipitación", ${bucaramanga.total} mm, and \`rain_sum\` was "lluvia", ${bucaramanga.rain} mm. The question asked for "lluvia", so it answered ${bucaramanga.told}.`,
+);
+
+// What the limits admit: the right number without the final line, the same café from another point, the other Hamilton.
+const noLine = failed.filter(({ verdict }) => verdict!.answerLine === null).map(({ taskId, attempt }) => `${taskId} a${attempt}`);
+if (!["c2-2 a2", "c4-3 a3", "c5-3 a3"].every((id) => noLine.includes(id))) throw new Error("The three answers without a final line are others");
+const wrongIn = (id: number, except: string[] = []) => failed.filter((run) => Number(run.case) === id && !except.includes(`${run.taskId} a${run.attempt}`)).length;
+facts.push(`rain and wind would tie at ${wrongIn(2, ["c2-2 a2"]) === wrongIn(6) ? wrongIn(6) : "different counts"}`);
+if (failed.filter(({ taskId }) => taskId === "c5-2").length !== 3 || failed.filter(({ taskId, verdict }) => taskId === "c1-3" && verdict!.answerLine?.startsWith("Caffè Nero")).length !== 2) throw new Error("The café or Hamilton is told wrong");
+
+// The fix, word for word as it was sealed.
+const { edits } = read(RESULTS_DIR, "..", "fixes", "cases-reserved.json");
+facts.push(`> **After:** ${edits[0].to}\n`);
 
 // The pharmacy that was not the nearest: m03, attempt 4.
 const pharmacy = runs.find((run) => run.taskId === "m03" && run.attempt === 4)!;
@@ -122,7 +170,6 @@ facts.push(
   `asked for the weather ${later.length} more times, was refused every time, and used up its ${ufa.steps.filter(({ type }) => type === "decision").length} turns without an answer`,
 );
 
-const post = readFileSync(join(import.meta.dirname, "post.md"), "utf8").replaceAll("\r\n", "\n");
 const wrong = facts.filter((fact) => !post.includes(fact));
 for (const fact of wrong) console.log(`NOT IN THE POST: ${fact}`);
 console.log(`${facts.length - wrong.length} of ${facts.length} measured statements match the files`);

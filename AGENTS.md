@@ -4,13 +4,13 @@ Lee primero [docs/planteamiento.md](docs/planteamiento.md), [docs/plan.md](docs/
 
 ## Estado
 
-Al 27 de diciembre el enfoque es este ([ADR-0015](docs/adr/0015-un-experto-revisa-los-fallos.md) y [ADR-0016](docs/adr/0016-casos-variados-y-sutiles.md)): **un solo experto humano, la persona responsable, responde ocho casos donde una herramienta puede engañar**, el modelo hace tareas de esos casos, se corrigen los textos de una herramienta y se mide si el modelo falla menos. No hay participantes, sesiones ni tarjetas.
+Al 27 de diciembre a las 18:15, con las 63 corridas hechas y el arreglo sellado, el enfoque es este ([ADR-0015](docs/adr/0015-un-experto-revisa-los-fallos.md) y [ADR-0016](docs/adr/0016-casos-variados-y-sutiles.md)): **un solo experto humano, la persona responsable, responde ocho casos donde una herramienta puede engañar**, el modelo hace tareas de esos casos, se corrigen los textos de una herramienta y se mide si el modelo falla menos. No hay participantes, sesiones ni tarjetas.
 
 - **Reglas:** los protocolos [1.0](experiment/protocol/protocol-1.0.md), [1.1](experiment/protocol/protocol-1.1.md), [1.3](experiment/protocol/protocol-1.3.md) y [1.4](experiment/protocol/protocol-1.4.md) están congelados y no se editan. El [1.2](experiment/protocol/protocol-1.2.md) no se selló ni se usó.
 - **Revisión:** las respuestas del experto están en `experiment/review/answers.json`. La anterior, de 7 causas, quedó en [expert-review.md](experiment/review/expert-review.md) y solo se retoma si el 1.4 no llega a tiempo.
 - **Nadie abre `experiment/tasks/reserved.json` ni `experiment/tasks/cases-reserved.json`** hasta que el arreglo esté escrito y sellado.
 
-El detalle está en el [plan](docs/plan.md#estado-al-26-de-diciembre).
+El detalle está en el [plan](docs/plan.md#estado-al-27-de-diciembre).
 
 La persona responsable autorizó esa instalación y ese código, paso por paso. No instales nada más, no descargues otros modelos ni amplíes `app/` hasta que lo pida.
 
