@@ -1,6 +1,6 @@
 # ADR-0011: La persona toma decisiones sueltas en tarjetas
 
-- **Estado:** Aceptada. Reemplaza al [ADR-0010](0010-comparar-los-pasos.md). Los umbrales se fijan al congelar el protocolo.
+- **Estado:** Reemplazada por el [ADR-0015](0015-un-experto-revisa-los-fallos.md). Reemplazó al [ADR-0010](0010-comparar-los-pasos.md).
 - **Fecha:** 2026-12-24
 
 ## Contexto

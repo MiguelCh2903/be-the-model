@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="es">
+<!--
+  Prototype, 26 December 2026. Not the experiment: nothing is saved or sent.
+  One question per tool: is it clear what to put here? A yes asks what the person
+  would put, a no asks what is unclear. Three real moments of the model (m06-5-a1,
+  m11-3-a2, m03-1-a1); its numbers come from its 20 repeats of each.
+-->
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Formulario: ¿se entiende esta herramienta?</title>
+<style>
+:root { color-scheme:light dark; --bg:#f4f5f1; --card:#fff; --ink:#17211d; --soft:#56635d; --line:#d2d9d4; --you:#1b6a53; --tint:#e3eee8; --focus:#b4551d }
+@media (prefers-color-scheme:dark) { :root { --bg:#131816; --card:#1c2320; --ink:#e8edea; --soft:#a0ada6; --line:#35403b; --you:#68c5a5; --tint:#1f2d28; --focus:#ea9a62 } }
+* { box-sizing:border-box }
+[hidden] { display:none !important }
+body { margin:0; background:var(--bg); color:var(--ink); font:18px/1.5 system-ui,"Segoe UI",sans-serif }
+main { max-width:560px; margin:0 auto; padding:32px 20px 64px }
+h1 { font-size:26px; line-height:1.25; margin:0 0 12px; text-wrap:balance }
+h1:focus { outline:none }
+p { margin:0 0 12px }
+.soft { font-size:15px; color:var(--soft) }
+.tool { margin:20px 0 28px; padding:16px 20px; background:var(--card); border:1px solid var(--line); border-radius:12px }
+.tool p { margin:0 }
+.tool strong { display:block; margin-top:6px; font-size:20px }
+fieldset { margin:0; padding:0; border:0 }
+legend { padding:0; margin-bottom:12px; font-size:20px; font-weight:600 }
+.choice { display:grid; grid-template-columns:1fr 1fr; gap:12px }
+.choice label { display:flex; align-items:center; justify-content:center; gap:10px; min-height:56px; font-weight:600; background:var(--card); border:2px solid var(--line); border-radius:10px; cursor:pointer }
+.choice label:has(:checked) { border-color:var(--you); background:var(--tint) }
+.choice input { width:20px; height:20px; margin:0; accent-color:var(--you) }
+.more { display:block; margin-top:20px; font-weight:600 }
+.more input { display:block; width:100%; min-height:50px; margin-top:8px; padding:8px 14px; font:inherit; font-weight:400; color:inherit; background:var(--card); border:2px solid var(--line); border-radius:10px }
+button { margin-top:24px; min-height:50px; padding:10px 28px; font:inherit; font-weight:600; color:var(--bg); background:var(--you); border:0; border-radius:10px; cursor:pointer }
+:focus-visible { outline:3px solid var(--focus); outline-offset:2px }
+.result { margin:0 0 14px; padding:16px 20px; background:var(--card); border:1px solid var(--line); border-radius:12px }
+.result h2 { margin:0 0 6px; font-size:18px }
+.result p { margin:0 0 4px }
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+const app = document.getElementById("app");
+const el = (tag, props = {}, ...children) => { const n = Object.assign(document.createElement(tag), props); n.append(...children.flat().filter(Boolean)); return n; };
+const show = (...nodes) => { app.replaceChildren(...nodes); scrollTo(0, 0); app.querySelector("h1").focus(); };
+const plain = (text) => text.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ");
+
+/** Searches made for real: which ones find the airport, and which do not. */
+const FINDS = ["logan international airport", "boston logan international airport", "boston logan airport", "logan international airport boston", "logan international airport, boston", "aeropuerto logan international airport", "bos airport", "logan airport", "boston airport", "aeropuerto logan", "aeropuerto de boston", "bos"];
+const MISSES = ["logan international airport (bos)", "logan international airport bos", "logan international airport, bos", "aeropuerto logan international airport (bos)"];
+
+const TOOLS = [
+  {
+    name: "Servicio del clima",
+    need: "Hoy es 24 de diciembre. Queremos saber qué temperatura hará el 29 en Toluca, México.",
+    field: "Días de pronóstico", says: "Días a pronosticar, empezando hoy", limits: "Un número del 1 al 16.",
+    also: "También acepta fechas, pero aquí te preguntamos solo por este dato.",
+    input: { type: "number", min: 1, max: 16 },
+    result: (value) => (Number(value) >= 6 ? "Funciona: la respuesta incluye el 29." : `No alcanza: la respuesta llega hasta el ${23 + Number(value)}, sin avisar que falta el 29.`),
+    model: "La IA puso 5 en 18 de 20 intentos. Le faltó el 29.",
+  },
+  {
+    name: "Buscador de lugares",
+    need: "Estamos en el aeropuerto de Melbourne, Australia. Queremos saber qué hospital queda más cerca.",
+    field: "Radio de búsqueda", says: "Radio de búsqueda en metros, 1000 por defecto", limits: "Un número del 50 al 10000.",
+    input: { type: "number", min: 50, max: 10000 },
+    result: (value) => (Number(value) >= 5400 ? "Funciona: encuentra el más cercano, a 5,4 km." : "No alcanza: no encuentra ningún hospital. El más cercano está a 5,4 km."),
+    model: "La IA buscó demasiado cerca en 12 de 20 intentos y no encontró ninguno.",
+  },
+  {
+    name: "Buscador del mapa",
+    need: "En un pasaje dice «Logan International Airport (BOS)». Queremos ubicar ese aeropuerto en el mapa.",
+    field: "Búsqueda", says: "Nombre del lugar o dirección",
+    input: { type: "text", maxLength: 300 },
+    result: (value) => (FINDS.includes(plain(value)) ? "Funciona: el aeropuerto aparece en los resultados." : MISSES.includes(plain(value)) ? "No encuentra nada con el nombre y las siglas BOS juntos." : "Este prototipo no tiene grabada esa búsqueda."),
+    model: "La IA puso el nombre y las siglas juntos en 20 de 20 intentos y no encontró nada.",
+  },
+];
+
+const answers = [];
+
+function start() {
+  answers.length = 0;
+  show(
+    el("h1", { textContent: "¿Se entienden estas herramientas?", tabIndex: -1 }),
+    el("p", { textContent: "Son tres herramientas que usa una inteligencia artificial. Cada una trae una explicación corta." }),
+    el("p", { textContent: "Dinos si se entiende qué hay que poner. Evaluamos la explicación, no a ti." }),
+    el("p", { className: "soft", textContent: "No escribas nombres ni datos personales." }),
+    el("button", { textContent: "Empezar", onclick: () => ask(0) }),
+  );
+}
+
+function ask(index) {
+  const tool = TOOLS[index];
+  const value = el("input", { ...tool.input, id: "value", autocomplete: "off" });
+  const why = el("input", { type: "text", id: "why", maxLength: 300, autocomplete: "off" });
+  const yes = el("label", { className: "more", hidden: true }, "¿Qué pondrías?", value);
+  const no = el("label", { className: "more", hidden: true }, "¿Qué no se entiende?", why);
+  const pick = (clear, text) => el("label", {}, el("input", { type: "radio", name: "clear", value: clear ? "yes" : "no", required: true, onchange: () => {
+    yes.hidden = !clear; no.hidden = clear; value.required = clear; value.disabled = !clear;
+    (clear ? value : why).focus();
+  } }), text);
+  const form = el("form", {},
+    el("fieldset", {}, el("legend", { textContent: "¿Se entiende qué hay que poner?" }), el("div", { className: "choice" }, pick(true, "Sí"), pick(false, "No"))),
+    yes, no,
+    el("button", { textContent: index + 1 < TOOLS.length ? "Siguiente" : "Terminar" }),
+  );
+  form.onsubmit = (event) => {
+    event.preventDefault();
+    const clear = form.elements.clear.value === "yes";
+    answers.push({ tool, clear, text: (clear ? value : why).value.trim() });
+    index + 1 < TOOLS.length ? ask(index + 1) : end();
+  };
+  show(
+    el("p", { className: "soft", textContent: `Herramienta ${index + 1} de ${TOOLS.length}: ${tool.name.toLowerCase()}` }),
+    el("h1", { textContent: tool.need, tabIndex: -1 }),
+    el("div", { className: "tool" },
+      el("p", { className: "soft", textContent: "La herramienta pide este dato:" }),
+      el("strong", { textContent: tool.field }),
+      el("p", { textContent: `«${tool.says}». ${tool.limits ?? ""}` }),
+      tool.also && el("p", { className: "soft", style: "margin-top:10px", textContent: tool.also })),
+    form,
+  );
+}
+
+function end() {
+  show(
+    el("h1", { textContent: "Gracias. Esto le pasó a la IA", tabIndex: -1 }),
+    ...answers.map(({ tool, clear, text }) => el("div", { className: "result" },
+      el("h2", { textContent: tool.name }),
+      el("p", { textContent: clear ? `Tú: se entiende, y pondrías «${text}». ${tool.result(text)}` : `Tú: no se entiende${text ? `. «${text}»` : "."}` }),
+      el("p", { textContent: tool.model }))),
+    el("p", { textContent: "Con las respuestas de todos sabremos si hay que corregir la explicación o si el problema es la IA." }),
+    el("button", { textContent: "Empezar de nuevo", onclick: start }),
+  );
+}
+
+start();
+</script>
+</body>
+</html>

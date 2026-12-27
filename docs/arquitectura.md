@@ -1,6 +1,8 @@
 # Arquitectura
 
-**Borrador.** Ya funcionan en local el bucle, las tarjetas para personas, las repeticiones del modelo, el verificador, el envío a Sentry y el programa para probar un arreglo ([app/](../app/README.md)). Falta la demo pública.
+**Borrador.** Ya funcionan en local el bucle, las repeticiones del modelo, el verificador, el envío a Sentry y el programa para probar un arreglo ([app/](../app/README.md)).
+
+**Desde el 26 de diciembre la persona no ocupa la silla en el programa:** un experto revisa los fallos fuera de él ([ADR-0015](adr/0015-un-experto-revisa-los-fallos.md)). El bucle todavía admite a los dos ocupantes, así que lo que sigue describe el código tal como está.
 
 ## Principio
 
@@ -27,12 +29,11 @@ flowchart LR
 |---|---|---|
 | **Bucle** | Arma el contexto, pide una decisión, ejecuta la herramienta, repite hasta responder o agotar pasos | No sabe quién decide |
 | **Silla** | Interfaz única: recibe contexto y herramientas, devuelve una llamada o la respuesta final | No ejecuta herramientas |
-| **Tarjetas** | Muestran un momento congelado, recogen la decisión y se la pasan al bucle | No dicen a los participantes si acertaron |
+| **Tarjetas** | Muestran un momento congelado, recogen la decisión y se la pasan al bucle | Retiradas del experimento |
 | **Momentos** | Archivo con el contexto exacto que tenía el modelo antes de decidir y de qué ejecución sale | No se editan a mano |
 | **Herramientas** | Servidores MCP de terceros, sin modificar ([ADR-0004](adr/0004-herramientas-de-terceros.md)) | |
 | **Arreglo** | Cambia los textos que lee el modelo, corre las dos versiones y aplica el criterio del protocolo | No toca los servidores ni el bucle |
 | **Verificador** | En una tarea, compara la respuesta con la calculada. En un momento, decide si la decisión trajo el dato que hacía falta | No usa modelos |
-| **Demo pública**, por hacer | Página estática para el jurado: las mismas tarjetas con resultados grabados y la explicación al final | No necesita Sentry ni un modelo encendido |
 
 ## La traza
 

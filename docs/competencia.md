@@ -37,7 +37,8 @@ Segundo corte, también del 24 de diciembre: 626 publicaciones. DEV limitó la d
 
 - Nadie pone a una persona en el lugar del modelo. El segundo corte tampoco encontró a nadie, ni en los 626 títulos ni en los 310 textos.
 - En esos 310 textos tampoco aparecen herramientas placebo (el plan B) ni un choque entre herramientas de servidores distintos.
-- **Nuestra diferencia no es que el lector juegue,** sino para qué: su decisión ayuda a saber si el fallo es del modelo o de la herramienta. Nightline ya deja elegir un tren y comparar con lo que pasó, pero no usa esa elección para diagnosticar.
+- **Nuestra diferencia:** una persona lee lo mismo que leyó el modelo, dice qué no se entiende, se corrige y se mide. Nightline ya deja elegir un tren y comparar con lo que pasó, pero no usa esa elección para diagnosticar.
+- **Con un solo experto la diferencia es menor** que con varias personas ([ADR-0015](adr/0015-un-experto-revisa-los-fallos.md)): revisar uno mismo los fallos de su agente se parece más a lo que ya hace cualquier postulación. Lo que la sostiene es el arreglo medido en tareas nuevas.
 - **Tool Hospital** también usa OpenStreetMap con MCP: los mapas no nos distinguen; la persona sí.
 - Lo más cercano es [un agente que registra a la dueña o dueño de la tienda como herramienta](https://dev.to/teo_furlan/my-agents-trace-blamed-the-human-for-48-seconds-the-gpu-did-it-4lgc): el papel contrario. Conviene citarlo.
 - Fuera de DEV existen comparaciones con personas en pruebas de IA. **No hay que decir que somos los primeros.**

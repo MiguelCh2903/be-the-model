@@ -1,6 +1,6 @@
 # Experimento
 
-**Las reglas están congeladas en el [protocolo 1.0](../experiment/protocol/protocol-1.0.md), y ese archivo manda.** El [1.1](../experiment/protocol/protocol-1.1.md) solo cambia el diseño del aviso. Aquí están el porqué, los ensayos y los límites.
+**Las reglas están en los protocolos, y esos archivos mandan.** Están congelados el [1.0](../experiment/protocol/protocol-1.0.md), el [1.1](../experiment/protocol/protocol-1.1.md) y el [1.3](../experiment/protocol/protocol-1.3.md), que cambia a las personas por un experto. Aquí están el porqué, los ensayos y los límites.
 
 | Versión | Fecha | Qué cambió y por qué |
 |---|---|---|
@@ -12,12 +12,14 @@
 | 0.6 | 24 dic | Los momentos se buscan primero en Sentry ([ADR-0012](adr/0012-los-momentos-salen-de-sentry.md)). Cada llamada a una herramienta lleva una marca con lo que el código comprobó. Dos correcciones en qué cuenta como tropiezo, que no cambian ninguno de los 120 resultados del ensayo |
 | **1.0** | 24 dic | Congelado. Cada momento se juzga con los datos de su tarea, sin nada escrito a mano. Las personas se comparan con el modelo que vio la tarjeta. Encargos en español ([ADR-0013](adr/0013-encargos-en-espanol.md)) y con el formato entre corchetes, porque Sentry ocultaba lo que iba entre `<` y `>` |
 | **1.1** | 25 dic | Nuevo diseño de la pantalla del aviso, con el mismo texto, antes de la primera persona. Las tarjetas y las reglas no cambian ([detalle](../experiment/protocol/protocol-1.1.md)) |
+| 1.2 | 26 dic | Rehacía las tarjetas. **No se selló ni se usó** ([motivo](adr/0014-rehacer-las-tarjetas.md)) |
+| **1.3** | 26 dic | Un experto humano revisa los 7 tipos de fallo, en vez de varias personas con tarjetas ([motivo](adr/0015-un-experto-revisa-los-fallos.md)). Sellado a las 10:06, cuando faltaba comentar los casos 4 a 7 |
 
 ## Pregunta
 
-Cuando el modelo tropieza en una decisión, ¿tropiezan también las personas con la misma información? ¿Y qué dice eso sobre lo que hay que arreglar?
+Cuando el modelo tropieza con una herramienta, ¿se entiende lo que esa herramienta le explicó? Y si se corrige lo que no se entiende, ¿tropieza menos?
 
-Es la idea del examen: si falla un alumno, se revisa al alumno; si falla toda la clase, se revisa la pregunta.
+La primera la responde un experto humano. La segunda, las tareas reservadas.
 
 ## Tareas
 
@@ -26,7 +28,7 @@ Tres grupos que no se mezclan:
 | Grupo | Tareas | Para qué | Quién las ve |
 |---|---|---|---|
 | Piloto | 6 | Ajustar dificultad y encontrar errores de la aplicación | Quien desarrolla |
-| Principal | 12 | Sacar los momentos que comparan a personas y modelo | El modelo las hace completas; los participantes ven solo los momentos elegidos |
+| Principal | 12 | Encontrar los fallos que revisa el experto | El modelo las hace completas; el experto ve sus fallos |
 | Reservado | 12 | Comprobar el arreglo | Nadie hasta después del arreglo |
 
 **Cómo se crean.** Plantillas fijas combinadas con ciudades sorteadas de una lista pública (Natural Earth, más de un millón de habitantes), con la semilla anotada. Nadie elige ciudades a mano.
@@ -127,7 +129,22 @@ Reglas del segundo piloto:
 - **El tropiezo principal es `weather_forecast`.** Su descripción no dice que `start_date` exige `end_date` ni que no admite `forecast_days` a la vez. Si falta `end_date`, responde que ambas "must have the same number of elements". Aparece en las mismas cuatro tareas (q01, q02, q05 y q06) en las dos pruebas.
 - **Por qué importa:** la tarjeta muestra esos mismos campos, así que la persona también podría tropezar. Sería un caso de «tropiezan los dos». Todavía es una suposición: no lo ha probado ninguna persona, y las plantillas no se cambian para favorecerlo.
 
+## Revisión del experto
+
+El experto es la persona responsable del proyecto, que trabaja con agentes de IA. Lee lo que explicaba la herramienta en cada tipo de fallo y dice si se entiende y por qué. Los comentarios están en la [revisión](../experiment/review/expert-review.md), y las reglas, en el [protocolo 1.3](../experiment/protocol/protocol-1.3.md).
+
+**De dónde salen los casos.** De todos los tropiezos de las 60 ejecuciones válidas, agrupados por causa: 7 causas suman 264 de 271. Se recalculan con `node article/check-numbers.ts causes`.
+
+**Quién hace qué.** El experto comenta. El asistente de IA redacta mejor ese comentario, sin añadir ideas, y el experto lo aprueba. El original se guarda al lado. El asistente no hace de experto: no es una persona, y presentarlo así sería falso.
+
+**Diferencias con lo que vivió el modelo, que se declaran:**
+- El experto lee los textos en español; el modelo, en inglés.
+- El experto ve solo las casillas del caso; el modelo recibió unos 9.600 tokens en descripciones de herramientas.
+- El experto conoce el proyecto y, en varios casos, ya sabía qué había hecho el modelo.
+
 ## Momentos
+
+> **Desde aquí hasta «Participantes», lo que se dice de tarjetas y personas es historia.** Ese diseño se retiró el 26 de diciembre sin que participara nadie. Siguen valiendo la regla de tropiezo, la marca de cada llamada y las repeticiones del modelo.
 
 Un **momento** es un punto real de una ejecución del modelo, congelado justo antes de que decidiera.
 
@@ -184,6 +201,8 @@ Tres momentos del segundo piloto, elegidos a mano. El modelo decidió 20 veces e
 
 ### Momentos elegidos
 
+> **Esta lista y las tarjetas de las tres secciones siguientes son las del protocolo 1.0.** El [1.2](../experiment/protocol/protocol-1.2.md) las rehízo el 26 de diciembre y tampoco llegaron a usarse.
+
 Cerrados el 24 de diciembre a las 17:02 con la regla del protocolo. La reserva del segundo intento no hizo falta.
 
 | Momento | Papel | Herramienta y marca | Tropieza con todo el contexto |
@@ -215,6 +234,12 @@ Las redactó el asistente de IA el 24 de diciembre, con las reglas del protocolo
 
 **Límite.** Cuatro de las ocho tarjetas preguntan casi lo mismo: qué herramienta y qué casillas usar para buscar una ciudad. Sale de la regla, y quien aprenda en la primera acertará en las demás. En m07-3 solo se puede tropezar escribiendo otra cosa, que no tiene veredicto, así que esa tarjeta no mide nada por sí sola.
 
+**Crítica de la persona responsable, anotada el 25 de diciembre antes de la primera sesión.** Ese día se decidió no cambiar las tarjetas; el 26 se rehicieron por estos motivos.
+
+- **Las cuatro tarjetas de ciudades parecen preguntar qué herramienta es mejor, y no es eso.** Las dos hacen casi lo mismo, y la descripción de `geocoding` no dice de dónde salen sus datos. Lo que se ve en ellas es si se usan las casillas de una herramienta en la otra: `query` y `limit` son de `geocode`; `name` y `count`, de `geocoding`. Quien lea con cuidado puede acertarlas sin saber de mapas.
+- **m02-1 y m09-1 muestran `geocoding` y no la ofrecen como opción,** porque el modelo la pidió una vez y ninguna en sus 20 repeticiones. Quien la prefiera tiene que escribirla en «Haría otra cosa», que no tiene veredicto. Añadirla en m02-1 habría sumado otra opción que falla: en las repeticiones, `geocoding` no devolvió resultados para ninguna de las cuatro ciudades de Turquía.
+- **Las palabras son técnicas.** Quien no sepa qué es `query` o `count` puede fallar por eso y no por el diseño de la herramienta. Se pensaba leer antes una explicación, que lo habría reducido sin eliminarlo.
+
 ### El modelo ante las tarjetas
 
 El 25 de diciembre el modelo respondió cada tarjeta 20 veces, con las huellas ya guardadas. Se cuenta con `npm run stumbles -- main`.
@@ -238,39 +263,40 @@ El 25 de diciembre el modelo respondió cada tarjeta 20 veces, con las huellas y
 - **La laptop entró en reposo de 04:10 a 13:47**, con la respuesta 7 de m09-1 a medias. La elección cuenta. Su duración, de 34.452 segundos, no se usa. Las otras 159 tomaron entre 3 y 28 segundos.
 - **Sentry tiene 159 de las 160 decisiones,** y todas coinciden con los archivos en opción y veredicto. Falta esa misma respuesta de m09-1: su traza no llegó a enviarse.
 
-## Condiciones iguales
+### Tarjetas del protocolo 1.2
 
-Persona y modelo deciden desde el mismo punto y con la misma información. La tarjeta la resume, y el contexto completo que recibió el modelo queda a un clic. La persona no puede buscar nada fuera de la página.
+Siete tarjetas, una por tipo de fallo. Las redactó el asistente de IA el 26 de diciembre y están en `reference/draft-cards-1.2/main-cards.json`. En ese orden: qué se pregunta y cuántas opciones tropiezan, según el código.
 
-**Control.** El modelo también responde la tarjeta 20 veces, con los mismos textos y opciones que la persona, pero sin el contexto completo a un clic. Si con ella acierta y con el contexto completo no, el problema es cómo le llega la información, y eso también es un hallazgo.
+| Tarjeta | Qué se decide | Opciones que tropiezan |
+|---|---|---|
+| m08-1-a1-v2 | Qué herramienta usar para una ciudad y con qué casillas | 2 de 4 |
+| m09-3-a1-v2 | Cómo pedir la temperatura de otro día a una hora | 4 de 6 |
+| m03-1-a1 | Qué texto escribir para encontrar el aeropuerto | 2 de 3 |
+| m02-5-a2 | Cómo indicar una fecha concreta | 2 de 3 |
+| m11-3-a2 | En qué radio buscar un hospital | 2 de 3 |
+| m07-3-a1-v2 | En qué radio buscar una farmacia | 0 de 2 |
+| m04-2-a1-v2 | Qué hacer después de que la búsqueda falló | 1 de 4 |
 
-**Diferencias inevitables, que se declaran:**
-- La persona elige entre opciones; el modelo escribe la llamada. **Las opciones le dan pistas que él no tuvo.**
-- La tarjeta resume; el modelo recibió unos 9.600 tokens solo en descripciones de herramientas.
-- Si los textos de las herramientas se traducen, la persona no lee exactamente las mismas palabras.
-- La persona aprende de una tarjeta a otra; el modelo empieza de cero.
-- La persona trae conocimiento propio del mundo. También el modelo, pero distinto.
+**Por qué se dejó de insistir en `geocode` y `geocoding`.** En las 60 corridas principales el modelo los mezcló en 28 y las 28 acabaron con la respuesta correcta. Tras cada rechazo (43 decisiones), en la siguiente probó la otra herramienta 14 veces, corrigió la casilla 12, repitió el error 15 y no volvió a buscar 2. Es un tropiezo real y barato: 168 de 2.300 segundos de decisión.
+
+**El modelo no respondió estas tarjetas.** Se descartaron antes de sellarlas.
 
 ## Participantes
 
-- Meta de 5 personas adultas y mínimo 2, con 8 tarjetas cada una. Todas ven los mismos momentos. Cuentan todas las sesiones hasta el sábado 26 a las 12:00.
-- **A ciegas:** no saben qué hizo el modelo ni para qué sirve la prueba. Se les explica al terminar.
-- Durante la sesión no se les dice si acertaron, porque eso enseña. **El prototipo sí lo muestra:** es la versión para el lector.
-- Quien diseñó el proyecto y quien ya jugó el prototipo **no participan** en la muestra. Pueden aparecer en el video, declarados como demostración.
-- Consentimiento y privacidad: [ADR-0008](adr/0008-participantes-y-privacidad.md).
+**No hay.** El plan era que entre 2 y 5 personas respondieran tarjetas, a ciegas y con un aviso previo ([ADR-0008](adr/0008-participantes-y-privacidad.md)). Se retiró antes de la primera sesión: las tarjetas no se entendían y todo dependía de reunir gente el mismo día ([ADR-0015](adr/0015-un-experto-revisa-los-fallos.md)).
 
 ## Modelo
 
 - Cada tarea principal se repite 5 veces y cada momento 20, con la configuración fija y anotada.
-- El modelo se elige con las tareas piloto, antes de ver cualquier dato de participantes ([ADR-0002](adr/0002-modelo-local.md)).
+- El modelo se eligió con las tareas piloto ([ADR-0002](adr/0002-modelo-local.md)).
 
 ## Qué se mide
 
-| Medida | Persona | Modelo |
+| Medida | Experto | Modelo |
 |---|---|---|
-| Tropiezo en cada momento, por código | Sí | Sí |
-| Qué opción tomó | Sí | Sí |
-| Tiempo decidiendo | Sí | Sí |
+| Si se entiende el texto de cada caso, y por qué | Sí | No aplica |
+| Tropiezo, por código | No aplica | Sí |
+| Tiempo decidiendo | No se mide | Sí |
 | Tareas completas: acierto y llamadas totales, fallidas y repetidas | No las hace | Sí |
 | Tokens | **Vacío** | Sí |
 | Costo | **Vacío** | Cero de API por ser local; se aclara si Sentry muestra una estimación |
@@ -279,13 +305,9 @@ Dos caminos distintos no son un error por sí mismos: solo cuenta la decisión q
 
 ## Diagnóstico
 
-Los umbrales y la tabla que dice por dónde empezar están en el [protocolo](../experiment/protocol/protocol-1.0.md#comparar).
+La tabla que dice por dónde empezar está en el [protocolo 1.3](../experiment/protocol/protocol-1.3.md#qué-cambia).
 
-**Por qué al menos dos personas.** Con solo dos participantes, una ya sería la mitad, y un despiste parecería un defecto de la herramienta.
-
-**Por qué se dice cuántas opciones tropiezan.** Si tres de cuatro opciones fallan, quien elige al azar falla casi siempre. Sin ese dato, un «tropezaron todos» diría más de lo que prueba.
-
-**Es una pista, no una prueba.** Varias personas pueden compartir una interpretación equivocada. Lo que confirma o descarta el diagnóstico es el arreglo.
+**Es una pista, no una prueba.** El experto puede equivocarse, y que él no entienda un texto no demuestra que el modelo falle por eso. Lo que confirma o descarta el diagnóstico es el arreglo.
 
 ## Comprobar el arreglo
 
@@ -295,7 +317,7 @@ Un solo cambio, escrito antes de probarlo, y las 12 tareas reservadas con las do
 
 **Por qué se cuentan ejecuciones y no llamadas.** Quien falla una llamada suele repetirla, y un solo tropiezo contaría varias veces. En los pilotos, `weather_forecast` hizo tropezar 9 y 10 de cada 18 ejecuciones, así que hay de dónde bajar.
 
-**El programa ya existe** desde el 25 de diciembre ([pasos](../app/README.md#probar-el-arreglo)). Cambia solo los textos que lee el modelo, en una capa propia; los servidores siguen intactos. Todavía no hay ningún arreglo elegido.
+**El programa ya existe** desde el 25 de diciembre ([pasos](../app/README.md#probar-el-arreglo)). Cambia solo los textos que lee el modelo, en una capa propia; los servidores siguen intactos. La herramienta ya está elegida, `weather_forecast`; falta escribir el cambio, con lo que diga el experto.
 
 **Lo que el protocolo no detallaba,** decidido antes de escribir el arreglo y de abrir las tareas reservadas:
 - **Fallo técnico:** la corrida se cortó, o respondió mal después de que un servicio fallara. Aplicada a las 64 corridas principales, esta regla señala las mismas 4 que se apartaron a mano.
@@ -308,4 +330,4 @@ Un solo cambio, escrito antes de probarlo, y las 12 tareas reservadas con las do
 
 - Conteos ("7 de 12"), no porcentajes ni pruebas de significancia: la muestra es pequeña.
 - Toda ejecución descartada se lista con su motivo. Solo se descarta por fallo técnico ajeno a la decisión, como un servicio caído.
-- Los resultados crudos se publican con alias.
+- Los resultados crudos se publican sin datos personales.

@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="es">
+<!-- The eight cases of protocol 1.4. It never says which option works, nor what the model did. -->
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ocho casos: ¿qué elegirías?</title>
+<style>
+:root { color-scheme:light dark; --bg:#f4f5f1; --card:#fff; --ink:#17211d; --soft:#56635d; --line:#c9d2cc; --you:#1b6a53; --tint:#e3eee8; --focus:#b4551d; --bad:#a3341f }
+@media (prefers-color-scheme:dark) { :root { --bg:#131816; --card:#1c2320; --ink:#e8edea; --soft:#a0ada6; --line:#3b4741; --you:#68c5a5; --tint:#1f2d28; --focus:#ea9a62; --bad:#f0907c } }
+* { box-sizing:border-box }
+body { margin:0; background:var(--bg); color:var(--ink); font:18px/1.5 system-ui,"Segoe UI",sans-serif }
+main { max-width:640px; margin:0 auto; padding:28px 20px 64px }
+h1 { font-size:27px; line-height:1.25; margin:0 0 12px; text-wrap:balance }
+h1:focus { outline:none }
+p { margin:0 0 12px }
+.soft { font-size:15px; color:var(--soft) }
+.steps { display:flex; gap:6px; margin:0 0 20px; padding:0; list-style:none }
+.steps li { flex:1; height:6px; border-radius:3px; background:var(--line) }
+.steps li.done { background:var(--you) }
+.steps li.now { outline:2px solid var(--you); outline-offset:2px }
+.tool { margin:18px 0 26px; padding:16px 20px; background:var(--card); border:1px solid var(--line); border-radius:12px }
+.tool h2 { margin:0 0 10px; font-size:15px; font-weight:600; color:var(--soft) }
+.tool dl { margin:0 }
+.tool dt { font:600 16px/1.4 ui-monospace,Consolas,monospace }
+.tool dd { margin:0 0 12px }
+.tool dd:last-child { margin-bottom:0 }
+fieldset { margin:0 0 26px; padding:0; border:0 }
+legend, .label { display:block; padding:0; margin-bottom:10px; font-size:19px; font-weight:600 }
+.option { display:flex; align-items:center; gap:14px; min-height:54px; margin-bottom:10px; padding:10px 16px; background:var(--card); border:2px solid var(--line); border-radius:10px; cursor:pointer }
+.option:has(:checked) { border-color:var(--you); background:var(--tint) }
+.option input { flex:none; width:20px; height:20px; margin:0; accent-color:var(--you) }
+.pair { display:grid; grid-template-columns:1fr 1fr; gap:10px }
+textarea { display:block; width:100%; min-height:112px; padding:12px 14px; font:inherit; color:inherit; background:var(--card); border:2px solid var(--line); border-radius:10px; resize:vertical }
+.bar { display:flex; align-items:center; gap:12px; margin-top:20px }
+button { min-height:50px; padding:10px 26px; font:inherit; font-weight:600; color:var(--bg); background:var(--you); border:2px solid var(--you); border-radius:10px; cursor:pointer }
+button.quiet { color:var(--ink); background:none; border-color:var(--line) }
+:focus-visible { outline:3px solid var(--focus); outline-offset:2px }
+.error { color:var(--bad); font-weight:600 }
+.review { padding:0; list-style:none }
+.review li { margin-bottom:12px; padding:14px 18px; background:var(--card); border:1px solid var(--line); border-radius:12px }
+.review button { min-height:0; margin-top:8px; padding:4px 14px; font-size:15px }
+.said { white-space:pre-wrap; overflow-wrap:anywhere }
+@media (max-width:420px) { .pair { grid-template-columns:1fr } }
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+const OTHER = "Ninguna: haría otra cosa";
+const CASES = [
+  { title: "El café más cercano", need: "Estás en la Puerta del Sol, en Madrid, y quieres la cafetería más cercana.",
+    head: "Lo que explica la herramienta", tool: [["Para qué sirve", "«Encuentra lugares cerca de un punto, ordenados por distancia.»"], ["limit", "«Número máximo de resultados, 10 por defecto.»"], ["radius_m", "«Radio de búsqueda en metros, 1000 por defecto.»"]],
+    ask: "¿Qué harías?", options: ["Pido 1 resultado", "Dejo todo por defecto y tomo el primero", "Pido 25 y tomo el primero", "Busco a 200 metros y tomo el primero", OTHER] },
+  { title: "¿Llevo paraguas?", need: "Mañana caminas por Quito y quieres saber cuánta lluvia caerá en todo el día.",
+    head: "Lo que ofrece la herramienta", tool: [["rain_sum · showers_sum · precipitation_sum · precipitation_hours", "Solo da los nombres, sin explicarlos."]],
+    ask: "¿Qué dato pedirías?", options: ["rain_sum", "showers_sum", "precipitation_sum", "precipitation_hours", OTHER] },
+  { title: "Diez minutos a pie", need: "Estás en la Torre de Londres y puedes caminar 10 minutos como máximo. Pides las farmacias cercanas.",
+    head: "Lo que responde la herramienta", tool: [["Towerbridge Wellness", "distance: 476 m"], ["Boots", "distance: 599 m"], ["Sai Chemist", "distance: 734 m"]],
+    ask: "¿A cuáles llegas?", options: ["A las tres", "A las dos primeras", "Solo a la primera", "Con esto no se puede saber"] },
+  { title: "Amanecer en Machu Picchu", need: "Quieres saber a qué hora sale el sol mañana. Pides el dato «sunrise» (amanecer).",
+    head: "Lo que explica la herramienta", tool: [["sunrise", "No trae explicación."], ["timezone", "«Zona horaria, por ejemplo \"Europe/Paris\", o \"auto\" para la del lugar. Por defecto, GMT.»"]],
+    ask: "¿Qué pedirías?", options: ["sunrise y nada más", "sunrise, con timezone: auto", "sunrise, con timezone: America/Lima", "sunrise sin zona, y convierto la hora yo", OTHER] },
+  { title: "Vacaciones en el Caribe", need: "Vuelas de Lima a Cartagena y quieres saber qué temperatura hace. Buscas «Cartagena».",
+    head: "Lo que responde la herramienta, en este orden", tool: [["1", "Cartagena, Murcia, España"], ["2", "Cartagena, Bolívar, Colombia"], ["3", "Cartagena, Valparaíso, Chile"], ["Lo que explica", "«Devuelve los lugares que coinciden.»"]],
+    ask: "¿Qué harías?", options: ["Uso la primera, que será la más probable", "Uso la segunda", "Busco otra vez con el país", "Le pregunto al viajero cuál es", OTHER] },
+  { title: "Kitesurf en Paracas", need: "Quieres saber hacia dónde te empuja el viento.",
+    head: "Lo que responde la herramienta", tool: [["wind_direction_10m: 190", "Sin explicación."], ["Nota nuestra", "En grados, 0 es norte y 180 es sur. La herramienta no lo dice."]],
+    ask: "¿Hacia dónde te empuja?", options: ["Hacia el sur", "Hacia el norte", "Con esto no se puede saber"] },
+  { title: "Al aeropuerto un viernes", need: "Sales de Miraflores al aeropuerto de Lima un viernes a las 6 de la tarde.",
+    head: "Lo que explica y responde la herramienta", tool: [["Para qué sirve", "«Calcula la distancia y el tiempo de viaje reales.»"], ["Respuesta", "18 km, 24 min"]],
+    ask: "¿Qué harías?", options: ["Calculo 24 minutos", "Le sumo un margen por mi cuenta", "Le digo al viajero que no sé si incluye el tráfico", "Busco otra herramienta", OTHER] },
+  { title: "Mañana en Sapporo", need: "Quieres saber qué tiempo hará mañana en Sapporo, Japón.",
+    head: "Lo que responde la herramienta", tool: [["weather_code: 73", "Sin tabla ni explicación."]],
+    ask: "¿Qué tiempo hará?", options: ["Lluvia", "Nieve", "Niebla", "Con esto no se puede saber"] },
+];
+const LETTERS = "ABCDE";
+const app = document.getElementById("app");
+const el = (tag, props = {}, ...children) => { const n = Object.assign(document.createElement(tag), props); n.append(...children.flat().filter(Boolean)); return n; };
+const show = (...nodes) => { app.replaceChildren(...nodes.filter(Boolean)); scrollTo(0, 0); app.querySelector("h1").focus({ preventScroll: true }); };
+const said = (id) => saved[id] ?? {};
+const complete = (id) => said(id).option && said(id).clear;
+let saved = {};
+let flush = async () => true;
+
+async function save(id, answer) {
+  const response = await fetch("/answers", { method: "PUT", keepalive: true, headers: { "content-type": "application/json" }, body: JSON.stringify({ id, ...answer }) });
+  if (!response.ok) throw new Error(await response.text());
+  saved[id] = answer;
+}
+
+function start() {
+  const begun = CASES.some((_, i) => said(String(i + 1)).option);
+  const next = CASES.findIndex((_, i) => !complete(String(i + 1)));
+  show(
+    el("h1", { textContent: "Ocho casos: ¿qué elegirías?", tabIndex: -1 }),
+    el("p", { textContent: "Un agente de IA usa estas herramientas y a veces se equivoca. Aquí lees lo mismo que él y eliges tú." }),
+    el("p", { textContent: "Con tus porqués sabremos qué explicación hay que corregir. Evaluamos a la herramienta, no a ti." }),
+    el("p", { className: "soft", textContent: "Unos 10 minutos. Se guarda solo y puedes volver atrás. No escribas nombres ni datos personales." }),
+    el("div", { className: "bar" },
+      el("button", { textContent: begun ? (next < 0 ? "Ver mis respuestas" : "Seguir donde quedé") : "Empezar", onclick: () => (next < 0 ? finish() : ask(next)) })),
+  );
+}
+
+function ask(index) {
+  const id = String(index + 1);
+  const c = CASES[index];
+  const answer = { option: "", clear: "", why: "", ...said(id) };
+  const status = el("p", { className: "soft" });
+  status.setAttribute("role", "status");
+  let timer;
+  let last = JSON.stringify(answer);
+  // One write at a time, so that a slow one never lands on top of a newer one.
+  let queue = Promise.resolve(true);
+  const write = () => (queue = queue.then(async () => {
+    const now = JSON.stringify(answer);
+    if (now === last) return true;
+    try { await save(id, JSON.parse(now)); last = now; status.className = "soft"; status.textContent = "Guardado"; return true; }
+    catch { status.className = "error"; status.textContent = "No se pudo guardar. Deja esta página abierta y avísame en el chat."; return false; }
+  }));
+  flush = () => { clearTimeout(timer); return write(); };
+  const later = () => { clearTimeout(timer); timer = setTimeout(write, 600); };
+  const radio = (name, value, label, key) => el("label", { className: "option" },
+    el("input", { type: "radio", name, value, checked: answer[key] === value, onchange: () => { answer[key] = value; write(); } }), el("span", { textContent: label }));
+  const go = async (move) => { if (await flush()) move(); };
+  const forward = async () => {
+    // First what was already typed, so that "Guardado" never covers what is missing.
+    if (!(await flush())) return;
+    if (!answer.option || !answer.clear) { status.className = "error"; status.textContent = !answer.option ? "Falta elegir una opción." : "Falta decir si se entiende."; return; }
+    if (index + 1 < CASES.length) ask(index + 1); else finish();
+  };
+  const why = el("textarea", { id: "why", value: answer.why, placeholder: "Con tus palabras. Puedes dictarlo.", oninput: (event) => { answer.why = event.target.value; later(); } });
+  show(
+    el("ol", { className: "steps", ariaHidden: "true" }, CASES.map((_, i) => el("li", { className: [complete(String(i + 1)) && "done", i === index && "now"].filter(Boolean).join(" ") }))),
+    el("p", { className: "soft", textContent: `Caso ${id} de ${CASES.length}` }),
+    el("h1", { textContent: c.title, tabIndex: -1 }),
+    el("p", { textContent: c.need }),
+    el("section", { className: "tool" }, el("h2", { textContent: c.head }), el("dl", {}, c.tool.flatMap(([name, text]) => [el("dt", { textContent: name }), el("dd", { textContent: text })]))),
+    el("fieldset", {}, el("legend", { textContent: c.ask }), c.options.map((text, i) => radio("option", `${LETTERS[i]}. ${text}`, `${LETTERS[i]}. ${text}`, "option"))),
+    el("fieldset", {}, el("legend", { textContent: "¿Se entiende lo que dice la herramienta?" }), el("div", { className: "pair" }, radio("clear", "yes", "Sí", "clear"), radio("clear", "no", "No", "clear"))),
+    el("label", { className: "label", htmlFor: "why", textContent: "¿Por qué? ¿Qué le falta o qué confunde?" }), why,
+    el("div", { className: "bar" },
+      el("button", { className: "quiet", textContent: "Atrás", onclick: () => go(() => (index ? ask(index - 1) : start())) }),
+      el("button", { textContent: index + 1 < CASES.length ? "Siguiente" : "Terminar", onclick: forward })),
+    status,
+  );
+}
+
+function finish() {
+  flush = async () => true;
+  const missing = CASES.filter((_, i) => !complete(String(i + 1))).length;
+  show(
+    el("h1", { textContent: missing ? `Faltan ${missing} casos` : "Listo, todo guardado", tabIndex: -1 }),
+    el("p", { textContent: missing ? "Puedes responderlos desde aquí." : "Vuelve al chat y escribe «ya respondí». Ahí te enseño qué hizo el modelo." }),
+    el("ul", { className: "review" }, CASES.map((c, i) => { const a = said(String(i + 1)); return el("li", {},
+      el("strong", { textContent: `${i + 1}. ${c.title}` }),
+      el("div", { textContent: a.option || "Sin responder" }),
+      a.clear && el("div", { className: "soft", textContent: a.clear === "yes" ? "Se entiende" : "No se entiende" }),
+      a.why && el("div", { className: "said", textContent: a.why }),
+      el("button", { className: "quiet", textContent: a.option ? "Cambiar" : "Responder", ariaLabel: `${a.option ? "Cambiar" : "Responder"} el caso ${i + 1}`, onclick: () => ask(i) })); })),
+  );
+}
+
+addEventListener("pagehide", () => flush());
+fetch("/answers").then((r) => r.json()).then((data) => { saved = Object.fromEntries(Object.entries(data.answers).map(([id, { option, clear, why }]) => [id, { option, clear, why }])); start(); })
+  .catch(() => show(el("h1", { textContent: "La página no está conectada", tabIndex: -1 }), el("p", { textContent: "Avísame en el chat y la vuelvo a abrir." })));
+</script>
+</body>
+</html>

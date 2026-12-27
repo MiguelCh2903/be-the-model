@@ -14,9 +14,11 @@ Un ADR explica una decisión importante: qué se eligió, qué se descartó y qu
 | [0008](0008-participantes-y-privacidad.md) | Participantes con alias y consentimiento | Aceptada |
 | [0009](0009-modelo-de-las-pruebas.md) | `qwen3.5:4b` ocupa la silla en las pruebas | Aceptada |
 | [0010](0010-comparar-los-pasos.md) | Comparar los pasos, no solo el acierto | Reemplazada por la 0011 |
-| [0011](0011-decisiones-en-tarjetas.md) | La persona toma decisiones sueltas en tarjetas | Aceptada |
+| [0011](0011-decisiones-en-tarjetas.md) | La persona toma decisiones sueltas en tarjetas | Reemplazada por la 0015 |
 | [0012](0012-los-momentos-salen-de-sentry.md) | Los momentos se buscan primero en Sentry | Aceptada |
 | [0013](0013-encargos-en-espanol.md) | Los encargos y las tarjetas van en español | Aceptada |
+| [0014](0014-rehacer-las-tarjetas.md) | Las tarjetas se rehacen antes de la primera persona | Reemplazada por la 0015 |
+| [0015](0015-un-experto-revisa-los-fallos.md) | Un experto humano revisa los fallos | Aceptada |
 
 ## Estados
 

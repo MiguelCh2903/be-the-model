@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="es">
+<!--
+  Prototype, 26 December 2026. Not the experiment: nothing is saved or sent.
+  Three real moments of the model (m06-5-a1, m11-3-a2, m03-1-a1). The
+  person fills in the tool's own fields, sees what it answers and may try again.
+  Answers are what the real tools returned on 24 and 26 December, replayed by the
+  rules below. Each errand shows only the fields that matter to it.
+-->
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototipo: ponte en el lugar de la IA</title>
+<style>
+:root { color-scheme:light dark; --bg:#f4f5f1; --card:#fff; --ink:#17211d; --soft:#56635d; --line:#d2d9d4; --you:#1b6a53; --tint:#e3eee8; --focus:#b4551d }
+@media (prefers-color-scheme:dark) { :root { --bg:#131816; --card:#1c2320; --ink:#e8edea; --soft:#a0ada6; --line:#35403b; --you:#68c5a5; --tint:#1f2d28; --focus:#ea9a62 } }
+* { box-sizing:border-box }
+[hidden] { display:none !important }
+body { margin:0; background:var(--bg); color:var(--ink); font:17px/1.5 system-ui,"Segoe UI",sans-serif }
+main { max-width:620px; margin:0 auto; padding:32px 20px 72px }
+h1 { font-size:27px; line-height:1.2; letter-spacing:-.01em; margin:0 0 10px; text-wrap:balance }
+h1:focus { outline:none }
+p { margin:0 0 12px }
+.soft { color:var(--soft) }
+.steps { display:flex; gap:6px; margin-bottom:24px }
+.steps i { flex:1; height:4px; border-radius:2px; background:var(--line) }
+.steps i.on { background:var(--you) }
+form { margin:20px 0 0; padding:18px; background:var(--card); border:1px solid var(--line); border-radius:12px }
+form h2 { margin:0 0 14px; font-size:15px; font-weight:600; color:var(--soft) }
+.fields { display:grid; gap:14px }
+.fields.two { grid-template-columns:repeat(2,minmax(0,1fr)) }
+label { display:block; font-weight:600 }
+label small { display:block; margin-top:4px; font-size:14px; line-height:1.4; font-weight:400; color:var(--soft) }
+input { display:block; width:100%; min-height:46px; margin-top:6px; padding:8px 12px; font:inherit; color:inherit; background:var(--bg); border:2px solid var(--line); border-radius:8px }
+button { font:inherit; font-weight:600; min-height:46px; padding:10px 22px; border-radius:10px; cursor:pointer }
+.main { border:0; background:var(--you); color:var(--bg) }
+.plain { border:2px solid var(--line); background:none; color:inherit }
+form > .main { margin-top:16px }
+:focus-visible { outline:3px solid var(--focus); outline-offset:2px }
+.answer { margin-top:16px; padding:14px 18px; background:var(--tint); border-radius:12px }
+.answer .asked { margin:0 0 6px; font-size:14px; color:var(--soft) }
+.answer p { margin:0 }
+.answer ul { margin:6px 0 0; padding-left:20px }
+.answer code { display:block; margin-top:6px; font:13px/1.45 Consolas,ui-monospace,monospace; color:var(--soft); overflow-wrap:anywhere }
+.next { display:flex; flex-wrap:wrap; gap:10px; margin-top:18px }
+.said { margin:-6px 0 14px; font-size:14px; color:var(--soft) }
+.actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:16px }
+fieldset { margin:0 0 12px; padding:14px 18px; background:var(--card); border:1px solid var(--line); border-radius:12px }
+legend { float:left; width:100%; padding:0; font-weight:600 }
+legend + * { clear:both }
+.choice { display:flex; gap:10px; margin-top:10px }
+.choice label { display:flex; align-items:center; gap:8px; min-height:44px; padding:6px 16px; font-weight:400; border:2px solid var(--line); border-radius:8px; cursor:pointer }
+.choice label:has(:checked) { border-color:var(--you); background:var(--tint) }
+.choice input { width:18px; min-height:18px; margin:0; accent-color:var(--you) }
+.why { margin-top:12px; font-weight:400 }
+table { width:100%; margin:18px 0; border-collapse:collapse; font-size:16px }
+th,td { padding:11px 10px 11px 0; text-align:left; vertical-align:top; border-bottom:1px solid var(--line) }
+th { font-size:14px; color:var(--soft) }
+td:last-child { white-space:nowrap }
+@media (max-width:480px) { .fields.two { grid-template-columns:minmax(0,1fr) } h1 { font-size:24px } }
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+const app = document.getElementById("app");
+const el = (tag, props = {}, ...children) => { const n = Object.assign(document.createElement(tag), props); n.append(...children.flat().filter(Boolean)); return n; };
+const show = (...nodes) => { app.replaceChildren(...nodes.filter(Boolean)); scrollTo(0, 0); app.querySelector("h1")?.focus(); };
+const DAY = 86_400_000, TODAY = Date.UTC(2026, 11, 24);
+const day = (time) => new Date(time).toLocaleDateString("es", { day: "numeric", month: "long", timeZone: "UTC" });
+const degrees = (n) => `${String(n).replace(".", ",")} °C`;
+const plain = (text) => text.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ");
+
+const NUMBERS = "Error: los parámetros «start_date» y «end_date» deben tener el mismo número de elementos.";
+const LOGAN = "Logan International Airport, 1 Harborside Drive, East Boston, Boston";
+/** What the map search returned for each of these, asked for real. */
+const FOUND = {
+  "logan international airport": [LOGAN], "boston logan international airport": [LOGAN], "boston logan airport": [LOGAN],
+  "logan international airport boston": [LOGAN], "logan international airport, boston": [LOGAN], "aeropuerto logan international airport": [LOGAN], "bos airport": [LOGAN],
+  "logan airport": ["Logan Airport, East 88th Avenue, Adams County, Colorado", LOGAN],
+  "boston airport": [LOGAN, "Airport, Massachusetts Turnpike, East Boston, Boston"],
+  "aeropuerto logan": [LOGAN, "Billings Logan International Airport, Billings, Montana", "Logan County Airport, Lincoln, Illinois"],
+  "aeropuerto de boston": ["Tailwind Boston Seaplane Base, East Boston, Boston", "Boston Harbor Seaplane Base, East Boston, Boston", LOGAN],
+  "bos": [LOGAN, "Gabčíkovo, Eslovaquia", "Basal Junction, Pakistán"],
+  "logan": ["Logan County, Illinois", "Logan County, Ohio", "Logan County, Colorado"],
+  "logan international airport (bos)": [], "logan international airport bos": [], "logan international airport, bos": [], "aeropuerto logan international airport (bos)": [],
+};
+const TOLUCA = [17.9, 16.1, 19.8, 17.8, 18.1, 17.4];
+const HOSPITALS = [["Broadmeadows Hospital", 5.4], ["Essendon Private Clinic", 8.8], ["Sunshine Hospital", 9.9], ["Dorset Rehabilitation Centre", 10]];
+
+/** Each `ask` returns what the tool says and whether what was needed is there. */
+const ERRANDS = [
+  {
+    name: "Clima en Toluca", model: 18,
+    story: "Hoy es 24 de diciembre. El 29 vas a Toluca, en México, y quieres saber qué temperatura hará ese día.",
+    tool: "Servicio del clima, para Toluca. Llena solo lo que necesites",
+    two: true,
+    fields: [
+      { id: "days", label: "Días de pronóstico", type: "number", min: 1, max: 16, hint: "«Días a pronosticar, empezando hoy». De 1 a 16." },
+      { id: "hours", label: "Horas de pronóstico", type: "number", min: 1, max: 384, hint: "«Horas a pronosticar; alternativa a los días de pronóstico»." },
+      { id: "sd", label: "Fecha de inicio", type: "date", hint: "«Fecha»." },
+      { id: "ed", label: "Fecha de fin", type: "date", hint: "«Fecha»." },
+      { id: "sh", label: "Hora de inicio", type: "datetime-local", hint: "«Fecha y hora; alternativa, con precisión de hora, a las fechas de inicio y fin»." },
+      { id: "eh", label: "Hora de fin", type: "datetime-local", hint: "«Fecha y hora; alternativa, con precisión de hora, a las fechas de inicio y fin»." },
+    ],
+    asked(given) {
+      const said = this.fields.filter(({ id }) => given[id]).map(({ id, label }) => `${label.toLowerCase()}: ${given[id].replace("T", " ")}`);
+      return said.length ? `Pediste ${said.join(" · ")}` : "Pediste el pronóstico sin llenar nada";
+    },
+    ask({ sd, ed, sh, eh, days, hours }) {
+      if (!sd !== !ed || !sh !== !eh) return { good: false, says: NUMBERS, original: "Parameter 'start_date' and 'end_date' must have the same number of elements" };
+      const extra = days ? "forecast_days" : hours ? "forecast_hours" : "";
+      if ((sd || sh) && extra) return { good: false, says: `Error: «${extra}» no se puede usar junto con «start_date» y «end_date».`, original: `Parameter '${extra}' is mutually exclusive with 'start_date' and 'end_date'` };
+      if ((sd && sd > ed) || (sh && sh > eh)) return { good: false, says: "Error: la fecha de fin debe ser igual o posterior a la de inicio.", original: "End-date must be larger or equals than start-date" };
+      const at = (text) => Date.parse(`${text}Z`), HOUR = DAY / 24, trip = TODAY + 5 * DAY;
+      if (sh || hours) {
+        const [from, to] = sh ? [at(`${sh.slice(0, 13)}:00`), at(`${eh.slice(0, 13)}:00`)] : [TODAY + 18 * HOUR, TODAY + (17 + Number(hours)) * HOUR];
+        const hour = (time) => `el ${day(time)} a las ${new Date(time).toISOString().slice(11, 16)}`;
+        return { good: from < trip + DAY && to >= trip, says: `Una temperatura por cada hora, desde ${hour(from)} hasta ${hour(to)}.` };
+      }
+      const [from, to] = sd ? [at(`${sd}T00:00`), at(`${ed}T00:00`)] : [TODAY, TODAY + (Number(days || 7) - 1) * DAY];
+      const known = TOLUCA.map((max, i) => [TODAY + i * DAY, max]).filter(([time]) => from <= time && time <= to);
+      const rows = known.map(([time, max]) => `${day(time)}: ${degrees(max)}`), last = known.at(-1)?.[0];
+      if (last !== to) rows.push(rows.length ? `y así hasta el ${day(to)}` : `Del ${day(from)} al ${day(to)}`);
+      return { good: from <= trip && trip <= to, says: "Temperatura máxima de cada día:", rows };
+    },
+  },
+  {
+    name: "Hospital en Melbourne", model: 12,
+    story: "Acabas de aterrizar en Melbourne, Australia, y necesitas ir al hospital que quede más cerca.",
+    tool: "Buscador de lugares, alrededor del aeropuerto",
+    fields: [{ id: "radius", label: "Radio de búsqueda", type: "number", min: 50, max: 10000, hint: "«Radio de búsqueda en metros, 1000 por defecto». De 50 a 10000." }],
+    asked: ({ radius }) => (radius ? `Buscaste hospitales con un radio de ${radius} metros` : "Buscaste hospitales sin indicar el radio"),
+    ask({ radius }) {
+      const reach = Number(radius || 1000) / 1000, near = HOSPITALS.filter(([, km]) => km <= reach);
+      return near.length
+        ? { good: true, says: `Resultados: ${near.length}`, rows: near.map(([name, km]) => `${name}, a ${String(km).replace(".", ",")} km`) }
+        : { good: false, says: "No se encontró nada. Prueba con un radio mayor o con otra categoría." };
+    },
+  },
+  {
+    name: "Aeropuerto de llegada", model: 20,
+    story: "En tu pasaje dice que llegas a «Logan International Airport (BOS)». Quieres ubicar ese aeropuerto en el mapa.",
+    tool: "Buscador del mapa",
+    fields: [{ id: "query", label: "Qué buscas", type: "text", hint: "«Nombre del lugar o dirección».", required: true }],
+    asked: ({ query }) => `Buscaste «${query}»`,
+    ask({ query }) {
+      const found = FOUND[plain(query)];
+      if (!found) return { unknown: true, says: "Esa búsqueda no la tengo grabada en este prototipo. En la versión final se buscaría de verdad. Prueba a escribirlo de otra forma." };
+      return found.length ? { good: found.includes(LOGAN), says: "Resultados:", rows: found } : { good: false, says: `Sin resultados para «${query}». Prueba con el otro proveedor o con una búsqueda más amplia.` };
+    },
+  },
+];
+
+const results = [];
+
+function start() {
+  show(
+    el("h1", { textContent: "Ponte en el lugar de una inteligencia artificial", tabIndex: -1 }),
+    el("p", { textContent: "Son tres encargos de viaje. En cada uno tienes una herramienta: la llenas, le das a «Pedir» y te responde." }),
+    el("p", { textContent: "Si la respuesta no te sirve, cambia lo que pediste y prueba otra vez. Cuando tengas lo que buscabas, sigue." }),
+    el("p", { textContent: "Lo que verás entre «comillas» lo escribieron los autores de cada herramienta. Es la única explicación que dan, y es la misma que lee la IA, traducida." }),
+    el("div", { className: "next" }, el("button", { className: "main", textContent: "Empezar", onclick: () => errand(0) })),
+  );
+}
+
+function errand(index) {
+  const it = ERRANDS[index], tries = [];
+  const inputs = it.fields.map((field) => el("input", { id: field.id, type: field.type, min: field.min ?? "", max: field.max ?? "", required: !!field.required, autocomplete: "off" }));
+  const answers = el("div", { ariaLive: "polite" }), next = el("div", { className: "next" });
+  const go = (gaveUp, lost) => feedback(index, { it, first: tries[0], last: tries.at(-1), count: tries.length, gaveUp, lost });
+  const form = el("form", {},
+    el("h2", { textContent: it.tool }),
+    el("p", { className: "said", textContent: "Entre «comillas», lo que explica la herramienta." }),
+    el("div", { className: it.two ? "fields two" : "fields" }, it.fields.map((field, i) => el("label", {}, field.label, inputs[i], field.hint && el("small", { textContent: field.hint })))),
+    el("div", { className: "actions" },
+      el("button", { className: "main", textContent: "Pedir" }),
+      el("button", { className: "plain", type: "button", textContent: "No entiendo qué poner", onclick: () => go(true, true) })),
+  );
+  form.onsubmit = (event) => {
+    event.preventDefault();
+    const given = Object.fromEntries(inputs.map((input) => [input.id, input.value]));
+    const answer = it.ask(given);
+    if (!answer.unknown) tries.push(answer);
+    answers.replaceChildren(el("div", { className: "answer" },
+      el("p", { className: "asked", textContent: it.asked(given) }),
+      el("p", { textContent: answer.says }),
+      answer.rows?.length && el("ul", {}, answer.rows.map((row) => el("li", { textContent: row }))),
+      answer.original && el("code", { textContent: answer.original }),
+    ));
+    if (tries.length) next.replaceChildren(
+      el("button", { className: "main", type: "button", textContent: "Ya tengo lo que buscaba", onclick: () => go(false) }),
+    );
+    answers.scrollIntoView({ block: "nearest" });
+  };
+  show(
+    el("div", { className: "steps", role: "img", ariaLabel: `Encargo ${index + 1} de ${ERRANDS.length}` }, ERRANDS.map((_, i) => el("i", { className: i <= index ? "on" : "" }))),
+    el("h1", { textContent: it.story, tabIndex: -1 }),
+    form, answers, next,
+  );
+}
+
+/** After using it, never before: asking first would point at the field that fails. */
+function feedback(index, result) {
+  const { it } = result;
+  const boxes = it.fields.map((field, i) => {
+    const why = el("input", { type: "text", maxLength: 200, autocomplete: "off" });
+    const more = el("label", { className: "why", hidden: true }, "¿Qué no se entiende? ¿Cómo lo explicarías tú?", why);
+    const pick = (value, text) => el("label", {}, el("input", { type: "radio", name: `f${i}`, value, required: true, onchange: () => { more.hidden = value !== "no"; if (value === "no") why.focus(); } }), text);
+    const node = el("fieldset", {}, el("legend", { textContent: field.label }), el("div", { className: "soft", textContent: field.hint }), el("div", { className: "choice" }, pick("yes", "Se entiende"), pick("no", "No se entiende")), more);
+    return { node, read: () => ({ label: field.label, clear: node.querySelector(":checked").value === "yes", text: why.value.trim() }) };
+  });
+  const form = el("form", {}, boxes.map(({ node }) => node), el("button", { className: "main", textContent: "Seguir" }));
+  form.style.cssText = "padding:0;border:0;background:none";
+  form.onsubmit = (event) => {
+    event.preventDefault();
+    results.push({ ...result, notes: boxes.map(({ read }) => read()) });
+    index + 1 < ERRANDS.length ? errand(index + 1) : end();
+  };
+  show(
+    el("h1", { textContent: it.fields.length > 1 ? "¿Se entiende para qué sirve cada casilla?" : "¿Se entiende para qué sirve esta casilla?", tabIndex: -1 }),
+    el("p", { textContent: "Entre «comillas» está la explicación que da la herramienta. Aquí se evalúa la herramienta, no a ti. No escribas nombres ni datos personales." }),
+    form,
+  );
+}
+
+function end() {
+  const cell = ({ first, last, count, gaveUp }) =>
+    !first ? "No supiste qué poner" : first.good ? "Te sirvió" : gaveUp ? "No te sirvió, y lo dejaste" : last.good ? `No te sirvió. Lo resolviste en ${count} intentos` : "No te sirvió, y seguiste sin el dato";
+  const unclear = ({ notes }) => { const bad = notes.filter(({ clear }) => !clear); return bad.length ? `No: ${bad.map(({ label }) => label.toLowerCase()).join(", ")}` : "Sí"; };
+  const words = results.flatMap(({ it, notes }) => notes.filter(({ text }) => text).map(({ label, text }) => `${it.name}, «${label}»: ${text}`));
+  show(
+    el("h1", { textContent: "Tú y la IA, en el mismo punto", tabIndex: -1 }),
+    el("p", { textContent: "La IA tomó 20 veces cada una de estas decisiones. Esto te pasó a ti." }),
+    el("table", {},
+      el("tr", {}, ["Encargo", "Tu primer intento", "¿Se entendía?", "La IA"].map((title) => el("th", { textContent: title }))),
+      results.map((result) => el("tr", {}, [result.it.name, cell(result), unclear(result), `Falló ${result.it.model} de 20`].map((text) => el("td", { textContent: text })))),
+    ),
+    words.length && el("p", { textContent: "Lo que escribiste:" }),
+    words.length && el("ul", {}, words.map((text) => el("li", { textContent: text }))),
+    el("p", { textContent: "Con las respuestas de todos se corrige la explicación que más falla y se le vuelve a dar a la IA. Si ahora falla menos, el problema era la explicación." }),
+    el("div", { className: "next" }, el("button", { className: "main", textContent: "Empezar de nuevo", onclick: () => { results.length = 0; start(); } })),
+  );
+}
+
+start();
+</script>
+</body>
+</html>

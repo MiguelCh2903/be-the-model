@@ -1,5 +1,5 @@
 ---
-title: "My Agent Failed. I Put People in Its Chair to Find Out Whose Fault It Was."
+title: "My Agent Failed. I Sat in Its Chair to Find Out Why."
 published: false
 tags: devchallenge, sentrychallenge, ai
 ---
@@ -25,32 +25,38 @@ Only **E** works. A, C and D come back without any error and without the tempera
 
 I had my agent repeat this decision 20 times, with no options to pick from. It got it wrong 20 times.
 
-So whose fault is it, the model's or the tool's? Think of an exam. If one student misses a question, look at the student. If the whole class misses it, look at the question. My model was that one student. **I needed the rest of the class, so I put people in its chair.**
+Before paying for a bigger model, I sat in its chair. I read what the tool had told it, as if I were the one filling in the fields. I work with AI agents, and I did not understand them either.
+
+**If I can't tell what a tool is asking for, why would the model?**
 
 ## What I Built
 
-A travel assistant that answers with real map and weather data, and a chair where either a model or a person can sit.
+A travel assistant that answers with real map and weather data, and a way to review its failures from its own seat.
 
 - **The model:** `qwen3.5:4b`, open weights, running in Ollama on a laptop with an 8 GB GPU.
-- **The harness:** a small Node.js loop. It builds the context, asks for a decision, runs the tool and repeats. It never knows who is deciding.
+- **The harness:** a small Node.js loop. It builds the context, asks for a decision, runs the tool and repeats.
 - **The tools:** 12 tools from two public MCP servers, [osm-mcp](https://github.com/ni-c/osm-mcp) and [open-meteo-mcp](https://github.com/cmer81/open-meteo-mcp). I did not write or change them, so I could not plant a failure.
 
-Sentry finds the moment where the agent stumbled. People then make that same decision, with the same information and without knowing what the model did. Who stumbles tells you where to start:
+Four steps:
 
-| Who stumbles? | What to look at first |
+1. **Sentry finds the stumbles,** and I group them by cause.
+2. **I sit in the chair.** For each cause I read what was needed and what the tool explains, and say whether it is clear and why.
+3. **One change** to the texts of one tool, taken from those comments.
+4. **The model tries again,** with the old texts and the new ones, on tasks nobody has opened.
+
+| Can I tell what to put? | What to look at first |
 |---|---|
-| Both | The tool |
-| Only the model | The agent's instructions, or the model |
-| Only the people | My card: it is probably confusing |
-| Nobody | Nothing to fix there |
+| No | The tool's text |
+| Yes, but what I would put fails | The tool's text: it misleads |
+| Yes, and it works | The agent's instructions, or the model |
 
-This is a clue, not a proof. The proof is whether the fix works on new tasks.
+My opinion is a clue, not a proof. The proof is step 4.
 
 It is for anyone who builds agents and has to decide what to fix before paying for a bigger model.
 
 ## Demo
 
-**[TODO video: under two minutes, someone plays a card, then both traces side by side]**
+**[TODO video: under two minutes. A stumble in Sentry, the text the model had read, my comment, and before and after the fix]**
 
 ## Code
 
@@ -58,16 +64,14 @@ It is for anyone who builds agents and has to decide what to fix before paying f
 
 ## How I Traced My Agent with Sentry
 
-I used `@sentry/node` 11 and created the spans by hand, inside the loop. With the automatic integrations, the model would have had HTTP spans that a person never has. This way both traces have the same shape:
+I used `@sentry/node` 11 and created the spans by hand, inside the loop:
 
 ```text
 invoke_agent Travel Assistant
-├── chat qwen3.5:4b   |   chat human
+├── chat qwen3.5:4b
 ├── execute_tool weather_forecast
 └── ...
 ```
-
-Tokens go on each `chat` span. For a person they stay empty, because a person has none.
 
 Then I added one attribute that did most of the work. My tasks have answers that code can calculate, so code can also tell whether a tool brought back what the task needed:
 
@@ -83,7 +87,7 @@ It is `rejected_call`, `missing_data`, `service_failure`, `ok` or `unchecked`. *
 span.op:gen_ai.execute_tool tool.check:[rejected_call,missing_data]
 ```
 
-Grouped by `gen_ai.conversation.id` and `decision.number`, it gives the exact run and the exact decision to freeze and hand to a person.
+Grouped by `gen_ai.conversation.id` and `decision.number`, it gives the exact run and the exact decision to go and read.
 
 ## What the Traces Showed
 
@@ -120,30 +124,29 @@ Two things stood out.
 
 **Weather for the wrong day.** 67 of the 89 silent misses came from `weather_forecast`. The agent asks for December 30, gets today, and nothing turns red.
 
-### Whose fault was it?
+### Sitting in the chair
 
-I froze eight moments: five where the model stumbled in at least half of 20 repeats, and three where it did not. A rule written before the runs chose them, not me.
+The 60 runs that count had 271 stumbles. Seven causes explain 264 of them:
 
-Each one became a short card like the one at the top. The model answered the cards too, because the options are hints it never had. People are compared with the model that saw the same card. Code decides who stumbled: the tool refused the call, or the answer lacked what was needed.
+| What went wrong | Tool | Stumbles | Runs |
+|---|---|---|---|
+| Filled in one tool with the other's field | `geocode` | 149 | 28 |
+| Asked for days or hours that did not reach the date | `weather_forecast` | 36 | 20 |
+| Did not say which data to return, or asked by day and needed an hour | `weather_forecast` | 31 | 11 |
+| Gave a start without an end, or mixed dates with days or hours | `weather_forecast` | 21 | 11 |
+| Searched for a text that finds nothing | `geocode`, `geocoding` | 12 | 9 |
+| Put a time in a date field | `weather_forecast` | 8 | 1 |
+| Searched too close, or past the limit | `find_nearby_pois` | 7 | 5 |
 
-| What was needed | Model, full context | Model, card | People, card | Options that fail |
-|---|---|---|---|---|
-| Temperature in Ufa on arrival | 20 of 20 | 7 of 12 | **[TODO]** | 4 of 5 |
-| Temperature in Amsterdam on arrival | 19 of 20 | 15 of 15 | **[TODO]** | 4 of 5 |
-| Coordinates of Boston's airport | 20 of 20 | 9 of 19 | **[TODO]** | 2 of 3 |
-| Coordinates of four cities in Mexico | 15 of 20 | 18 of 19 | **[TODO]** | 2 of 3 |
-| Coordinates of four cities in Turkey | 15 of 20 | 7 of 16 | **[TODO]** | 2 of 3 |
-| *Control:* four cities in China | 4 of 20 | 0 of 20 | **[TODO]** | 1 of 4 |
-| *Control:* two cities in Russia | 3 of 20 | 1 of 20 | **[TODO]** | 1 of 4 |
-| *Control:* nearest pharmacy | 0 of 20 | 0 of 13 | **[TODO]** | 0 of 2 |
+I reviewed all seven.
 
-*Times each one stumbled. On the card you could also write something else; those answers have no verdict and are not counted (26 of the model's 160).*
+**[TODO review: one or two lines per cause, from `experiment/review/expert-review.md`, once I approve the wording]**
 
-**[TODO people: how many took part, what they did, and what the table above says for each moment]**
+The biggest number was not the biggest problem. All 28 runs that mixed up the twin tools recovered and ended right. The weather tool stumbled in 8 of the 9 runs that ended wrong, so that is the one I fixed.
 
 ### How I fixed it
 
-**[TODO: the diagnosis, the one change, and its exact text before and after]**
+**[TODO: the one change, and its exact text before and after, next to the comment it comes from]**
 
 I wrote down what "it worked" means before choosing a fix. The model does 12 tasks that nobody has opened, 3 times with the original texts and 3 times with the new ones. It worked if the runs that stumble with that tool drop to half or less, and right answers do not drop by more than two.
 
@@ -159,9 +162,7 @@ I wrote down what "it worked" means before choosing a fix. The model does 12 tas
 
 ![Sentry trace of one run. A long column of weather_forecast calls on the left; on the right, the output of the first one, with hours from December 24 and 25.](../evidence/2026-12-25-silent-miss-ufa.png)
 
-**[TODO 3: the same moment, a person's trace next to the model's]**
-
-**[TODO 4: before and after the fix, grouped by `task.set`]**
+**[TODO 3: before and after the fix, grouped by `task.set`]**
 
 ## Bonus
 
@@ -169,20 +170,20 @@ I wrote down what "it worked" means before choosing a fix. The model does 12 tas
 
 **A broken promise that looks fine.** In one run the agent asked for the nearest pharmacy with `limit: 1`. The tool describes its results as sorted by distance. It returned a pharmacy 2.0 km away, with status ok, and the agent answered with a 38-minute walk. There was a pharmacy 225 m away. The server downloads four times as many places as you ask for, not in order of distance, and sorts only those. With a limit of 1, "nearest" means the nearest of four.
 
-**Conversations.** Each run is one conversation. Its id and the decision number are all I need to find the exact point to freeze.
+**Conversations.** Each run is one conversation. Its id and the decision number are all I need to find the exact point to read.
 
 ## What this does not prove
 
-- The sample is small. **[TODO number]** people can point at a problem, not measure it.
-- The card gives hints. That is why the model answered it too.
-- At those moments the tools answer from a recording, so everyone gets the same reply. The span says so.
-- Four of the eight cards ask almost the same thing, so people may learn from one to the next.
+- **The reviewer is one person, and it is me.** I know this project and had seen some of the model's failures. I cannot say that other people would stumble in the same places.
+- **I gave three of the seven comments before writing the rules of the review,** while trying earlier versions of this idea.
+- **I read the tools' texts in Spanish.** The model reads them in English.
+- **I had planned something bigger:** several people answering cards about the model's decisions. The model answered those cards, but the cards were hard to understand, so I dropped them before anyone took part.
 - `tool.check` needs tasks with a known answer. It is for testing an agent, not for watching it in production.
 
-If you want to know *which step* of a trace misled your agent, read [Lineup](https://dev.to/golazo/my-agents-traces-were-all-green-so-i-put-every-step-in-a-police-lineup-1j6n), also in this challenge. I was after a different question: would anyone else have done better?
+If you want to know *which step* of a trace misled your agent, read [Lineup](https://dev.to/golazo/my-agents-traces-were-all-green-so-i-put-every-step-in-a-police-lineup-1j6n), also in this challenge. I was after a different question: was the tool clear enough to be used?
 
-**[TODO closing line, only if the results support it: "If people stumble in the same spot, don't swap the model. Fix the tool."]**
+**[TODO closing line, only if the fix works: "Before you swap the model, sit in its chair."]**
 
 ---
 
-*Map data © OpenStreetMap contributors. Weather data by Open-Meteo. I built this with an AI coding assistant, Claude Code, which also drafted this post; I made the decisions and reviewed the text.*
+*Map data © OpenStreetMap contributors. Weather data by Open-Meteo. I built this with an AI coding assistant, Claude Code, which also drafted this post; I made the decisions and reviewed the text. The review comments are mine, made in Spanish; the assistant tidied and translated them.*

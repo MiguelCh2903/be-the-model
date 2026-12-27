@@ -2,17 +2,19 @@
 
 ## El problema
 
-Cuando un agente falla, lo habitual es cambiar el prompt o pagar un modelo más grande. Muchas veces el modelo no era el problema: la herramienta explicaba mal lo que pedía o faltaba información. Una traza muestra **qué** hizo el agente, pero no si alguien con la misma información lo habría hecho mejor.
+Cuando un agente falla, lo habitual es cambiar el prompt o pagar un modelo más grande. Muchas veces el modelo no era el problema: la herramienta explicaba mal lo que pedía o faltaba información. Una traza muestra **qué** hizo el agente, pero no si lo que leyó se podía entender.
 
 Quien construye el agente se queda sin saber qué arreglar.
 
 ## La idea
 
-Sentar a personas en el lugar del modelo, justo en el momento en que tropezó. Ven la misma información y toman la misma decisión, sin saber qué hizo él. Es lo que hace un profesor cuando una pregunta sale mal: si falla un alumno, revisa al alumno; si falla toda la clase, revisa la pregunta.
+Sentar a un experto humano en el lugar del modelo. Lee lo mismo que él leyó en cada tipo de fallo y dice si se entiende qué hay que poner, y por qué. La idea se resume en una frase suya: «Si yo no lo entiendo, claro, no lo va a entender la IA».
 
-- **Si las personas también tropiezan,** se empieza por la herramienta.
-- **Si aciertan,** se empieza por el modelo o sus instrucciones.
+- **Si no lo entiende, o lo que pondría falla,** se empieza por el texto de la herramienta.
+- **Si lo entiende y acierta,** se empieza por el modelo o sus instrucciones.
 - **El arreglo se mide** en tareas nuevas. Solo eso confirma el diagnóstico.
+
+Hasta el 26 de diciembre la idea era que varias personas tomaran las decisiones del modelo en tarjetas. El cambio y sus motivos están en el [ADR-0015](adr/0015-un-experto-revisa-los-fallos.md).
 
 El [README](../README.md#la-idea-en-30-segundos) tiene la tabla completa y un ejemplo.
 
@@ -20,13 +22,13 @@ El [README](../README.md#la-idea-en-30-segundos) tiene la tabla completa y un ej
 
 | Pieza | Para qué está |
 |---|---|
-| **La persona en la silla** | Es la comparación que falta para saber si el fallo es del modelo o de lo que se le dio |
-| **Sentry** | Muestra dónde tropezó el agente, guarda la decisión de la persona junto a la del modelo y enseña el antes y el después |
-| **El arreglo** | Convierte la comparación en algo útil. Sin él, esto es solo un juego simpático |
+| **El experto en la silla** | Dice si el texto que leyó el modelo se entiende, y qué falta en él |
+| **Sentry** | Muestra dónde tropezó el agente, también cuando no hubo error, y enseña el antes y el después |
+| **El arreglo** | Convierte la opinión en algo comprobado. Sin él, esto es solo un comentario |
 
 ## Qué nos diferencia
 
-Las demás postulaciones revisadas explican lo que hizo la IA mirando su traza. Aquí el lector toma la decisión antes de saber el resultado, y esa decisión sirve para diagnosticar. El detalle está en [competencia](competencia.md#el-hueco).
+Las demás postulaciones revisadas explican lo que hizo la IA mirando su traza. Aquí una persona lee lo que leyó el modelo, dice qué no se entiende y se mide si corregirlo ayuda. El lector también toma una decisión antes de saber el resultado. El detalle está en [competencia](competencia.md#el-hueco).
 
 ## El agente
 
@@ -38,8 +40,8 @@ Un asistente de viaje que responde preguntas con datos reales de mapas y clima. 
 
 ## Hipótesis
 
-- **H1.** Habrá momentos en los que personas y modelo tropiecen igual, y eso señalará un defecto de la herramienta o del contexto.
-- **H2.** Corregir lo que indique la comparación mejorará al modelo en tareas nuevas.
+- **H1.** El experto no entenderá algunos textos en los que el modelo tropezó, y sabrá decir qué falta. Se reformuló el 26 de diciembre, con 3 de los 7 casos ya comentados, así que en esos no es una predicción.
+- **H2.** Corregir los textos con esos comentarios reducirá los tropiezos del modelo en tareas nuevas.
 
 Las dos pueden salir falsas. En ese caso el artículo cuenta eso.
 
@@ -48,39 +50,40 @@ Las dos pueden salir falsas. En ese caso el artículo cuenta eso.
 | Nivel | Condición |
 |---|---|
 | **Mínimo** | Postulación válida: trazas reales, capturas, demo y artículo en inglés |
-| **Bueno** | Al menos un momento en que la comparación con personas señale qué arreglar, explicado con las dos trazas lado a lado |
-| **Excelente** | La comparación guió un arreglo y el arreglo funcionó en tareas reservadas |
+| **Bueno** | Los 7 tipos de fallo revisados, y un arreglo que sale de un comentario del experto |
+| **Excelente** | El arreglo funcionó en las tareas reservadas |
 
 No se puede prometer el premio: hay al menos 534 postulaciones con la plantilla oficial y tres premios.
 
 ## Dentro del alcance
 
-- Un agente, dos ocupantes (persona y modelo) y un solo bucle.
-- Tarjetas con decisiones reales del modelo: una situación, opciones y su consecuencia ([ADR-0011](adr/0011-decisiones-en-tarjetas.md)).
-- Una demo pública en la que el jurado juega esas tarjetas y ve su decisión junto a la del modelo.
-- Cinco participantes adultos o más; dos como mínimo.
+- Un agente, un modelo y un solo bucle.
+- Un experto humano que revisa los 7 tipos de fallo.
+- Un arreglo en los textos de una herramienta, medido en las tareas reservadas.
+- Un video corto como demo.
 
 ## Fuera del alcance
 
 - Cuentas de usuario, base de datos o aplicación móvil.
 - Varios agentes o entrenamiento de modelos.
-- Afirmar que "las personas son mejores que la IA" o al revés: la muestra es demasiado pequeña.
+- Sesiones con varias personas y tarjetas.
+- Afirmar que a otras personas les pasaría lo mismo: solo revisa una.
 
 ## Lo que ya sabemos y lo que no
 
 **Comprobado**
 - La silla con tareas completas cansa: la persona responsable la probó, se perdió en el primer turno y la encontró muy aburrida.
-- Las tarjetas se entienden y gustan más, según esa misma persona. Ya funcionan en `app/` y llegan a Sentry.
-- El modelo tropieza de forma repetida en dos de los tres momentos de ensayo ([resultado](experimento.md#ensayo-del-24-de-diciembre)).
-- **La tarjeta cambia la decisión:** en la farmacia, el modelo tropieza 20 de 20 veces con todo su contexto y 12 de 20 con la tarjeta. Por eso se propone comparar a las personas con el modelo que vio la tarjeta.
+- Las tarjetas tampoco funcionaron: gustaron al principio, pero al revisarlas a fondo no se entendía qué se pedía.
+- **7 causas explican 264 de los 271 tropiezos** del modelo en las 60 ejecuciones válidas ([revisión](../experiment/review/expert-review.md)).
+- `weather_forecast` tropezó en 8 de las 9 ejecuciones con respuesta incorrecta.
+- Confundir `geocode` con `geocoding` es el tropiezo más frecuente, pero las 28 ejecuciones donde pasó acabaron bien.
 - Ninguno de los 612 textos revisados pone a una persona en el lugar del modelo.
 - La documentación de Sentry permite instrumentar a mano y no exige un modelo conocido; si el nombre no figura en sus listas de precios, el costo queda en cero.
 - Las herramientas elegidas sirven para las tareas: el modelo resolvió con ellas los dos pilotos ([resultados](experimento.md#tareas)).
 
 **Sin comprobar**
-- Que otras personas tropiecen, o no, donde tropieza el modelo. Es la pregunta central.
-- Cómo se ve una persona en el panel "Models" de Sentry. En las trazas y en la lista de agentes ya se comprobó que se entiende.
-- Que unas 8 tarjetas se jueguen en unos 5 minutos.
-- Que un arreglo en la descripción de una herramienta mejore al modelo.
+- Que un arreglo en los textos de una herramienta mejore al modelo. **Es la pregunta central.**
+- Que a otras personas les pase lo mismo que al experto. No se va a comprobar.
+- Cómo mostrar la revisión del experto en Sentry, si se decide hacerlo.
 
 **Advertencia.** El prototipo mostró un fallo llamativo: al copiar unas coordenadas en el orden en que aparecían, Estocolmo devolvía 24,3 °C en lugar de 4 °C. Ese prototipo usaba herramientas propias, escritas cuando ya se conocía la trampa. Con las herramientas públicas propuestas es probable que no ocurra. **No hay que construir el artículo contando con ese ejemplo.**

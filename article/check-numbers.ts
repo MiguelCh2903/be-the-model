@@ -6,10 +6,9 @@
  */
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import type { Card, RunRecord, StepRecord, Task } from "../app/src/types.ts";
-import { checkCall, isStumble, targetOfNeed } from "../app/src/checks.ts";
-import { callKey, loadMoments } from "../app/src/moments.ts";
-import { MOMENTS_DIR, RESULTS_DIR, TASKS_DIR } from "../app/src/paths.ts";
+import type { RunRecord, StepRecord, Task } from "../app/src/types.ts";
+import { isStumble, targetOfTask } from "../app/src/checks.ts";
+import { RESULTS_DIR, TASKS_DIR } from "../app/src/paths.ts";
 
 const read = (...path: string[]) => JSON.parse(readFileSync(join(...path), "utf8"));
 const runsIn = (group: string): RunRecord[] => {
@@ -42,8 +41,8 @@ function callsAfter(steps: StepRecord[], decision: number): StepRecord[] {
   return steps.slice(decision + 1, next < 0 ? undefined : next);
 }
 
-/** A statement as the post writes it, or how a line of its table starts and ends: the people go in between. */
-const facts: (string | [start: string, end: string])[] = [
+/** Every measured statement, as the post writes it. */
+const facts: string[] = [
   `kept all ${runs.length}.`,
   `| Median run | ${Math.round(median(runs.map((run) => (Date.parse(run.endedAt) - Date.parse(run.startedAt)) / 1000)))} s |`,
   `| Model decisions per run, median | ${median(runs.map((run) => run.steps.filter(({ type }) => type === "decision").length))} |`,
@@ -64,31 +63,41 @@ const facts: (string | [start: string, end: string])[] = [
   `${millions(tokens(useless))} million of ${millions(tokens(decisions))} million tokens`,
 ];
 
-// The table of moments.
-const answers = read(MOMENTS_DIR, "main-answers.json");
-const cards: (Card & { id: string })[] = read(MOMENTS_DIR, "main-cards.json").cards;
-const repeats = runsIn("main-moments").filter((run) => run.outcome !== "technical_failure");
-const names: Record<string, string> = {
-  "m09-3-a1": "Temperature in Ufa on arrival",
-  "m05-3-a1": "Temperature in Amsterdam on arrival",
-  "m03-1-a1": "Coordinates of Boston's airport",
-  "m08-1-a1": "Coordinates of four cities in Mexico",
-  "m02-1-a1": "Coordinates of four cities in Turkey",
-  "m04-2-a1": "*Control:* four cities in China",
-  "m09-1-a1": "*Control:* two cities in Russia",
-  "m07-3-a1": "*Control:* nearest pharmacy",
+// The causes the expert reviews (protocol 1.3), over the runs that count.
+const tasks = Object.fromEntries((read(TASKS_DIR, "main.json").tasks as Task[]).map((task) => [task.id, task]));
+const CAUSES = {
+  twins: "Filled in one tool with the other's field",
+  reach: "Asked for days or hours that did not reach the date",
+  data: "Did not say which data to return, or asked by day and needed an hour",
+  pairs: "Gave a start without an end, or mixed dates with days or hours",
+  text: "Searched for a text that finds nothing",
+  format: "Put a time in a date field",
+  radius: "Searched too close, or past the limit",
 };
-const noVerdict = repeats.filter((run) => run.view === "card" && run.stumbled === null).length;
-for (const moment of loadMoments("main")) {
-  const share = (view: string) => {
-    const judged = repeats.filter((run) => run.momentId === moment.id && run.view === view && run.stumbled !== null);
-    return `${judged.filter((run) => run.stumbled).length} of ${judged.length}`;
-  };
-  const { options } = cards.find(({ id }) => id === moment.id)!;
-  const failing = options.filter(({ calls }) => calls.some((call) => isStumble(checkCall(targetOfNeed(moment.need), { id: "", ...call }, answers[callKey(call)]))));
-  facts.push([`| ${names[moment.id]} | ${share("context")} | ${share("card")} |`, `| ${failing.length} of ${options.length} |`]);
+function causeOf(run: RunRecord, { call, check, result }: StepRecord): keyof typeof CAUSES | undefined {
+  const { name } = call!, { text } = result!;
+  if (name === "find_nearby_pois") return "radius";
+  if (name === "geocode" || name === "geocoding") return check === "rejected_call" ? "twins" : "text";
+  if (name !== "weather_forecast") return undefined;
+  if (check === "rejected_call") return /same number of elements|mutually exclusive/.test(text) ? "pairs" : /YYYY-MM-DD/.test(text) ? "format" : undefined;
+  const given = JSON.parse(text), wanted = targetOfTask(tasks[run.taskId]!).per === "hour" ? given.hourly : given.daily;
+  return wanted?.time?.length ? "reach" : "data";
 }
-facts.push(`(${noVerdict} of the model's ${repeats.filter((run) => run.view === "card").length})`);
+const stumbles = counted.flatMap((run) => run.steps.filter(({ check }) => isStumble(check)).map((step) => ({ run, tool: step.call!.name, cause: causeOf(run, step) })));
+const explained = stumbles.filter(({ cause }) => cause);
+for (const [cause, label] of Object.entries(CAUSES)) {
+  const found = stumbles.filter((stumble) => stumble.cause === cause);
+  const inRuns = new Set(found.map(({ run }) => run));
+  if (process.argv.includes("causes")) console.log(`${cause}: ${found.length} stumbles, ${inRuns.size} runs, ${inRuns.size - right([...inRuns])} of them wrong`);
+  facts.push(`| ${label} | ${[...new Set(found.map(({ tool }) => `\`${tool}\``))].sort().join(", ")} | ${found.length} | ${inRuns.size} |`);
+}
+const wrongRuns = counted.filter((run) => !run.verdict?.correct);
+const withWeather = wrongRuns.filter((run) => stumbles.some((stumble) => stumble.run === run && stumble.tool === "weather_forecast"));
+facts.push(`${stumbles.length} stumbles`, `explain ${explained.length} of them`, `${withWeather.length} of the ${wrongRuns.length} runs that ended wrong`);
+
+// The decision at the top: m09, repeated with everything the model had seen.
+const repeats = runsIn("main-moments").filter((run) => run.momentId === "m09-3-a1" && run.view === "context" && run.stumbled !== null);
+facts.push(`repeat this decision ${repeats.length} times`, `It got it wrong ${repeats.filter((run) => run.stumbled).length} times.`);
 
 // The pharmacy that was not the nearest: m03, attempt 4.
 const pharmacy = runs.find((run) => run.taskId === "m03" && run.attempt === 4)!;
@@ -114,10 +123,8 @@ facts.push(
 );
 
 const post = readFileSync(join(import.meta.dirname, "post.md"), "utf8").replaceAll("\r\n", "\n");
-const lines = post.split("\n");
-const says = (fact: (typeof facts)[number]) => (typeof fact === "string" ? post.includes(fact) : lines.some((line) => line.startsWith(fact[0]) && line.endsWith(fact[1])));
-const wrong = facts.filter((fact) => !says(fact));
-for (const fact of wrong) console.log(`NOT IN THE POST: ${[fact].flat().join(" ... ")}`);
+const wrong = facts.filter((fact) => !post.includes(fact));
+for (const fact of wrong) console.log(`NOT IN THE POST: ${fact}`);
 console.log(`${facts.length - wrong.length} of ${facts.length} measured statements match the files`);
 const todo = post.match(/\*\*\[TODO[^\]]*\]\*\*/g) ?? [];
 console.log(`${todo.length} left to write, ${post.replace(/\*\*\[TODO[^\]]*\]\*\*/g, "").split(/\s+/).length} words so far`);

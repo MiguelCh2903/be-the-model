@@ -5,7 +5,7 @@ Capturas de Sentry y material del video.
 - Nombre: `AAAA-MM-DD-que-muestra.png`.
 - Cada captura del artículo indica de qué ejecución de `experiment/results/` sale.
 - Antes de guardar, comprobar que no se vean claves, correos ni nombres.
-- No capturar mientras Sentry diga «Estimated»: los conteos todavía no son exactos. Compararlos con `npm run stumbles`.
+- No capturar mientras Sentry diga «Estimated»: los conteos todavía no son exactos. Compararlos con `node article/check-numbers.ts causes` o `npm run summary`.
 - No usar como evidencia las trazas del entorno `test`.
 
 ## Capturas hechas
@@ -21,8 +21,6 @@ Miden 2252 píxeles de ancho. Cada una se tomó en cuatro partes, con la página
 
 ## Capturas que harán falta
 
-- [ ] Panel de agentes con la persona y el modelo
-- [ ] El mismo momento decidido por una persona y por el modelo, lado a lado
 - [x] La decisión que falló, con la salida de la herramienta
 - [ ] La conversación completa en Conversations
-- [ ] El mismo momento antes y después del arreglo
+- [ ] Los tropiezos antes y después del arreglo, agrupados por `task.set`

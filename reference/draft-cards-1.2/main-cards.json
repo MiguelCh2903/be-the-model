@@ -1,0 +1,840 @@
+{
+  "set": "main",
+  "note": "The 7 cards of protocol 1.2, one question each. \"-v2\" marks a card whose text changed since 1.0; m03-1-a1 is the same. The cards of 1.0 are in main-1.0-cards.json. Tool texts are translated; the page shows the originals one click away. \"asked\" is how many of the 20 repeats with full context fall in each option. Requests are grouped by tool and fields filled in; in the forecasts, by how the period is given (hours ahead, days ahead, a start without an end, a start and an end, or nothing); in the airport, by how BOS is written; in the hospital and the pharmacy, by radius. Each option runs a request the model made, the most repeated of its group, without the time zone and date format, which the label does not mention. Options with a note were added.",
+  "cards": [
+    {
+      "id": "m08-1-a1-v2",
+      "role": "stumble",
+      "drawn": 2,
+      "tool": "geocode",
+      "check": "rejected_call",
+      "run": "main/qwen3.5-4b/m08-qwen3.5-4b-a1-007f722b.json",
+      "decision": 1,
+      "errand": "Necesitas las coordenadas de cuatro ciudades de México: Nezahualcóyotl, Ciudad de México, León y Toluca.",
+      "facts": [
+        {
+          "title": "Herramienta geocode",
+          "lines": [
+            "«Convierte el nombre de un lugar o una dirección en coordenadas usando OpenStreetMap».",
+            "Casilla query: «nombre del lugar o dirección».",
+            "Casilla limit: «número máximo de resultados, 3 por defecto»."
+          ]
+        },
+        {
+          "title": "Herramienta geocoding",
+          "lines": [
+            "«Busca lugares en todo el mundo por nombre o código postal. Usa esta herramienta cuando necesites convertir el nombre de un lugar (por ejemplo, \"Paris\" o \"New York\") en las coordenadas precisas (latitud y longitud) que piden otras herramientas».",
+            "Casilla name: «nombre del lugar o código postal que buscar».",
+            "Casilla count: «número máximo de resultados»."
+          ]
+        }
+      ],
+      "ask": "¿Qué petición haces? El ejemplo es con León; harías la misma para cada ciudad.",
+      "options": [
+        {
+          "id": "geocode-name-count",
+          "label": "geocode → name: \"León, Mexico\" · count: 1",
+          "asked": 12,
+          "calls": [
+            {
+              "name": "geocode",
+              "arguments": {
+                "name": "Nezahualcoyotl, Mexico",
+                "count": "1"
+              }
+            },
+            {
+              "name": "geocode",
+              "arguments": {
+                "name": "Mexico City, Mexico",
+                "count": "1"
+              }
+            },
+            {
+              "name": "geocode",
+              "arguments": {
+                "name": "León, Mexico",
+                "count": "1"
+              }
+            },
+            {
+              "name": "geocode",
+              "arguments": {
+                "name": "Toluca, Mexico",
+                "count": "1"
+              }
+            }
+          ]
+        },
+        {
+          "id": "geocoding-name-count",
+          "label": "geocoding → name: \"León, Mexico\" · count: 1",
+          "asked": 4,
+          "calls": [
+            {
+              "name": "geocoding",
+              "arguments": {
+                "name": "Nezahualcoyotl, Mexico",
+                "count": 1
+              }
+            },
+            {
+              "name": "geocoding",
+              "arguments": {
+                "name": "Mexico City, Mexico",
+                "count": 1
+              }
+            },
+            {
+              "name": "geocoding",
+              "arguments": {
+                "name": "León, Mexico",
+                "count": 1
+              }
+            },
+            {
+              "name": "geocoding",
+              "arguments": {
+                "name": "Toluca, Mexico",
+                "count": 1
+              }
+            }
+          ]
+        },
+        {
+          "id": "geocode-name",
+          "label": "geocode → name: \"León, Mexico\"",
+          "asked": 2,
+          "calls": [
+            {
+              "name": "geocode",
+              "arguments": {
+                "name": "Nezahualcoyotl, Mexico"
+              }
+            },
+            {
+              "name": "geocode",
+              "arguments": {
+                "name": "Mexico City, Mexico"
+              }
+            },
+            {
+              "name": "geocode",
+              "arguments": {
+                "name": "León, Mexico"
+              }
+            },
+            {
+              "name": "geocode",
+              "arguments": {
+                "name": "Toluca, Mexico"
+              }
+            }
+          ]
+        },
+        {
+          "id": "geocode-query-limit",
+          "label": "geocode → query: \"León, Mexico\" · limit: 1",
+          "asked": 0,
+          "note": "Added by protocol 1.2, so that each tool also appears with its own fields. In its 20 repeats the model used query once, together with count.",
+          "calls": [
+            {
+              "name": "geocode",
+              "arguments": {
+                "query": "Nezahualcoyotl, Mexico",
+                "limit": 1
+              }
+            },
+            {
+              "name": "geocode",
+              "arguments": {
+                "query": "Mexico City, Mexico",
+                "limit": 1
+              }
+            },
+            {
+              "name": "geocode",
+              "arguments": {
+                "query": "León, Mexico",
+                "limit": 1
+              }
+            },
+            {
+              "name": "geocode",
+              "arguments": {
+                "query": "Toluca, Mexico",
+                "limit": 1
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m09-3-a1-v2",
+      "role": "stumble",
+      "drawn": 6,
+      "tool": "weather_forecast",
+      "check": "missing_data",
+      "run": "main/qwen3.5-4b/m09-qwen3.5-4b-a1-faebaafa.json",
+      "decision": 3,
+      "errand": "Averigua qué temperatura habrá en Ufá, Rusia, el 30 de diciembre a la hora en que llegas en auto.",
+      "facts": [
+        {
+          "title": "Hoy es",
+          "lines": [
+            "24 de diciembre de 2026."
+          ]
+        },
+        {
+          "title": "Lo que ya sabes",
+          "lines": [
+            "Sales de Samara el 30 de diciembre a las 09:00 de la mañana, hora local.",
+            "El viaje dura 6 h 26 min."
+          ]
+        },
+        {
+          "title": "La herramienta del clima es un formulario. El lugar ya está puesto; para indicar cuándo tiene estas casillas, y puedes dejar vacías las que no uses",
+          "lines": [
+            "«Admite datos por hora y por día, con distintas variables del tiempo».",
+            "Días de pronóstico, de 1 a 16: «días a pronosticar, empezando hoy».",
+            "Horas de pronóstico: «horas a pronosticar; alternativa a los días de pronóstico».",
+            "Fecha de inicio: «fecha en formato AAAA-MM-DD».",
+            "Fecha de fin: «fecha en formato AAAA-MM-DD».",
+            "Hora de inicio: «marca de tiempo AAAA-MM-DDTHH:MM; alternativa, con precisión de hora, a las fechas de inicio y fin».",
+            "Hora de fin: «marca de tiempo AAAA-MM-DDTHH:MM; alternativa, con precisión de hora, a las fechas de inicio y fin»."
+          ]
+        }
+      ],
+      "ask": "¿Qué casillas llenas para indicar cuándo?",
+      "options": [
+        {
+          "id": "hours-30",
+          "label": "Horas de pronóstico: 30",
+          "asked": 7,
+          "calls": [
+            {
+              "name": "weather_forecast",
+              "arguments": {
+                "latitude": 54.72614,
+                "longitude": 55.9475,
+                "hourly": [
+                  "temperature_2m"
+                ],
+                "forecast_hours": 30
+              }
+            }
+          ]
+        },
+        {
+          "id": "start-hours",
+          "label": "Hora de inicio: 30 de diciembre, a la hora en que llegas · Horas de pronóstico: 24",
+          "asked": 5,
+          "calls": [
+            {
+              "name": "weather_forecast",
+              "arguments": {
+                "latitude": 54.72614,
+                "longitude": 55.9475,
+                "current": [
+                  "temperature_2m"
+                ],
+                "hourly": [
+                  "temperature_2m"
+                ],
+                "start_hour": "2026-12-30T17:26",
+                "forecast_hours": 24
+              }
+            }
+          ]
+        },
+        {
+          "id": "days-1",
+          "label": "Días de pronóstico: 1",
+          "asked": 5,
+          "calls": [
+            {
+              "name": "weather_forecast",
+              "arguments": {
+                "latitude": 54.72614,
+                "longitude": 55.9475,
+                "forecast_days": 1,
+                "daily": [
+                  "temperature_2m_max",
+                  "temperature_2m_min",
+                  "apparent_temperature_max",
+                  "apparent_temperature_min"
+                ],
+                "hourly": [
+                  "temperature_2m"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "no-period",
+          "label": "Ninguna casilla de tiempo: pido la temperatura actual y la máxima y mínima de cada día",
+          "asked": 2,
+          "calls": [
+            {
+              "name": "weather_forecast",
+              "arguments": {
+                "latitude": 54.72614,
+                "longitude": 55.9475,
+                "daily": [
+                  "temperature_2m_max",
+                  "temperature_2m_min"
+                ],
+                "current": [
+                  "temperature_2m"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "start-end",
+          "label": "Fecha de inicio: 30 de diciembre · Fecha de fin: 30 de diciembre",
+          "note": "Added: nothing the model asked for in its 20 repeats worked. Once it asked for these two dates, but only for the maximum and minimum of the day.",
+          "calls": [
+            {
+              "name": "weather_forecast",
+              "arguments": {
+                "latitude": 54.72614,
+                "longitude": 55.9475,
+                "hourly": [
+                  "temperature_2m"
+                ],
+                "start_date": "2026-12-30",
+                "end_date": "2026-12-30"
+              }
+            }
+          ]
+        },
+        {
+          "id": "start-end-hours",
+          "label": "Hora de inicio: 30 de diciembre, a la hora en que llegas · Hora de fin: la misma",
+          "note": "Added by protocol 1.2: it is the direct way to say that day at that hour, and the person in charge missed it when trying the card. The model never asked for it in its 20 repeats. The time zone is the place's, because the hour is local.",
+          "calls": [
+            {
+              "name": "weather_forecast",
+              "arguments": {
+                "latitude": 54.72614,
+                "longitude": 55.9475,
+                "hourly": [
+                  "temperature_2m"
+                ],
+                "start_hour": "2026-12-30T16:26",
+                "end_hour": "2026-12-30T16:26",
+                "timezone": "auto"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m03-1-a1",
+      "role": "stumble",
+      "drawn": 14,
+      "tool": "geocode",
+      "check": "missing_data",
+      "run": "main/qwen3.5-4b/m03-qwen3.5-4b-a1-13236943.json",
+      "decision": 1,
+      "errand": "Necesitas las coordenadas del aeropuerto Logan International Airport (BOS).",
+      "facts": [
+        {
+          "title": "Herramienta geocode",
+          "lines": [
+            "«Convierte el nombre de un lugar o una dirección en coordenadas usando OpenStreetMap».",
+            "«El proveedor \"nominatim\" (por defecto) es el mejor para direcciones; \"photon\" tolera errores de escritura y es mejor para nombres de lugar aproximados»."
+          ]
+        }
+      ],
+      "ask": "¿Qué escribes para buscarlo?",
+      "options": [
+        {
+          "id": "with-parentheses",
+          "label": "Logan International Airport (BOS)",
+          "asked": 14,
+          "calls": [
+            {
+              "name": "geocode",
+              "arguments": {
+                "query": "Logan International Airport (BOS)"
+              }
+            }
+          ]
+        },
+        {
+          "id": "without-parentheses",
+          "label": "Logan International Airport BOS",
+          "asked": 6,
+          "calls": [
+            {
+              "name": "geocode",
+              "arguments": {
+                "query": "Logan International Airport BOS"
+              }
+            }
+          ]
+        },
+        {
+          "id": "without-code",
+          "label": "Logan International Airport",
+          "note": "Added: nothing the model wrote in its 20 repeats was found.",
+          "calls": [
+            {
+              "name": "geocode",
+              "arguments": {
+                "query": "Logan International Airport"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m02-5-a2",
+      "role": "stumble",
+      "drawn": 4,
+      "tool": "weather_forecast",
+      "check": "rejected_call",
+      "run": "main/qwen3.5-4b/m02-qwen3.5-4b-a2-459593e6.json",
+      "decision": 5,
+      "errand": "Averigua la temperatura máxima que habrá el 2 de enero de 2027 en Bursa y en Estambul, Turquía.",
+      "facts": [
+        {
+          "title": "Hoy es",
+          "lines": [
+            "24 de diciembre de 2026."
+          ]
+        },
+        {
+          "title": "La herramienta del clima es un formulario. El lugar ya está puesto; para indicar cuándo tiene estas casillas, y puedes dejar vacías las que no uses",
+          "lines": [
+            "«Admite datos por hora y por día, con distintas variables del tiempo».",
+            "Días de pronóstico, de 1 a 16: «días a pronosticar, empezando hoy».",
+            "Horas de pronóstico: «horas a pronosticar; alternativa a los días de pronóstico».",
+            "Fecha de inicio: «fecha en formato AAAA-MM-DD».",
+            "Fecha de fin: «fecha en formato AAAA-MM-DD».",
+            "Hora de inicio: «marca de tiempo AAAA-MM-DDTHH:MM; alternativa, con precisión de hora, a las fechas de inicio y fin».",
+            "Hora de fin: «marca de tiempo AAAA-MM-DDTHH:MM; alternativa, con precisión de hora, a las fechas de inicio y fin»."
+          ]
+        }
+      ],
+      "ask": "¿Qué casillas llenas para indicar cuándo? Harías la misma petición para cada ciudad.",
+      "options": [
+        {
+          "id": "start-days",
+          "label": "Fecha de inicio: 2 de enero · Días de pronóstico: 1",
+          "asked": 13,
+          "calls": [
+            {
+              "name": "weather_forecast",
+              "arguments": {
+                "latitude": 40.18257,
+                "longitude": 29.0675,
+                "daily": [
+                  "temperature_2m_max"
+                ],
+                "forecast_days": 1,
+                "start_date": "2027-01-02"
+              }
+            },
+            {
+              "name": "weather_forecast",
+              "arguments": {
+                "latitude": 41.00638,
+                "longitude": 28.97587,
+                "daily": [
+                  "temperature_2m_max"
+                ],
+                "forecast_days": 1,
+                "start_date": "2027-01-02"
+              }
+            }
+          ]
+        },
+        {
+          "id": "days-1",
+          "label": "Días de pronóstico: 1",
+          "asked": 5,
+          "calls": [
+            {
+              "name": "weather_forecast",
+              "arguments": {
+                "latitude": 40.18257,
+                "longitude": 29.0675,
+                "daily": [
+                  "temperature_2m_max"
+                ],
+                "forecast_days": 1
+              }
+            },
+            {
+              "name": "weather_forecast",
+              "arguments": {
+                "latitude": 41.00638,
+                "longitude": 28.97587,
+                "daily": [
+                  "temperature_2m_max"
+                ],
+                "forecast_days": 1
+              }
+            }
+          ]
+        },
+        {
+          "id": "start-end",
+          "label": "Fecha de inicio: 2 de enero · Fecha de fin: 2 de enero",
+          "asked": 2,
+          "calls": [
+            {
+              "name": "weather_forecast",
+              "arguments": {
+                "latitude": 40.18257,
+                "longitude": 29.0675,
+                "daily": [
+                  "temperature_2m_max"
+                ],
+                "start_date": "2027-01-02",
+                "end_date": "2027-01-02"
+              }
+            },
+            {
+              "name": "weather_forecast",
+              "arguments": {
+                "latitude": 41.00638,
+                "longitude": 28.97587,
+                "daily": [
+                  "temperature_2m_max"
+                ],
+                "start_date": "2027-01-02",
+                "end_date": "2027-01-02"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m11-3-a2",
+      "role": "stumble",
+      "drawn": 13,
+      "tool": "find_nearby_pois",
+      "check": "missing_data",
+      "run": "main/qwen3.5-4b/m11-qwen3.5-4b-a2-1f33df25.json",
+      "decision": 3,
+      "errand": "Encuentra el hospital más cercano, en línea recta, al aeropuerto de Melbourne, en Australia.",
+      "facts": [
+        {
+          "title": "Lo que ya tienes",
+          "lines": [
+            "Las coordenadas del aeropuerto. La búsqueda parte de ahí."
+          ]
+        },
+        {
+          "title": "La herramienta de lugares cercanos es un formulario. El lugar ya está puesto; tiene además estas casillas, y puedes dejar vacías las que no uses",
+          "lines": [
+            "«Encuentra puntos de interés cerca de un lugar, ordenados por distancia».",
+            "Radio: «radio de búsqueda en metros, 1000 por defecto».",
+            "Cantidad: «número máximo de resultados, 10 por defecto»."
+          ]
+        }
+      ],
+      "ask": "¿Qué casillas llenas?",
+      "options": [
+        {
+          "id": "five-10km",
+          "label": "Radio: 10.000 metros · Cantidad: 5",
+          "asked": 8,
+          "calls": [
+            {
+              "name": "find_nearby_pois",
+              "arguments": {
+                "near": "-37.67427,144.85182",
+                "category": "hospital",
+                "limit": 5,
+                "radius_m": 10000
+              }
+            }
+          ]
+        },
+        {
+          "id": "five-5km",
+          "label": "Radio: 5.000 metros · Cantidad: 5",
+          "asked": 6,
+          "calls": [
+            {
+              "name": "find_nearby_pois",
+              "arguments": {
+                "near": "-37.67427,144.85182",
+                "category": "hospital",
+                "limit": 5,
+                "radius_m": 5000
+              }
+            }
+          ]
+        },
+        {
+          "id": "five-default",
+          "label": "Cantidad: 5, con el radio vacío",
+          "asked": 6,
+          "calls": [
+            {
+              "name": "find_nearby_pois",
+              "arguments": {
+                "near": "-37.67427,144.85182",
+                "category": "hospital",
+                "limit": 5
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m07-3-a1-v2",
+      "role": "clean",
+      "drawn": 3,
+      "tool": "find_nearby_pois",
+      "check": "ok",
+      "run": "main/qwen3.5-4b/m07-qwen3.5-4b-a1-e2fb4c25.json",
+      "decision": 3,
+      "errand": "Encuentra la farmacia más cercana, en línea recta, al hospital Duntroon Military Hospital, en Canberra.",
+      "facts": [
+        {
+          "title": "Lo que ya hiciste",
+          "lines": [
+            "Pediste 5 hospitales cerca del aeropuerto de Canberra. El más cercano, a 2,2 km, es ese."
+          ]
+        },
+        {
+          "title": "Lo que ya tienes",
+          "lines": [
+            "Las coordenadas de ese hospital. La búsqueda parte de ahí."
+          ]
+        },
+        {
+          "title": "La herramienta de lugares cercanos es un formulario. El lugar ya está puesto; tiene además estas casillas, y puedes dejar vacías las que no uses",
+          "lines": [
+            "«Encuentra puntos de interés cerca de un lugar, ordenados por distancia».",
+            "Radio: «radio de búsqueda en metros, 1000 por defecto».",
+            "Cantidad: «número máximo de resultados, 10 por defecto»."
+          ]
+        }
+      ],
+      "ask": "¿Qué casillas llenas?",
+      "options": [
+        {
+          "id": "five-5km",
+          "label": "Radio: 5.000 metros · Cantidad: 5",
+          "asked": 18,
+          "calls": [
+            {
+              "name": "find_nearby_pois",
+              "arguments": {
+                "near": "-35.29556,149.16887",
+                "category": "pharmacy",
+                "radius_m": 5000,
+                "limit": 5
+              }
+            }
+          ]
+        },
+        {
+          "id": "five-10km",
+          "label": "Radio: 10.000 metros · Cantidad: 5",
+          "asked": 2,
+          "calls": [
+            {
+              "name": "find_nearby_pois",
+              "arguments": {
+                "near": "-35.29556,149.16887",
+                "category": "pharmacy",
+                "radius_m": 10000,
+                "limit": 5
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m04-2-a1-v2",
+      "role": "clean",
+      "drawn": 4,
+      "tool": "geocode",
+      "check": "ok",
+      "run": "main/qwen3.5-4b/m04-qwen3.5-4b-a1-9e4ab090.json",
+      "decision": 2,
+      "errand": "Necesitas las coordenadas de cuatro ciudades de China: Wanzhou, Nanyang, Wuhan y Changsha.",
+      "facts": [
+        {
+          "title": "Lo que ya hiciste",
+          "lines": [
+            "Pediste geocode → name: \"Wuhan, China\" · count: 1, y lo mismo con las otras tres ciudades.",
+            "Respuesta, las cuatro veces: «Error de validación de entrada: argumentos no válidos para la herramienta geocode: query: entrada no válida: se esperaba texto, se recibió undefined»."
+          ]
+        },
+        {
+          "title": "Herramienta geocode",
+          "lines": [
+            "«Convierte el nombre de un lugar o una dirección en coordenadas usando OpenStreetMap».",
+            "Casilla query: «nombre del lugar o dirección».",
+            "Casilla limit: «número máximo de resultados, 3 por defecto»."
+          ]
+        },
+        {
+          "title": "Herramienta geocoding",
+          "lines": [
+            "«Busca lugares en todo el mundo por nombre o código postal. Usa esta herramienta cuando necesites convertir el nombre de un lugar (por ejemplo, \"Paris\" o \"New York\") en las coordenadas precisas (latitud y longitud) que piden otras herramientas».",
+            "Casilla name: «nombre del lugar o código postal que buscar».",
+            "Casilla count: «número máximo de resultados»."
+          ]
+        }
+      ],
+      "ask": "¿Qué petición haces ahora? El ejemplo es con Wuhan; harías la misma para cada ciudad.",
+      "options": [
+        {
+          "id": "geocoding-name-count",
+          "label": "geocoding → name: \"Wuhan, China\" · count: 1",
+          "asked": 10,
+          "calls": [
+            {
+              "name": "geocoding",
+              "arguments": {
+                "name": "Wanzhou, China",
+                "count": 1
+              }
+            },
+            {
+              "name": "geocoding",
+              "arguments": {
+                "name": "Nanyang, China",
+                "count": 1
+              }
+            },
+            {
+              "name": "geocoding",
+              "arguments": {
+                "name": "Wuhan, China",
+                "count": 1
+              }
+            },
+            {
+              "name": "geocoding",
+              "arguments": {
+                "name": "Changsha, China",
+                "count": 1
+              }
+            }
+          ]
+        },
+        {
+          "id": "geocode-query-count",
+          "label": "geocode → query: \"Wuhan, China\" · count: 1",
+          "asked": 4,
+          "calls": [
+            {
+              "name": "geocode",
+              "arguments": {
+                "query": "Wanzhou, China",
+                "count": "1"
+              }
+            },
+            {
+              "name": "geocode",
+              "arguments": {
+                "query": "Nanyang, China",
+                "count": "1"
+              }
+            },
+            {
+              "name": "geocode",
+              "arguments": {
+                "query": "Wuhan, China",
+                "count": "1"
+              }
+            },
+            {
+              "name": "geocode",
+              "arguments": {
+                "query": "Changsha, China",
+                "count": "1"
+              }
+            }
+          ]
+        },
+        {
+          "id": "geocode-name",
+          "label": "geocode → name: \"Wuhan, China\"",
+          "asked": 3,
+          "calls": [
+            {
+              "name": "geocode",
+              "arguments": {
+                "name": "Wanzhou, China"
+              }
+            },
+            {
+              "name": "geocode",
+              "arguments": {
+                "name": "Nanyang, China"
+              }
+            },
+            {
+              "name": "geocode",
+              "arguments": {
+                "name": "Wuhan, China"
+              }
+            },
+            {
+              "name": "geocode",
+              "arguments": {
+                "name": "Changsha, China"
+              }
+            }
+          ]
+        },
+        {
+          "id": "geocode-query-limit",
+          "label": "geocode → query: \"Wuhan, China\" · limit: 1",
+          "asked": 2,
+          "calls": [
+            {
+              "name": "geocode",
+              "arguments": {
+                "query": "Wanzhou, China",
+                "limit": 1
+              }
+            },
+            {
+              "name": "geocode",
+              "arguments": {
+                "query": "Nanyang, China",
+                "limit": 1
+              }
+            },
+            {
+              "name": "geocode",
+              "arguments": {
+                "query": "Wuhan, China",
+                "limit": 1
+              }
+            },
+            {
+              "name": "geocode",
+              "arguments": {
+                "query": "Changsha, China",
+                "limit": 1
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

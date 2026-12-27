@@ -2,7 +2,7 @@
 
 Un bucle, dos ocupantes y sus trazas. Diseño en [docs/arquitectura.md](../docs/arquitectura.md).
 
-Las sesiones usan **tarjetas** con decisiones sueltas ([ADR-0011](../docs/adr/0011-decisiones-en-tarjetas.md)). La silla anterior, con tareas completas y formularios, sigue disponible como `seat`.
+**Ya no hay sesiones con personas** ([ADR-0015](../docs/adr/0015-un-experto-revisa-los-fallos.md)). De esta carpeta se siguen usando el modelo, las mediciones y la prueba del arreglo. Las tarjetas (`cards`) y la silla con formularios (`seat`) se conservan, pero no forman parte del experimento.
 
 ## Preparar
 
@@ -18,12 +18,11 @@ Todo se ejecuta desde esta carpeta.
 
 | Comando | Qué hace |
 |---|---|
-| `npm run cards -- test main` | Abre las tarjetas en `http://127.0.0.1:8792` para probarlas. Llegan a Sentry en el entorno `test` y sus archivos quedan en `app/.local`, fuera de los resultados |
-| `npm run cards -- p1 main` | Lo mismo para el participante `p1`. **Sin `main` se abren las tarjetas de ensayo.** **Esto sí cuenta:** se guarda en `experiment/results`. Si se reinicia, no repite tarjetas ya respondidas |
+| `npm run cards -- test main` | Abre las tarjetas retiradas en `http://127.0.0.1:8792`. Usa siempre `test`. Llegan a Sentry en el entorno `test` y sus archivos quedan en `app/.local`, fuera de los resultados |
 | `npm run moments -- pilot-2` | Congela los momentos de `experiment/moments/pilot-2-cards.json` y dice qué opciones tropiezan |
 | `npm run repeat -- qwen3.5:4b pilot-2 20` | El modelo decide 20 veces en cada momento: con el contexto completo y con la tarjeta. Si se corta, al repetirlo sigue donde quedó. Con el contexto completo solo funciona el mismo día UTC de la ejecución original, que en Lima termina a las 19:00, porque «7 días de pronóstico» cambia de fechas |
-| `npm run stumbles -- pilot-2` | Cuenta quién tropieza en cada momento, desde los archivos de resultados |
-| `npm run seat -- p1 pilot-2` | Silla anterior, con tareas completas, en `http://127.0.0.1:8790`. Ya no se usa en las sesiones |
+| `npm run stumbles -- pilot-2` | Cuenta quién tropieza en cada momento, desde los archivos de resultados. Con `main`, las tarjetas del protocolo 1.0 |
+| `npm run seat -- p1 pilot-2` | Silla anterior, con tareas completas, en `http://127.0.0.1:8790`. Ya no se usa |
 | `npm run model -- qwen3.5:4b pilot-2 3` | El modelo hace tres veces las tareas del segundo piloto |
 | `$env:OMIT_TOOLS="geocoding"; npm run model -- qwen3.5:4b pilot-2 3` | Lo mismo sin una herramienta. Se guarda aparte, en `pilot-2-without-geocoding`. La variable sigue activa hasta cerrar la terminal |
 | `npm run summary -- pilot-2 1` | Cuenta aciertos, errores y marcas `tool.check` desde los archivos, y lista los momentos por repetir de ese intento, en el orden del sorteo |
@@ -38,7 +37,7 @@ Las tarjetas con `test` no ensucian los resultados. Para probar cualquier otro c
 
 ## Probar el arreglo
 
-1. Escribe el cambio en `experiment/fixes/reserved.json`, con la misma forma que [el del ensayo](../experiment/fixes/pilot-2.json): `why` dice qué lo sugirió y `tool`, qué herramienta se cuenta. El cambio va en `edits` (textos de herramientas) o en `instruction` (una línea más para el agente), nunca en los dos.
+1. Escribe el cambio en `experiment/fixes/reserved.json`, con la misma forma que [el del ensayo](../experiment/fixes/pilot-2.json): `why` dice qué comentario del [experto](../experiment/review/expert-review.md) lo sugirió y `tool`, qué herramienta se cuenta. El cambio va en `edits` (textos de herramientas) o en `instruction` (una línea más para el agente), nunca en los dos.
 2. Séllalo con `npm run fingerprints -- write fix` y guárdalo en Git. Después ya no se cambia.
 3. Ejecuta `npm run fix -- qwen3.5:4b`. Son 72 corridas, **entre una hora y casi dos**, y todas deben caber en el mismo día UTC: en Lima, ese día cambia a las 19:00. El programa pide 2 h 24 min de margen, así que hay que empezar **antes de las 16:30** o esperar a que den las 19:00.
 4. Si se corta, repite el mismo comando: sigue donde quedó. Si algo falló por un servicio caído, añade `retry` cuando vuelva; cada corrida se repite una sola vez.
