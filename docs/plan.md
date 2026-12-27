@@ -26,9 +26,9 @@ Reescrito el domingo 27 a las 18:15, con el [protocolo 1.4](../experiment/protoc
 
 **Esta noche**
 - [ ] **1. Medir el arreglo** desde las 19:00: 72 corridas, una media hora, con la laptop enchufada y la tapa abierta. *(asistente)*
-- [ ] **2. Iniciar sesión en Sentry** en el navegador de la app, para las capturas. *(tú)*
+- [x] **2. Iniciar sesión en Sentry** en el navegador de la app, para las capturas. *(tú)*
 - [ ] **3. Crear la cuenta de DEV.** Sin ella no se puede publicar. *(tú)*
-- [ ] **4. Dos capturas:** las 63 corridas por `task.case` y el antes y después por `task.set`. *(asistente)*
+- [ ] **4. La captura del antes y después,** por `task.set`. Las otras dos ya están: la traza de Chennai y las 27 incorrectas por caso. *(asistente)*
 - [ ] **5. Completar los `[TODO]`** de [`post.md`](../article/post.md) con el resultado. *(asistente)*
 - [ ] **6. Grabar el video** con el [guion](../article/video-script.md) y subirlo. Es la demo que piden las bases. *(tú)*
 - [ ] **7. Leer el artículo completo** y corregirlo. El pie dice que revisaste el texto y tiene que ser cierto. *(tú)*

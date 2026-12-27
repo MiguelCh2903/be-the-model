@@ -81,7 +81,7 @@ agent.setAttributes({
 **The marks are mine.** Sentry cannot know on its own that a weather report is for the wrong day. But once they are on the spans, one query finds every wrong answer that no error announced:
 
 ```text
-span.op:gen_ai.invoke_agent task.silent_failure:true
+span.op:gen_ai.invoke_agent tags[task.silent_failure,boolean]:true
 ```
 
 Each run is one conversation, so its id and `decision.number` lead to the exact decision to go and read.
@@ -158,6 +158,10 @@ I also wrote down what "it worked" means. The model does 12 tasks that nobody ha
 
 ## Traces and Screenshots
 
+**The rain you were asked about at the top.** The selected call came back with both numbers, 10.5 and 4.6. Sentry counts no issues. The next decision, the last one, answered 4.6.
+
+![Sentry trace of one run. On the left, the decisions and tool calls; on the right, the output of weather_forecast, with precipitation_sum 10.5 and rain_sum 4.6.](../evidence/2026-12-27-chennai-both-numbers.png)
+
 **Every tool call of the first runs, by my mark and by Sentry's own status.** Look at the fourth row: 89 calls where the data was missing, and the status is `ok`.
 
 ![Sentry table of 751 tool calls grouped by tool.check and span.status. The missing_data row shows status ok and 89 calls.](../evidence/2026-12-25-tool-calls-by-check-and-status.png)
@@ -166,7 +170,9 @@ I also wrote down what "it worked" means. The model does 12 tasks that nobody ha
 
 ![Sentry trace of one run. A long column of weather_forecast calls on the left; on the right, the output of the first one, with hours from December 24 and 25.](../evidence/2026-12-25-silent-miss-ufa.png)
 
-**[TODO capture: the 63 runs by `task.case` and `task.silent_failure`]**
+**The 27 wrong answers, by situation.** Where `task.silent_failure` is `true`, the agent finished, gave a wrong answer, and not one of its tool calls had failed. Those rows add up to 22.
+
+![Sentry table of 27 wrong runs grouped by task.template and task.silent_failure. Seven situations; 22 runs show true and 5 show false.](../evidence/2026-12-27-wrong-answers-by-case.png)
 
 **[TODO capture: before and after the fix, grouped by `task.set`]**
 
