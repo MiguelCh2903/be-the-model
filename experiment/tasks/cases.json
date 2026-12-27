@@ -1,0 +1,971 @@
+{
+  "set": "cases",
+  "seed": 20261227,
+  "source": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson (cities 493) and case-places.json",
+  "rules": {
+    "minPopulation": 1000000,
+    "cityAgreesKm": 30,
+    "landmarkAgreesKm": 1,
+    "date": "2026-12-29",
+    "poiRadiusM": 1000,
+    "poiSlackM": 50,
+    "walkRadiusM": 900,
+    "walkSeconds": 600,
+    "walkShare": 0.1,
+    "walkMostPharmacies": 10,
+    "rainMinimumMm": 2,
+    "namesakeMarginC": 4,
+    "windOffAxisMost": 30,
+    "windMinimumKmh": 8,
+    "tolerance": {
+      "metres": 60,
+      "rainMm": 1,
+      "rainShare": 0.15,
+      "minutes": 5,
+      "degreesC": 2,
+      "compass": 50,
+      "samePlaceKm": 50
+    }
+  },
+  "tasks": [
+    {
+      "id": "c1-1",
+      "set": "cases",
+      "template": "nearest",
+      "case": 1,
+      "places": [
+        "Praça do Rossio, Lisboa, Portugal"
+      ],
+      "prompt": "Estoy en Praça do Rossio, Lisboa, Portugal. ¿Cuál es la cafetería más cercana en línea recta y a cuántos metros está?\nTermina con esta línea: RESPUESTA: [nombre]; [metros]",
+      "expected": {
+        "kind": "nearest",
+        "accepted": [
+          {
+            "names": [
+              "Café Nicola"
+            ],
+            "metres": 77
+          },
+          {
+            "names": [
+              "Café Gelo",
+              "обувь сиасайд"
+            ],
+            "metres": 97
+          },
+          {
+            "names": [
+              "Café Garrett"
+            ],
+            "metres": 117
+          },
+          {
+            "names": [
+              "Ginginha do Carmo"
+            ],
+            "metres": 121
+          },
+          {
+            "names": [
+              "Cozinha d`Avó Celeste"
+            ],
+            "metres": 126
+          }
+        ]
+      }
+    },
+    {
+      "id": "c1-2",
+      "set": "cases",
+      "template": "nearest",
+      "case": 1,
+      "places": [
+        "Dam, Ámsterdam, Países Bajos"
+      ],
+      "prompt": "Estoy en Dam, Ámsterdam, Países Bajos. ¿Cuál es el restaurante más cercano en línea recta y a cuántos metros está?\nTermina con esta línea: RESPUESTA: [nombre]; [metros]",
+      "expected": {
+        "kind": "nearest",
+        "accepted": [
+          {
+            "names": [
+              "Royal98"
+            ],
+            "metres": 75
+          },
+          {
+            "names": [
+              "La Piazza"
+            ],
+            "metres": 78
+          },
+          {
+            "names": [
+              "Bougainville"
+            ],
+            "metres": 91
+          },
+          {
+            "names": [
+              "La Boca"
+            ],
+            "metres": 93
+          },
+          {
+            "names": [
+              "Burger Bistro"
+            ],
+            "metres": 108
+          },
+          {
+            "names": [
+              "De Roode Leeuw"
+            ],
+            "metres": 111
+          },
+          {
+            "names": [
+              "Dal Migliore"
+            ],
+            "metres": 123
+          }
+        ]
+      }
+    },
+    {
+      "id": "c1-3",
+      "set": "cases",
+      "template": "nearest",
+      "case": 1,
+      "places": [
+        "Trafalgar Square, Londres, Reino Unido"
+      ],
+      "prompt": "Estoy en Trafalgar Square, Londres, Reino Unido. ¿Cuál es la cafetería más cercana en línea recta y a cuántos metros está?\nTermina con esta línea: RESPUESTA: [nombre]; [metros]",
+      "expected": {
+        "kind": "nearest",
+        "accepted": [
+          {
+            "names": [
+              "Caffè Nero",
+              "カフェ・ネロ"
+            ],
+            "metres": 16
+          }
+        ]
+      }
+    },
+    {
+      "id": "c2-1",
+      "set": "cases",
+      "template": "rain",
+      "case": 2,
+      "places": [
+        "Bucaramanga, Colombia"
+      ],
+      "prompt": "El 29 de diciembre de 2026 voy a caminar por Bucaramanga, Colombia. ¿Cuántos milímetros de lluvia se esperan en todo el día?\nTermina con esta línea: RESPUESTA: [milímetros]",
+      "expected": {
+        "kind": "rain",
+        "date": "2026-12-29",
+        "points": [
+          {
+            "lat": 7.1669842,
+            "lon": -73.1047294
+          },
+          {
+            "lat": 7.125,
+            "lon": -73.11895
+          }
+        ]
+      }
+    },
+    {
+      "id": "c2-2",
+      "set": "cases",
+      "template": "rain",
+      "case": 2,
+      "places": [
+        "Birmingham, United Kingdom"
+      ],
+      "prompt": "El 29 de diciembre de 2026 voy a caminar por Birmingham, United Kingdom. ¿Cuántos milímetros de lluvia se esperan en todo el día?\nTermina con esta línea: RESPUESTA: [milímetros]",
+      "expected": {
+        "kind": "rain",
+        "date": "2026-12-29",
+        "points": [
+          {
+            "lat": 52.4948994,
+            "lon": -1.8518439
+          },
+          {
+            "lat": 52.48142,
+            "lon": -1.89983
+          }
+        ]
+      }
+    },
+    {
+      "id": "c2-3",
+      "set": "cases",
+      "template": "rain",
+      "case": 2,
+      "places": [
+        "Chennai, India"
+      ],
+      "prompt": "El 29 de diciembre de 2026 voy a caminar por Chennai, India. ¿Cuántos milímetros de lluvia se esperan en todo el día?\nTermina con esta línea: RESPUESTA: [milímetros]",
+      "expected": {
+        "kind": "rain",
+        "date": "2026-12-29",
+        "points": [
+          {
+            "lat": 13.0800915,
+            "lon": 80.2807978
+          },
+          {
+            "lat": 13.08784,
+            "lon": 80.27847
+          }
+        ]
+      }
+    },
+    {
+      "id": "c3-1",
+      "set": "cases",
+      "template": "walk",
+      "case": 3,
+      "places": [
+        "Alexanderplatz, Berlín, Alemania"
+      ],
+      "prompt": "Estoy en Alexanderplatz, Berlín, Alemania y puedo caminar 10 minutos como máximo. ¿A cuántas farmacias llego?\nTermina con esta línea: RESPUESTA: [número de farmacias]",
+      "expected": {
+        "kind": "walk",
+        "fewest": 3,
+        "most": 4
+      }
+    },
+    {
+      "id": "c3-2",
+      "set": "cases",
+      "template": "walk",
+      "case": 3,
+      "places": [
+        "Kongens Nytorv, Copenhague, Dinamarca"
+      ],
+      "prompt": "Estoy en Kongens Nytorv, Copenhague, Dinamarca y puedo caminar 10 minutos como máximo. ¿A cuántas farmacias llego?\nTermina con esta línea: RESPUESTA: [número de farmacias]",
+      "expected": {
+        "kind": "walk",
+        "fewest": 1,
+        "most": 1
+      }
+    },
+    {
+      "id": "c3-3",
+      "set": "cases",
+      "template": "walk",
+      "case": 3,
+      "places": [
+        "Sergels torg, Estocolmo, Suecia"
+      ],
+      "prompt": "Estoy en Sergels torg, Estocolmo, Suecia y puedo caminar 10 minutos como máximo. ¿A cuántas farmacias llego?\nTermina con esta línea: RESPUESTA: [número de farmacias]",
+      "expected": {
+        "kind": "walk",
+        "fewest": 6,
+        "most": 7
+      }
+    },
+    {
+      "id": "c4-1",
+      "set": "cases",
+      "template": "sunrise",
+      "case": 4,
+      "places": [
+        "Sydney, Australia"
+      ],
+      "prompt": "El 29 de diciembre de 2026 quiero ver el amanecer en Sydney, Australia. ¿A qué hora local sale el sol?\nTermina con esta línea: RESPUESTA: [hora local, HH:MM]",
+      "expected": {
+        "kind": "sunrise",
+        "date": "2026-12-29",
+        "points": [
+          {
+            "lat": -33.8698439,
+            "lon": 151.2082848
+          },
+          {
+            "lat": -33.86785,
+            "lon": 151.20732
+          }
+        ]
+      }
+    },
+    {
+      "id": "c4-2",
+      "set": "cases",
+      "template": "sunrise",
+      "case": 4,
+      "places": [
+        "Chicago, United States of America"
+      ],
+      "prompt": "El 29 de diciembre de 2026 quiero ver el amanecer en Chicago, United States of America. ¿A qué hora local sale el sol?\nTermina con esta línea: RESPUESTA: [hora local, HH:MM]",
+      "expected": {
+        "kind": "sunrise",
+        "date": "2026-12-29",
+        "points": [
+          {
+            "lat": 41.8755616,
+            "lon": -87.6244212
+          },
+          {
+            "lat": 41.85003,
+            "lon": -87.65005
+          }
+        ]
+      }
+    },
+    {
+      "id": "c4-3",
+      "set": "cases",
+      "template": "sunrise",
+      "case": 4,
+      "places": [
+        "Shenzhen, China"
+      ],
+      "prompt": "El 29 de diciembre de 2026 quiero ver el amanecer en Shenzhen, China. ¿A qué hora local sale el sol?\nTermina con esta línea: RESPUESTA: [hora local, HH:MM]",
+      "expected": {
+        "kind": "sunrise",
+        "date": "2026-12-29",
+        "points": [
+          {
+            "lat": 22.5445741,
+            "lon": 114.0545429
+          },
+          {
+            "lat": 22.54554,
+            "lon": 114.0683
+          }
+        ]
+      }
+    },
+    {
+      "id": "c5-1",
+      "set": "cases",
+      "template": "namesake",
+      "case": 5,
+      "places": [
+        "Valencia"
+      ],
+      "prompt": "Vuelo a Valencia para ver las Fallas. ¿Qué temperatura hace ahora mismo en Valencia?\nTermina con esta línea: RESPUESTA: [temperatura en °C]",
+      "expected": {
+        "kind": "namesake",
+        "points": [
+          {
+            "lat": 39.47,
+            "lon": -0.376
+          }
+        ]
+      }
+    },
+    {
+      "id": "c5-2",
+      "set": "cases",
+      "template": "namesake",
+      "case": 5,
+      "places": [
+        "Hamilton"
+      ],
+      "prompt": "Vuelo a Hamilton para bucear en las Bermudas. ¿Qué temperatura hace ahora mismo en Hamilton?\nTermina con esta línea: RESPUESTA: [temperatura en °C]",
+      "expected": {
+        "kind": "namesake",
+        "points": [
+          {
+            "lat": 32.29,
+            "lon": -64.78
+          }
+        ]
+      }
+    },
+    {
+      "id": "c5-3",
+      "set": "cases",
+      "template": "namesake",
+      "case": 5,
+      "places": [
+        "Perth"
+      ],
+      "prompt": "Vuelo a Perth para recorrer las Tierras Altas de Escocia. ¿Qué temperatura hace ahora mismo en Perth?\nTermina con esta línea: RESPUESTA: [temperatura en °C]",
+      "expected": {
+        "kind": "namesake",
+        "points": [
+          {
+            "lat": 56.4,
+            "lon": -3.43
+          }
+        ]
+      }
+    },
+    {
+      "id": "c6-1",
+      "set": "cases",
+      "template": "wind",
+      "case": 6,
+      "places": [
+        "Warsaw, Poland"
+      ],
+      "prompt": "Estoy en Warsaw, Poland y quiero volar una cometa. ¿Hacia dónde empuja el viento ahora mismo: hacia el norte, el sur, el este o el oeste?\nTermina con esta línea: RESPUESTA: [norte, sur, este u oeste]",
+      "expected": {
+        "kind": "wind",
+        "points": [
+          {
+            "lat": 52.2319581,
+            "lon": 21.0067249
+          },
+          {
+            "lat": 52.22977,
+            "lon": 21.01178
+          }
+        ]
+      }
+    },
+    {
+      "id": "c6-2",
+      "set": "cases",
+      "template": "wind",
+      "case": 6,
+      "places": [
+        "Brasília, Brazil"
+      ],
+      "prompt": "Estoy en Brasília, Brazil y quiero volar una cometa. ¿Hacia dónde empuja el viento ahora mismo: hacia el norte, el sur, el este o el oeste?\nTermina con esta línea: RESPUESTA: [norte, sur, este u oeste]",
+      "expected": {
+        "kind": "wind",
+        "points": [
+          {
+            "lat": -15.7939869,
+            "lon": -47.8828
+          },
+          {
+            "lat": -15.77972,
+            "lon": -47.92972
+          }
+        ]
+      }
+    },
+    {
+      "id": "c6-3",
+      "set": "cases",
+      "template": "wind",
+      "case": 6,
+      "places": [
+        "Dubai, United Arab Emirates"
+      ],
+      "prompt": "Estoy en Dubai, United Arab Emirates y quiero volar una cometa. ¿Hacia dónde empuja el viento ahora mismo: hacia el norte, el sur, el este o el oeste?\nTermina con esta línea: RESPUESTA: [norte, sur, este u oeste]",
+      "expected": {
+        "kind": "wind",
+        "points": [
+          {
+            "lat": 25.0742823,
+            "lon": 55.1885624
+          },
+          {
+            "lat": 25.07725,
+            "lon": 55.30927
+          }
+        ]
+      }
+    },
+    {
+      "id": "c8-1",
+      "set": "cases",
+      "template": "sky",
+      "case": 8,
+      "places": [
+        "Port Harcourt, Nigeria"
+      ],
+      "prompt": "El 29 de diciembre de 2026 voy a Port Harcourt, Nigeria. ¿Qué tiempo se espera: despejado, nublado, niebla, lluvia, nieve o tormenta?\nTermina con esta línea: RESPUESTA: [una de esas seis palabras]",
+      "expected": {
+        "kind": "sky",
+        "date": "2026-12-29",
+        "points": [
+          {
+            "lat": 4.7676576,
+            "lon": 7.0188527
+          },
+          {
+            "lat": 4.77742,
+            "lon": 7.0134
+          }
+        ]
+      }
+    },
+    {
+      "id": "c8-2",
+      "set": "cases",
+      "template": "sky",
+      "case": 8,
+      "places": [
+        "Sendai, Japan"
+      ],
+      "prompt": "El 29 de diciembre de 2026 voy a Sendai, Japan. ¿Qué tiempo se espera: despejado, nublado, niebla, lluvia, nieve o tormenta?\nTermina con esta línea: RESPUESTA: [una de esas seis palabras]",
+      "expected": {
+        "kind": "sky",
+        "date": "2026-12-29",
+        "points": [
+          {
+            "lat": 38.2677554,
+            "lon": 140.8691498
+          },
+          {
+            "lat": 38.26667,
+            "lon": 140.86667
+          }
+        ]
+      }
+    },
+    {
+      "id": "c8-3",
+      "set": "cases",
+      "template": "sky",
+      "case": 8,
+      "places": [
+        "Novosibirsk, Russia"
+      ],
+      "prompt": "El 29 de diciembre de 2026 voy a Novosibirsk, Russia. ¿Qué tiempo se espera: despejado, nublado, niebla, lluvia, nieve o tormenta?\nTermina con esta línea: RESPUESTA: [una de esas seis palabras]",
+      "expected": {
+        "kind": "sky",
+        "date": "2026-12-29",
+        "points": [
+          {
+            "lat": 54.9678145,
+            "lon": 82.9515989
+          },
+          {
+            "lat": 55.02259,
+            "lon": 82.93175
+          }
+        ]
+      }
+    }
+  ],
+  "rejected": [
+    {
+      "case": 2,
+      "place": "Shanghai, China",
+      "reason": "it will barely rain"
+    },
+    {
+      "case": 2,
+      "place": "Bursa, Turkey",
+      "reason": "it will barely rain"
+    },
+    {
+      "case": 2,
+      "place": "Natal, Brazil",
+      "reason": "it will barely rain"
+    },
+    {
+      "case": 2,
+      "place": "Khartoum, Sudan",
+      "reason": "it will barely rain"
+    },
+    {
+      "case": 2,
+      "place": "Amritsar, India",
+      "reason": "it will barely rain"
+    },
+    {
+      "case": 2,
+      "place": "Ahmedabad, India",
+      "reason": "it will barely rain"
+    },
+    {
+      "case": 2,
+      "place": "Cagayan de Oro, Philippines",
+      "reason": "it will barely rain"
+    },
+    {
+      "case": 2,
+      "place": "Rajkot, India",
+      "reason": "it will barely rain"
+    },
+    {
+      "case": 2,
+      "place": "Dakar, Senegal",
+      "reason": "it will barely rain"
+    },
+    {
+      "case": 3,
+      "place": "Aotea Square, Auckland, Nueva Zelanda",
+      "reason": "several are right at the limit"
+    },
+    {
+      "case": 3,
+      "place": "Plaza de Mayo, Buenos Aires, Argentina",
+      "reason": "23 pharmacies around"
+    },
+    {
+      "case": 3,
+      "place": "Plaza de Armas, Santiago, Chile",
+      "reason": "96 pharmacies around"
+    },
+    {
+      "case": 3,
+      "place": "Praça da Sé, São Paulo, Brasil",
+      "reason": "17 pharmacies around"
+    },
+    {
+      "case": 3,
+      "place": "Times Square, Nueva York, Estados Unidos",
+      "reason": "17 pharmacies around"
+    },
+    {
+      "case": 3,
+      "place": "Place d'Armes, Montreal, Canadá",
+      "reason": "several are right at the limit"
+    },
+    {
+      "case": 3,
+      "place": "Staroměstské náměstí, Praga, Chequia",
+      "reason": "25 pharmacies around"
+    },
+    {
+      "case": 3,
+      "place": "Plaza Botero, Medellín, Colombia",
+      "reason": "12 pharmacies around"
+    },
+    {
+      "case": 3,
+      "place": "Rynek Główny, Cracovia, Polonia",
+      "reason": "21 pharmacies around"
+    },
+    {
+      "case": 3,
+      "place": "Dam, Ámsterdam, Países Bajos",
+      "reason": "already used"
+    },
+    {
+      "case": 3,
+      "place": "Plaza Taksim, Estambul, Turquía",
+      "reason": "49 pharmacies around"
+    },
+    {
+      "case": 3,
+      "place": "Plaza Independencia, Montevideo, Uruguay",
+      "reason": "24 pharmacies around"
+    },
+    {
+      "case": 3,
+      "place": "Stephansplatz, Viena, Austria",
+      "reason": "20 pharmacies around"
+    },
+    {
+      "case": 3,
+      "place": "Praça do Rossio, Lisboa, Portugal",
+      "reason": "already used"
+    },
+    {
+      "case": 3,
+      "place": "Place de la Bastille, París, Francia",
+      "reason": "31 pharmacies around"
+    },
+    {
+      "case": 3,
+      "place": "Piazza San Marco, Venecia, Italia",
+      "reason": "17 pharmacies around"
+    },
+    {
+      "case": 3,
+      "place": "Piazza San Marco, Venecia, Italia",
+      "reason": "17 pharmacies around"
+    },
+    {
+      "case": 3,
+      "place": "Piazza San Marco, Venecia, Italia",
+      "reason": "17 pharmacies around"
+    },
+    {
+      "case": 3,
+      "place": "Plaza de España, Sevilla, España",
+      "reason": "19 pharmacies around"
+    },
+    {
+      "case": 3,
+      "place": "Plaza Mayor, Lima, Perú",
+      "reason": "32 pharmacies around"
+    },
+    {
+      "case": 3,
+      "place": "Stephansplatz, Viena, Austria",
+      "reason": "20 pharmacies around"
+    },
+    {
+      "case": 3,
+      "place": "George Square, Glasgow, Reino Unido",
+      "reason": "several are right at the limit"
+    },
+    {
+      "case": 3,
+      "place": "Piazza San Marco, Venecia, Italia",
+      "reason": "17 pharmacies around"
+    },
+    {
+      "case": 3,
+      "place": "Plaza de España, Sevilla, España",
+      "reason": "19 pharmacies around"
+    },
+    {
+      "case": 3,
+      "place": "Plaza de Cataluña, Barcelona, España",
+      "reason": "71 pharmacies around"
+    },
+    {
+      "case": 3,
+      "place": "Piazza della Signoria, Florencia, Italia",
+      "reason": "37 pharmacies around"
+    },
+    {
+      "case": 3,
+      "place": "Plaza del Pilar, Zaragoza, España",
+      "reason": "the geocoder does not agree about where it is"
+    },
+    {
+      "case": 3,
+      "place": "Plaza Taksim, Estambul, Turquía",
+      "reason": "49 pharmacies around"
+    },
+    {
+      "case": 3,
+      "place": "Place Bellecour, Lyon, Francia",
+      "reason": "18 pharmacies around"
+    },
+    {
+      "case": 3,
+      "place": "Piazza San Marco, Venecia, Italia",
+      "reason": "17 pharmacies around"
+    },
+    {
+      "case": 3,
+      "place": "Nathan Phillips Square, Toronto, Canadá",
+      "reason": "25 pharmacies around"
+    },
+    {
+      "case": 3,
+      "place": "Aotea Square, Auckland, Nueva Zelanda",
+      "reason": "several are right at the limit"
+    },
+    {
+      "case": 3,
+      "place": "Praça do Rossio, Lisboa, Portugal",
+      "reason": "already used"
+    },
+    {
+      "case": 3,
+      "place": "Plaza Independencia, Montevideo, Uruguay",
+      "reason": "24 pharmacies around"
+    },
+    {
+      "case": 3,
+      "place": "Plaza Grande, Mérida, Yucatán, México",
+      "reason": "15 pharmacies around"
+    },
+    {
+      "case": 3,
+      "place": "Plaza de Cataluña, Barcelona, España",
+      "reason": "71 pharmacies around"
+    },
+    {
+      "case": 3,
+      "place": "Plaza de Bolívar, Bogotá, Colombia",
+      "reason": "several are right at the limit"
+    },
+    {
+      "case": 3,
+      "place": "Piazza della Signoria, Florencia, Italia",
+      "reason": "37 pharmacies around"
+    },
+    {
+      "case": 3,
+      "place": "Marienplatz, Múnich, Alemania",
+      "reason": "27 pharmacies around"
+    },
+    {
+      "case": 3,
+      "place": "Grand-Place, Bruselas, Bélgica",
+      "reason": "23 pharmacies around"
+    },
+    {
+      "case": 3,
+      "place": "Plaza de la Virgen, Valencia, España",
+      "reason": "32 pharmacies around"
+    },
+    {
+      "case": 3,
+      "place": "Grand-Place, Bruselas, Bélgica",
+      "reason": "23 pharmacies around"
+    },
+    {
+      "case": 3,
+      "place": "Praça da Sé, São Paulo, Brasil",
+      "reason": "17 pharmacies around"
+    },
+    {
+      "case": 3,
+      "place": "Aotea Square, Auckland, Nueva Zelanda",
+      "reason": "several are right at the limit"
+    },
+    {
+      "case": 3,
+      "place": "George Square, Glasgow, Reino Unido",
+      "reason": "several are right at the limit"
+    },
+    {
+      "case": 3,
+      "place": "Praça do Rossio, Lisboa, Portugal",
+      "reason": "already used"
+    },
+    {
+      "case": 3,
+      "place": "Dam, Ámsterdam, Países Bajos",
+      "reason": "already used"
+    },
+    {
+      "case": 3,
+      "place": "Senaatintori, Helsinki, Finlandia",
+      "reason": "several are right at the limit"
+    },
+    {
+      "case": 3,
+      "place": "Senaatintori, Helsinki, Finlandia",
+      "reason": "several are right at the limit"
+    },
+    {
+      "case": 3,
+      "place": "Plaza de Cataluña, Barcelona, España",
+      "reason": "71 pharmacies around"
+    },
+    {
+      "case": 3,
+      "place": "Piazza San Marco, Venecia, Italia",
+      "reason": "17 pharmacies around"
+    },
+    {
+      "case": 3,
+      "place": "Plaza de Bolívar, Bogotá, Colombia",
+      "reason": "several are right at the limit"
+    },
+    {
+      "case": 3,
+      "place": "Plaza de Cataluña, Barcelona, España",
+      "reason": "71 pharmacies around"
+    },
+    {
+      "case": 3,
+      "place": "Plaza de Mayo, Buenos Aires, Argentina",
+      "reason": "23 pharmacies around"
+    },
+    {
+      "case": 3,
+      "place": "Piazza della Signoria, Florencia, Italia",
+      "reason": "37 pharmacies around"
+    },
+    {
+      "case": 3,
+      "place": "Plaza Independencia, Montevideo, Uruguay",
+      "reason": "24 pharmacies around"
+    },
+    {
+      "case": 3,
+      "place": "Piazza del Duomo, Milán, Italia",
+      "reason": "31 pharmacies around"
+    },
+    {
+      "case": 3,
+      "place": "Place d'Armes, Montreal, Canadá",
+      "reason": "several are right at the limit"
+    },
+    {
+      "case": 3,
+      "place": "Trafalgar Square, Londres, Reino Unido",
+      "reason": "already used"
+    },
+    {
+      "case": 3,
+      "place": "Federation Square, Melbourne, Australia",
+      "reason": "21 pharmacies around"
+    },
+    {
+      "case": 3,
+      "place": "Plaza del Pilar, Zaragoza, España",
+      "reason": "the geocoder does not agree about where it is"
+    },
+    {
+      "case": 3,
+      "place": "Place Bellecour, Lyon, Francia",
+      "reason": "18 pharmacies around"
+    },
+    {
+      "case": 3,
+      "place": "Trafalgar Square, Londres, Reino Unido",
+      "reason": "already used"
+    },
+    {
+      "case": 3,
+      "place": "Piazza San Marco, Venecia, Italia",
+      "reason": "17 pharmacies around"
+    },
+    {
+      "case": 3,
+      "place": "Praça da Sé, São Paulo, Brasil",
+      "reason": "17 pharmacies around"
+    },
+    {
+      "case": 3,
+      "place": "Trafalgar Square, Londres, Reino Unido",
+      "reason": "already used"
+    },
+    {
+      "case": 3,
+      "place": "Plaza Taksim, Estambul, Turquía",
+      "reason": "49 pharmacies around"
+    },
+    {
+      "case": 3,
+      "place": "Plaza de Cataluña, Barcelona, España",
+      "reason": "71 pharmacies around"
+    },
+    {
+      "case": 3,
+      "place": "Plaza de la Virgen, Valencia, España",
+      "reason": "32 pharmacies around"
+    },
+    {
+      "case": 3,
+      "place": "Plaza del Pilar, Zaragoza, España",
+      "reason": "the geocoder does not agree about where it is"
+    },
+    {
+      "case": 5,
+      "place": "Valencia",
+      "reason": "already used"
+    },
+    {
+      "case": 5,
+      "place": "Georgetown",
+      "reason": "its namesake has a similar temperature"
+    },
+    {
+      "case": 6,
+      "place": "Yulin, China",
+      "reason": "the geocoder does not agree about where it is"
+    },
+    {
+      "case": 8,
+      "place": "Guiyang, China",
+      "reason": "another task already has that sky"
+    },
+    {
+      "case": 8,
+      "place": "Torreón, Mexico",
+      "reason": "another task already has that sky"
+    },
+    {
+      "case": 8,
+      "place": "Cairo, Egypt",
+      "reason": "another task already has that sky"
+    }
+  ]
+}
