@@ -6,7 +6,7 @@
 
 ## Contexto
 
-El primer arreglo no funcionó: 8 respuestas incorrectas de 36 antes y 17 después. Las bases del concurso piden contar qué salió mal **y cómo se arregló**. Además, el 27 de diciembre se publicó [otra postulación con la misma idea](https://dev.to/yarra_vivek/i-gave-a-human-my-ai-agents-job-they-both-said-10-the-answer-was-24) y un arreglo que sí funcionó.
+El primer arreglo no funcionó: 8 respuestas incorrectas de 36 antes y 17 después. Las bases del concurso piden contar qué salió mal **y cómo se arregló**. Además, el 27 de diciembre se publicó [otra postulación con la misma idea](https://dev.to/yarra_vivek/i-gave-a-human-my-ai-agents-job-they-both-said-10-the-answer-was-24-5676) y un arreglo que sí funcionó.
 
 Las trazas del primer intento dicen por qué falló, y el artículo ya anunciaba qué texto habría que probar después.
 

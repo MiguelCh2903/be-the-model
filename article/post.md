@@ -237,7 +237,7 @@ If you build agents, read your tools' texts as if you were the model: it shows y
 
 ## Two other posts to read
 
-On the day I published this, another entry came out that had the same idea on its own: [I gave a human my AI agent's job](https://dev.to/yarra_vivek/i-gave-a-human-my-ai-agents-job-they-both-said-10-the-answer-was-24). Nine people did the agent's job, and eight of them gave the same wrong answer as the agent. If you want to know which step of a trace misled your agent, read [Lineup](https://dev.to/golazo/my-agents-traces-were-all-green-so-i-put-every-step-in-a-police-lineup-1j6n).
+On the day I published this, another entry came out that had the same idea on its own: [I gave a human my AI agent's job](https://dev.to/yarra_vivek/i-gave-a-human-my-ai-agents-job-they-both-said-10-the-answer-was-24-5676). Nine people did the agent's job, and eight of them gave the same wrong answer as the agent. If you want to know which step of a trace misled your agent, read [Lineup](https://dev.to/golazo/my-agents-traces-were-all-green-so-i-put-every-step-in-a-police-lineup-1j6n).
 
 ---
 
