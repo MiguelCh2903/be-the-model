@@ -57,7 +57,9 @@ Under two minutes, no sound, with captions: a wrong answer with no error in Sent
 
 ## Code
 
-**[TODO link, if the repository goes public]**
+{% github MiguelCh2903/be-the-model no-readme %}
+
+It has the raw result of every run, the rules I froze before running, and a script that works out the figures in this post again. The working notes are in Spanish.
 
 ## How I Traced My Agent with Sentry
 

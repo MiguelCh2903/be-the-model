@@ -29,15 +29,15 @@ Reescrito el domingo 27 a las 18:15, con el [protocolo 1.4](../experiment/protoc
 - [x] **2. Iniciar sesión en Sentry** en el navegador de la app, para las capturas. *(tú)*
 - [x] **3. Crear la cuenta de DEV.** Sin ella no se puede publicar. *(tú)*
 - [x] **4. La captura del antes y después,** por `task.set`. *(asistente)*
-- [x] **5. Completar [`post.md`](../article/post.md)** con el resultado. Queda un `[TODO]`, el enlace al repositorio. *(asistente)*
+- [x] **5. Completar [`post.md`](../article/post.md)** con el resultado. Ya no queda ningún `[TODO]`. *(asistente)*
 - [x] **6. Montar el video** con las capturas reales, según el [guion](../article/video-script.md). Es la demo que piden las bases. *(asistente)*
 - [x] **6b. Subirlo a YouTube** como no listado, con tu sí, y ponerlo en el artículo: [youtu.be/9_oTL59xN10](https://youtu.be/9_oTL59xN10). *(asistente)*
 - [ ] **7. Leer el artículo completo** y corregirlo. El pie dice que revisaste el texto y tiene que ser cierto. *(tú)*
 - [x] **8. Decidir si el repositorio será público.** Sí, completo. Ya tiene licencia MIT y README en inglés, y no contiene claves ni datos personales
-- [x] **8b. Subirlo a GitHub:** desde las 20:26 está completo en `MiguelCh2903/be-the-model`, privado, rama `main`
-- [ ] **8c. Hacerlo público** y poner el enlace en el artículo, justo antes de publicar. *(tú das el sí final)*
+- [x] **8b. Subirlo a GitHub:** desde las 20:26 está completo en `MiguelCh2903/be-the-model`, rama `main`
+- [x] **8c. Hacerlo público** y poner el enlace en el artículo y en el borrador: 22:54, con tu sí
 - [x] **8d. Armar el borrador en DEV** con el título, las etiquetas, el texto y las cinco capturas. Sin publicar *(asistente)*
-- [ ] **9. Completar el borrador** con el enlace al repositorio y la declaración de uso de IA, repasar las [bases](bases.md#lista-de-verificación-de-la-postulación) y publicar una sola vez, **antes de las 2:59 a. m.** *(tú)*
+- [ ] **9. Marcar en el borrador la declaración de uso de IA,** repasar las [bases](bases.md#lista-de-verificación-de-la-postulación) y publicar una sola vez, **antes de las 2:59 a. m.** *(tú)*
 - [ ] **10. Abrir la publicación sin iniciar sesión** y probar cada enlace, la etiqueta y las imágenes. *(los dos)*
 
 **Por decidir**
@@ -64,7 +64,7 @@ Reescrito el domingo 27 a las 18:15, con el [protocolo 1.4](../experiment/protoc
 - **Qué se arregla:** `weather_forecast`, por el caso de la lluvia: 6 de 9 respuestas incorrectas y un texto que el experto no entendió. Sin contar los fallos de formato, empataría a 5 con el del viento.
 - **El arreglo** copia las definiciones oficiales de Open-Meteo en un campo que estaba vacío. Lo redactó el asistente y el experto lo aprobó.
 - **El arreglo no funcionó:** 8 respuestas incorrectas de 36 con los textos originales y 17 con el nuevo ([detalle](experimento.md#resultado-del-arreglo-27-de-diciembre)).
-- **Todo está en el Git local,** en la rama `main`, y en el repositorio privado `MiguelCh2903/be-the-model` de GitHub.
+- **Todo está en el Git local,** en la rama `main`, y en el repositorio público [`MiguelCh2903/be-the-model`](https://github.com/MiguelCh2903/be-the-model) de GitHub.
 
 ## Estado al 26 de diciembre
 

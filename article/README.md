@@ -1,6 +1,6 @@
 # article
 
-**[`post.md`](post.md)** es el borrador, en inglés. Tiene escrito todo lo que se midió, también que el arreglo no funcionó. Lo que falta está marcado con `[TODO]`: el enlace al repositorio. El guion del video está en [`video-script.md`](video-script.md) y sus escenas en [`video/`](video/index.html).
+**[`post.md`](post.md)** es el borrador, en inglés. Tiene escrito todo lo que se midió, también que el arreglo no funcionó. Ya está completo y copiado en un borrador de DEV. El guion del video está en [`video-script.md`](video-script.md) y sus escenas en [`video/`](video/index.html).
 
 `node article/check-numbers.ts` recalcula cada cifra medida desde los archivos, avisa si el texto dice otra cosa y cuenta lo que falta. Con `causes` al final, muestra además las causas de los tropiezos. Hay que ejecutarlo después de cada cambio y antes de publicar.
 
@@ -59,7 +59,7 @@ Sale del ensayo del 24 de diciembre, con momentos elegidos a mano. Sirve para es
 ## Antes de publicar
 
 - [ ] [Lista de verificación de las bases](../docs/bases.md#lista-de-verificación-de-la-postulación) completa
-- [ ] No queda ningún `[TODO]` y `node article/check-numbers.ts` no marca errores
+- [x] No queda ningún `[TODO]` y `node article/check-numbers.ts` no marca errores
 - [ ] Cada número nuevo tiene su archivo o captura, y está en el comprobador
 - [x] Las imágenes se subieron a DEV: las rutas a `../evidence/` solo funcionan aquí. Sus direcciones están en [`dev-images.json`](dev-images.json)
 - [ ] Se dice que hubo un solo experto, que es quien postula y que ya conocía el proyecto
