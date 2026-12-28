@@ -61,8 +61,8 @@ be-the-model/
 │   └── adr/          Una decisión por archivo
 ├── app/              El bucle del agente y las mediciones; también las tarjetas, que ya no se usan
 ├── experiment/       Protocolos, tareas, revisión del experto y resultados crudos
-├── evidence/         Capturas de Sentry y material del video
-├── article/          Borrador del artículo para DEV, en inglés, y su comprobador de cifras
+├── evidence/         Capturas de Sentry
+├── article/          Borrador del artículo para DEV, en inglés, su comprobador de cifras y las escenas del video
 └── reference/        Prototipos previos; no son el producto
 ```
 

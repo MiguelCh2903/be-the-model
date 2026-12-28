@@ -172,6 +172,7 @@ facts.push(
 );
 
 // Before and after the fix, counted by the same rule that the runner applies.
+let fixResult: { original: number; fixed: number; pairs: number } | undefined;
 const versions = VERSIONS.map((version) => `cases-reserved-${version}`);
 if (versions.every((group) => existsSync(join(RESULTS_DIR, group)))) {
   const planned = (read(TASKS_DIR, "cases-reserved.json").tasks as { id: string }[]).flatMap(({ id }) => [1, 2, 3].map((attempt) => ({ taskId: id, attempt })));
@@ -179,6 +180,7 @@ if (versions.every((group) => existsSync(join(RESULTS_DIR, group)))) {
   if (pending) console.log(`The fix is still being measured: ${pending} pairs to go`);
   else {
     console.log(`The fix: ${conclusion}. Left out in both versions: ${lost.join(", ") || "none"}`);
+    fixResult = { original: original.wrong, fixed: fixed.wrong, pairs };
     facts.push(`| Original texts | ${original.wrong} of ${pairs} | ${original.silent} |`, `| New text | ${fixed.wrong} of ${pairs} | ${fixed.silent} |`);
 
     // A failed run that an outage spoiled does not count: its repeat does.
@@ -239,9 +241,26 @@ function rainAnswer(run: RunRecord) {
   return { told, truth: truth[0]!, cause, choice };
 }
 
+// The video says some of the same things on screen, and repeats the sealed text word for word.
+const video = readFileSync(join(import.meta.dirname, "video", "index.html"), "utf8").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+const chennaiRun = caseRuns.find(({ runId }) => runId === "c2-3-qwen3.5-4b-a2-d274c8ba")!;
+const bothNumbers = JSON.parse(chennaiRun.steps.findLast(({ call }) => call?.name === "weather_forecast")!.result!.text).daily;
+const onScreen = [
+  `${bothNumbers.precipitation_sum[0]} precipitation_sum`,
+  `${bothNumbers.rain_sum[0]} rain_sum`,
+  `It told the traveler ${chennaiRun.verdict!.answerLine}`,
+  `${failed.length} wrong answers in ${caseRuns.length} runs`,
+  `${failed.filter(({ silentFailure }) => silentFailure).length} where not one tool call had failed`,
+  edits[0].to,
+  `Before ${fixResult!.original} After ${fixResult!.fixed} wrong answers, of ${fixResult!.pairs} with each text`,
+];
+const missing = onScreen.filter((text) => !video.includes(text));
+for (const text of missing) console.log(`NOT IN THE VIDEO: ${text}`);
+console.log(`${onScreen.length - missing.length} of ${onScreen.length} statements of the video match the files`);
+
 const wrong = facts.filter((fact) => !post.includes(fact));
 for (const fact of wrong) console.log(`NOT IN THE POST: ${fact}`);
 console.log(`${facts.length - wrong.length} of ${facts.length} measured statements match the files`);
 const todo = post.match(/\*\*\[TODO[^\]]*\]\*\*/g) ?? [];
 console.log(`${todo.length} left to write, ${post.replace(/\*\*\[TODO[^\]]*\]\*\*/g, "").split(/\s+/).length} words so far`);
-process.exitCode = wrong.length ? 1 : 0;
+process.exitCode = wrong.length || missing.length ? 1 : 0;

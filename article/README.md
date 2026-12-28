@@ -1,6 +1,6 @@
 # article
 
-**[`post.md`](post.md)** es el borrador, en inglés. Tiene escrito todo lo que se midió, también que el arreglo no funcionó. Lo que falta está marcado con `[TODO]`: el video y el enlace al repositorio. El guion del video está en [`video-script.md`](video-script.md).
+**[`post.md`](post.md)** es el borrador, en inglés. Tiene escrito todo lo que se midió, también que el arreglo no funcionó. Lo que falta está marcado con `[TODO]`: el video y el enlace al repositorio. El guion del video está en [`video-script.md`](video-script.md) y sus escenas en [`video/`](video/index.html).
 
 `node article/check-numbers.ts` recalcula cada cifra medida desde los archivos, avisa si el texto dice otra cosa y cuenta lo que falta. Con `causes` al final, muestra además las causas de los tropiezos. Hay que ejecutarlo después de cada cambio y antes de publicar.
 

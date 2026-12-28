@@ -1,6 +1,6 @@
 # evidence
 
-Capturas de Sentry y material del video.
+Capturas de Sentry que usa el artículo. Las del video están en [`article/video/assets/`](../article/video/assets/).
 
 - Nombre: `AAAA-MM-DD-que-muestra.png`.
 - Cada captura del artículo indica de qué ejecución de `experiment/results/` sale.
@@ -21,6 +21,16 @@ Capturas de Sentry y material del video.
 Están recortadas para dejar fuera la barra lateral. En la segunda se plegaron partes de la respuesta para que se vean las horas, y la lista de la izquierda sigue más abajo. No se cambió ningún dato.
 
 Miden más de 2200 píxeles de ancho. Cada una se tomó en cuatro o nueve partes, con la página ampliada al doble, y se unieron sin retocarlas. Las que falten deben tener esa misma calidad.
+
+## Capturas del video
+
+Tres son copias de las de arriba: `chennai-call`, `wrong-by-case` y `before-after`. Las otras tres solo están en el video:
+
+| Archivo | Qué muestra | De dónde sale |
+|---|---|---|
+| [chennai-answer](../article/video/assets/chennai-answer.png) | La respuesta final de la misma corrida de Chennai, 4.6, e *Issues 0* | Traza `0ca18d6d4bbe4e7c96311ec981519b5d`, span `a60ad9d712e6760c` |
+| [la-paz-answer](../article/video/assets/la-paz-answer.png) | Con el texto nuevo, el agente responde 20 y descarta 34.9 | Traza `b557219b608949b7beeaf6c5a26c2792`, span `a7bf387b3fe04d0f`, entorno `cases-reserved` |
+| [form](../article/video/assets/form.png) | El caso de la lluvia como lo respondió el experto, en español | `experiment/review/answers.json`, caso 2 |
 
 ## Capturas que harán falta
 

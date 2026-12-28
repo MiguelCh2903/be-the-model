@@ -30,7 +30,8 @@ Reescrito el domingo 27 a las 18:15, con el [protocolo 1.4](../experiment/protoc
 - [x] **3. Crear la cuenta de DEV.** Sin ella no se puede publicar. *(tú)*
 - [x] **4. La captura del antes y después,** por `task.set`. *(asistente)*
 - [x] **5. Completar [`post.md`](../article/post.md)** con el resultado. Quedan dos `[TODO]`, el video y el enlace al repositorio. *(asistente)*
-- [ ] **6. Grabar el video** con el [guion](../article/video-script.md) y subirlo. Es la demo que piden las bases. *(tú)*
+- [x] **6. Montar el video** con las capturas reales, según el [guion](../article/video-script.md). Es la demo que piden las bases. *(asistente)*
+- [ ] **6b. Verlo, subirlo** y pasar el enlace para ponerlo en el artículo. *(tú)*
 - [ ] **7. Leer el artículo completo** y corregirlo. El pie dice que revisaste el texto y tiene que ser cierto. *(tú)*
 - [x] **8. Decidir si el repositorio será público.** Sí, completo. Ya tiene licencia MIT y README en inglés, y no contiene claves ni datos personales
 - [x] **8b. Subirlo a GitHub:** desde las 20:26 está completo en `MiguelCh2903/be-the-model`, privado, rama `main`

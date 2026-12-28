@@ -233,4 +233,4 @@ If you want to know *which step* of a trace misled your agent, read [Lineup](htt
 
 ---
 
-*Map data © OpenStreetMap contributors. Weather data by Open-Meteo. I built this with an AI coding assistant, Claude Code. It found the eight situations, wrote the options, worded the fix and drafted this post. The eight choices are mine, and so are the decisions; I reviewed the text.*
+*Map data © OpenStreetMap contributors. Weather data by Open-Meteo. I built this with an AI coding assistant, Claude Code. It found the eight situations, wrote the options, worded the fix, drafted this post and put the video together with [HyperFrames](https://github.com/heygen-com/hyperframes). The eight choices are mine, and so are the decisions; I reviewed the text.*

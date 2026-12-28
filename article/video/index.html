@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<!-- The demo of post.md. Every screen is a real capture; every figure is checked by ../check-numbers.ts. -->
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1920, height=1080">
+<title>be-the-model: demo</title>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+/* Two fonts that come with Windows; elsewhere the fallbacks take over. */
+@font-face { font-family:Bahnschrift; src:local("Bahnschrift"); font-weight:300 700 }
+:root { --sky:#e6ebee; --ink:#16212a; --soft:#50606c; --line:#bcc8d0; --right:#0a6e5a; --wrong:#c2371f; --mark-right:#4fe3bd; --mark-wrong:#ff7a62 }
+* { box-sizing:border-box; margin:0 }
+body { background:var(--sky) }
+#root { position:relative; width:1920px; height:1080px; overflow:hidden; background:var(--sky); color:var(--ink); font-family:Bahnschrift,"Segoe UI",sans-serif }
+.scene { position:absolute; inset:0 }
+code, .mono { font-family:Consolas,monospace; font-weight:700 }
+.panel { position:absolute; overflow:hidden; border-radius:14px; background:#2b292f; box-shadow:0 2px 0 #fff8, 0 18px 40px #16212a33 }
+.panel.paper { background:#f4f5f1 }
+.cam { position:absolute; left:0; top:0; transform-origin:0 0 }
+.cam img { display:block }
+.box { position:absolute; border:5px solid var(--mark-right); border-radius:10px }
+.box.bad { border-color:var(--mark-wrong) }
+.cap { position:absolute; left:80px; right:80px; bottom:64px; font-size:54px; line-height:1.18; font-weight:600; letter-spacing:-.2px }
+.cap b { color:var(--wrong); font-weight:700 }
+.cap i { color:var(--right); font-style:normal; font-weight:700 }
+.side { position:absolute }
+.tag { font-size:28px; color:var(--soft) }
+.big { font-size:200px; line-height:.9; font-weight:700; letter-spacing:-4px; font-variant-numeric:tabular-nums }
+.bad-t { color:var(--wrong) } .good-t { color:var(--right) }
+
+#s1 h1 { position:absolute; left:120px; top:112px; right:120px; font-size:84px; line-height:1.08; font-weight:700; letter-spacing:-1px }
+#names { position:absolute; left:120px; top:392px }
+#names div { font-size:88px; line-height:1.27 }
+#s1 .cap { left:120px }
+
+.gauge { position:absolute; left:1384px; top:120px; width:170px; height:700px; border:6px solid var(--ink); border-top:0; border-radius:0 0 26px 26px; background:#fff }
+.gauge .fill { position:absolute; left:0; right:0; bottom:0; transform-origin:50% 100%; border-radius:0 0 19px 19px }
+#total { height:583px; background:#7fc9b8 }
+#rain { height:256px; background:#e2705b }
+.tick { position:absolute; right:100%; margin-right:18px; font-size:28px; color:var(--soft); transform:translateY(50%); white-space:nowrap }
+.level { position:absolute; left:1578px; width:270px; font-size:58px; font-weight:700; line-height:1 }
+.level span { display:block; margin-top:8px; font:700 28px/1.2 Consolas,monospace }
+.level em { display:block; margin-top:4px; font-style:normal; font-weight:400; font-size:28px; color:var(--soft) }
+
+.quote { font-size:46px; line-height:1.3; font-weight:400 }
+.note { font-size:28px; line-height:1.35; color:var(--soft) }
+
+.text { position:absolute; left:80px; right:80px; padding:34px 44px; border-radius:14px; background:#fff; border:2px solid var(--line) }
+.text h2 { font-size:32px; font-weight:600; color:var(--soft); margin-bottom:14px }
+.text p { font:400 40px/1.5 Consolas,monospace; color:#5d6b75 }
+.text p strong { color:var(--ink); font-weight:700 }
+
+#s9 p { position:absolute; left:120px; right:200px; font-weight:700; letter-spacing:-1px }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="113" data-width="1920" data-height="1080">
+
+  <section id="s1" class="scene clip" data-start="0" data-duration="10.4" data-track-index="1">
+    <h1>How much rain should you expect in a day?<br>Four of the fields the weather tool offers:</h1>
+    <div id="names" class="mono"><div>rain_sum</div><div>showers_sum</div><div>precipitation_sum</div><div>precipitation_hours</div></div>
+    <p class="cap" id="c1">It explains none of them. Which one do you ask for?</p>
+  </section>
+
+  <section id="s2" class="scene clip" data-start="10" data-duration="15.4" data-track-index="2">
+    <div class="panel" style="left:80px;top:80px;width:1180px;height:780px"><div class="cam" id="cam2"><img src="./assets/chennai-call.png" width="2232" height="1394" alt="">
+      <div class="box" id="b2a" style="left:1494px;top:1086px;width:330px;height:84px"></div><div class="box bad" id="b2b" style="left:1494px;top:1190px;width:330px;height:82px"></div></div></div>
+    <div id="g2">
+      <div class="gauge"><div class="fill" id="total"></div><div class="fill" id="rain"></div>
+        <span class="tick" style="bottom:0">0 mm</span><span class="tick" style="bottom:278px">5</span><span class="tick" style="bottom:556px">10</span></div>
+      <div class="level good-t" id="l2a" style="top:206px">10.5<span>precipitation_sum</span><em>the whole day</em></div>
+      <div class="level bad-t" id="l2b" style="top:534px">4.6<span>rain_sum</span><em>no showers</em></div>
+    </div>
+    <p class="cap" id="c2a">This is my agent choosing, for a trip to Chennai, India.</p>
+    <p class="cap" id="c2b">One call brought both numbers. That call worked.</p>
+  </section>
+
+  <section id="s3" class="scene clip" data-start="25" data-duration="11.4" data-track-index="1">
+    <div class="panel" style="left:80px;top:80px;width:1180px;height:780px"><div class="cam" id="cam3"><img src="./assets/chennai-answer.png" width="2232" height="2042" alt="">
+      <div class="box bad" id="b3a" style="left:1404px;top:1656px;width:240px;height:56px"></div><div class="box" id="b3b" style="left:2094px;top:20px;width:134px;height:60px"></div></div></div>
+    <div class="side" id="q3" style="left:1330px;top:120px;width:510px"><p class="tag">The agent, in Spanish. In English:</p><p class="quote" style="margin-top:18px">“For rain specifically, <b class="bad-t">4.6 mm</b> are expected during the whole day.”</p></div>
+    <div class="side" id="n3" style="left:1330px;top:560px;width:510px"><p class="tag">Issues in Sentry</p><p class="big">0</p></div>
+    <p class="cap" id="c3a">It told the traveler <b>4.6</b>.</p>
+    <p class="cap" id="c3b">Wrong answer, and nothing turned red.</p>
+  </section>
+
+  <section id="s4" class="scene clip" data-start="36" data-duration="14.4" data-track-index="2">
+    <div class="panel" style="left:80px;top:80px;width:1180px;height:780px"><div class="cam" id="cam4"><img src="./assets/wrong-by-case.png" width="2232" height="1962" alt="">
+      <div class="box bad" id="b4a" style="left:1262px;top:1070px;width:916px;height:476px"></div><div class="box bad" id="b4b" style="left:1262px;top:1658px;width:916px;height:84px"></div></div></div>
+    <div class="side" id="n4a" style="left:1330px;top:100px;width:530px"><p class="big">27</p><p class="quote" style="margin-top:14px">wrong answers in 63 runs</p></div>
+    <div class="side" id="n4b" style="left:1330px;top:480px;width:530px"><p class="big bad-t">22</p><p class="quote" style="margin-top:14px">where not one tool call had failed</p></div>
+    <p class="cap" id="c4a">Code marks each wrong answer on its span. Then I ask Sentry.</p>
+    <p class="cap" id="c4b">An error dashboard would have shown <b>none of those 22</b>.</p>
+  </section>
+
+  <section id="s5" class="scene clip" data-start="50" data-duration="14.4" data-track-index="1">
+    <div class="panel paper" style="left:80px;top:80px;width:1000px;height:780px"><div class="cam" id="cam5"><img src="./assets/form.png" width="2040" height="2880" alt=""></div></div>
+    <div class="side" id="q5a" style="left:1150px;top:120px;width:690px"><p class="tag">What would you ask for?</p><p class="mono good-t" style="font-size:62px;margin-top:12px">precipitation_sum</p><p class="quote" style="margin-top:8px">The one that works.</p></div>
+    <div class="side" id="q5b" style="left:1150px;top:430px;width:690px"><p class="tag">Is the tool’s text clear?</p><p class="big bad-t" style="font-size:150px;margin-top:16px">No</p></div>
+    <p class="cap" id="c5a">So I sat in its chair: same text, same choice.</p>
+    <p class="cap" id="c5b">I got it right, and still marked the text as <b>not clear</b>.</p>
+  </section>
+
+  <section id="s6" class="scene clip" data-start="64" data-duration="13.4" data-track-index="2">
+    <div class="text" id="t6a" style="top:80px"><h2>What the tool said about its daily fields</h2><p>(nothing)</p></div>
+    <div class="text" id="t6b" style="top:290px"><h2>What I added: the definitions in the official documentation</h2><p><strong>precipitation_sum: sum of daily precipitation (including rain, showers and snowfall), in mm. rain_sum: sum of daily rain, in mm.</strong> showers_sum: sum of daily showers, in mm. snowfall_sum: sum of daily snowfall, in cm. precipitation_hours: the number of hours with rain.</p></div>
+    <p class="cap" id="c6a">One change to the tool.</p>
+    <p class="cap" id="c6b">Then 12 new cities, 3 times with each text.</p>
+  </section>
+
+  <section id="s7" class="scene clip" data-start="77" data-duration="14.4" data-track-index="1">
+    <div class="panel" style="left:80px;top:80px;width:1080px;height:780px"><div class="cam" id="cam7"><img src="./assets/before-after.png" width="2252" height="1430" alt="">
+      <div class="box bad" id="b7a" style="left:1392px;top:1306px;width:812px;height:88px"></div><div class="box bad" id="b7b" style="left:1392px;top:1110px;width:812px;height:88px"></div></div></div>
+    <div class="side" id="n7a" style="left:1230px;top:100px;width:300px"><p class="tag">Before</p><p class="big">8</p></div>
+    <div class="side" id="n7b" style="left:1540px;top:100px;width:340px"><p class="tag">After</p><p class="big bad-t">17</p></div>
+    <p class="side quote" id="n7c" style="left:1230px;top:350px;width:610px">wrong answers, of 36 with each text</p>
+    <p class="side note" id="n7d" style="left:1230px;top:660px;width:610px">Sentry shows 19 because it also counts two runs that a service outage spoiled. I repeated each one once.</p>
+    <p class="cap" id="c7a">Same questions, before and after.</p>
+    <p class="cap" id="c7b"><b>My fix did not work.</b></p>
+  </section>
+
+  <section id="s8" class="scene clip" data-start="91" data-duration="13.4" data-track-index="2">
+    <div class="panel" style="left:80px;top:80px;width:1080px;height:780px"><div class="cam" id="cam8"><img src="./assets/la-paz-answer.png" width="846" height="761" alt="">
+      <div class="box bad" id="b8a" style="left:191px;top:395px;width:104px;height:36px;border-width:3px"></div><div class="box" id="b8b" style="left:76px;top:434px;width:640px;height:76px;border-width:3px"></div></div></div>
+    <div class="side" id="q8" style="left:1230px;top:120px;width:620px"><p class="tag">La Paz, with the new text. In English:</p><p class="quote" style="margin-top:18px">“<b class="bad-t">20 mm</b> of rain are expected during the whole day. <span id="q8b">(The total precipitation would be <b class="good-t">34.9 mm</b>, which also includes possible snow.)”</span></p></div>
+    <p class="cap" id="c8a">The traces show why.</p>
+    <p class="cap" id="c8b">It used the definition to <b>throw away the right number</b>.</p>
+  </section>
+
+  <section id="s9" class="scene clip" data-start="104" data-duration="9" data-track-index="1">
+    <p id="e1" style="top:250px;font-size:112px;line-height:1.08">Sit in the chair<br>to find where to look.</p>
+    <p id="e2" style="top:540px;font-size:112px;line-height:1.08" class="bad-t">Then measure.</p>
+    <p id="e3" style="top:800px;font-size:38px;font-weight:400;letter-spacing:0;color:var(--soft)">be-the-model · Sentry Agent Tracing Challenge. Real captures and real runs.<br>Video built with HyperFrames and an AI assistant.</p>
+  </section>
+</div>
+
+<script>
+window.__timelines = window.__timelines || {};
+const tl = gsap.timeline({ paused: true });
+const IN = "power3.out", MOVE = "power2.inOut";
+const show = (sel, at, from = { y: 26 }) => tl.fromTo(sel, { opacity: 0, ...from }, { opacity: 1, x: 0, y: 0, duration: 0.55, ease: IN }, at);
+const hide = (sel, at) => tl.to(sel, { opacity: 0, duration: 0.3, ease: "power1.in" }, at);
+// A camera over an image: which rectangle of the image fills the panel.
+const view = (panelWidth, x, y, width) => ({ scale: panelWidth / width, x: (-x * panelWidth) / width, y: (-y * panelWidth) / width });
+const look = (sel, at, v) => tl.set(sel, v, at);
+const move = (sel, at, v, duration = 1.6) => tl.to(sel, { ...v, duration, ease: MOVE }, at);
+const mark = (sel, at) => tl.fromTo(sel, { opacity: 0, scale: 1.12 }, { opacity: 1, scale: 1, duration: 0.45, ease: IN }, at);
+const swap = (a, b, at) => { hide(a, at); show(b, at + 0.3); };
+const scene = (sel, at, end) => { tl.fromTo(sel, { opacity: 0 }, { opacity: 1, duration: 0.4 }, at); if (end) tl.to(sel, { opacity: 0, duration: 0.4 }, end); };
+
+// 1. The reader's turn
+tl.fromTo("#names div", { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.5, ease: IN, stagger: 0.55 }, 1.2);
+show("#c1", 4.4);
+tl.to("#s1", { opacity: 0, duration: 0.4 }, 10);
+
+// 2. Both numbers
+scene("#s2", 10, 25);
+look("#cam2", 0, view(1180, 0, 0, 2232));
+show("#c2a", 10.3); move("#cam2", 13.4, view(1180, 1345, 800, 887)); swap("#c2a", "#c2b", 14.6);
+mark("#b2a", 15.4); mark("#b2b", 17.2);
+tl.fromTo("#g2", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 14.8);
+tl.fromTo("#total", { scaleY: 0 }, { scaleY: 1, duration: 1.2, ease: MOVE }, 15.5); show("#l2a", 16.1, { x: -20 });
+tl.fromTo("#rain", { scaleY: 0 }, { scaleY: 1, duration: 0.9, ease: MOVE }, 17.4); show("#l2b", 17.9, { x: -20 });
+
+// 3. The answer, and no alarm
+scene("#s3", 25, 36);
+look("#cam3", 0, view(1180, 1345, 1200, 887));
+show("#c3a", 25.3); mark("#b3a", 26.6); show("#q3", 26.2);
+move("#cam3", 30.6, view(1180, 1345, 0, 887)); swap("#c3a", "#c3b", 31.2); mark("#b3b", 32.2); show("#n3", 32.3);
+
+// 4. How often
+scene("#s4", 36, 50);
+look("#cam4", 0, view(1180, 0, 0, 2232));
+show("#c4a", 36.3); show("#n4a", 37.6);
+move("#cam4", 40.4, view(1180, 700, 960, 1500)); mark("#b4a", 42.2); mark("#b4b", 42.5); show("#n4b", 42.8); swap("#c4a", "#c4b", 44.6);
+
+// 5. The chair
+scene("#s5", 50, 64);
+look("#cam5", 0, view(1000, 60, 90, 1900));
+show("#c5a", 50.3); move("#cam5", 53.2, view(1000, 60, 1040, 1900)); show("#q5a", 54.6);
+move("#cam5", 57.4, view(1000, 60, 1330, 1900), 1.2); show("#q5b", 58.6); swap("#c5a", "#c5b", 59.6);
+
+// 6. The change
+scene("#s6", 64, 77);
+show("#t6a", 64.3); show("#c6a", 64.6); show("#t6b", 66.4); swap("#c6a", "#c6b", 72.4);
+
+// 7. The result
+scene("#s7", 77, 91);
+look("#cam7", 0, view(1080, 0, 0, 2252));
+show("#c7a", 77.3); move("#cam7", 79.4, view(1080, 700, 322, 1540)); mark("#b7a", 81.2); show("#n7a", 81.2); show("#n7c", 81.8);
+mark("#b7b", 83); show("#n7b", 83); swap("#c7a", "#c7b", 84.4); show("#n7d", 85.4);
+
+// 8. Why
+scene("#s8", 91, 104);
+look("#cam8", 0, view(1080, 36, 8, 800));
+show("#c8a", 91.3); show("#q8", 92); mark("#b8a", 92.8); mark("#b8b", 95.6);
+tl.fromTo("#q8b", { opacity: 0 }, { opacity: 1, duration: 0.6 }, 95.6); swap("#c8a", "#c8b", 98);
+
+// 9. What stays
+scene("#s9", 104);
+show("#e1", 104.2); show("#e2", 106); show("#e3", 107);
+window.__timelines.main = tl;
+</script>
+</body>
+</html>
