@@ -17,8 +17,8 @@ Which one do you ask for?
 
 My agent got both numbers in one call. It told the traveler 4.6.
 
-![Sentry trace of one run. On the left, the decisions and tool calls; on the right, the output of weather_forecast, with precipitation_sum 10.5 and rain_sum 4.6.](../evidence/2026-12-27-chennai-both-numbers.png)
-*That run in Sentry. The selected call returned both numbers. Top right: Issues 0.*
+[![Sentry trace of one run. On the left, the decisions and tool calls; on the right, the output of weather_forecast, with precipitation_sum 10.5 and rain_sum 4.6.](../evidence/2026-12-27-chennai-both-numbers.png)](../evidence/2026-12-27-chennai-both-numbers.png)
+*That run in Sentry. The selected call returned both numbers. Top right: Issues 0. Click any screenshot to see it in full size.*
 
 So I sat in its chair: I read what the tools had told it, chose what I would do, and marked whether the text was clear. **If I can't tell what a tool is asking for, why would the model?**
 
@@ -144,7 +144,7 @@ My coding assistant read the texts of the tools and called them with every optio
 
 The model gave 27 wrong answers in 63 runs. **In 22 of those 27, not one tool call had failed.** An error dashboard would not have shown them.
 
-![Sentry table of 27 wrong runs grouped by task.template and task.silent_failure. Seven situations; 22 runs show true and 5 show false.](../evidence/2026-12-27-wrong-answers-by-case.png)
+[![Sentry table of 27 wrong runs grouped by task.template and task.silent_failure. Seven situations; 22 runs show true and 5 show false.](../evidence/2026-12-27-wrong-answers-by-case.png)](../evidence/2026-12-27-wrong-answers-by-case.png)
 *The 27 wrong answers in Sentry, by situation. The rows where `task.silent_failure` is `true` add up to 22.*
 
 I got three of them wrong too: the wind, the café and the pharmacies. All three times I had said the text was clear. If I had only reviewed the texts that looked unclear, I would have missed them.
@@ -170,7 +170,7 @@ I also wrote down in advance what would count as success. The model does 12 new 
 | Original texts | 8 of 36 | 6 |
 | New text | 17 of 36 | 12 |
 
-![Sentry table of the runs grouped by task.set and task.correct. Original texts: 28 right and 8 wrong. New text: 19 right and 19 wrong.](../evidence/2026-12-27-fix-before-after.png)
+[![Sentry table of the runs grouped by task.set and task.correct. Original texts: 28 right and 8 wrong. New text: 19 right and 19 wrong.](../evidence/2026-12-27-fix-before-after.png)](../evidence/2026-12-27-fix-before-after.png)
 *The same comparison in Sentry. It counts 19 wrong with the new text because it includes two runs that a service outage spoiled. I repeated each one once, as the rules said.*
 
 Then I went back to the traces of those 25 wrong answers:
@@ -200,11 +200,11 @@ The other three screenshots are above, next to what they show.
 
 **Every tool call of the first runs, by my mark and by Sentry's own status.** The fourth row is the one to look at: 89 calls where the data was missing, and the status is `ok`.
 
-![Sentry table of 751 tool calls grouped by tool.check and span.status. The missing_data row shows status ok and 89 calls.](../evidence/2026-12-25-tool-calls-by-check-and-status.png)
+[![Sentry table of 751 tool calls grouped by tool.check and span.status. The missing_data row shows status ok and 89 calls.](../evidence/2026-12-25-tool-calls-by-check-and-status.png)](../evidence/2026-12-25-tool-calls-by-check-and-status.png)
 
 **One silent miss, and what came after.** The agent needed the temperature in Ufa, Russia, on December 30. The selected call came back with 25 hours, from December 24 to December 25, and no error. The agent then asked for the weather 12 more times, was refused every time, and used up its 15 turns without an answer.
 
-![Sentry trace of one run. A long column of weather_forecast calls on the left; on the right, the output of the first one, with hours from December 24 and 25.](../evidence/2026-12-25-silent-miss-ufa.png)
+[![Sentry trace of one run. A long column of weather_forecast calls on the left; on the right, the output of the first one, with hours from December 24 and 25.](../evidence/2026-12-25-silent-miss-ufa.png)](../evidence/2026-12-25-silent-miss-ufa.png)
 
 ## Bonus
 
