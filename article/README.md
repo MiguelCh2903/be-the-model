@@ -22,6 +22,16 @@ La persona responsable del proyecto jugó las tarjetas, le gustaron y aun así n
 
 Nunca decir «personas» ni «participantes»: hubo un solo experto, y es quien postula. Tampoco presentar como suyo lo que propuso el asistente.
 
+## Cómo se escribe
+
+Sale de leer, el 27 de diciembre, 13 proyectos del concurso, entre ellos los de más reacciones:
+
+- El resultado, con sus números, aparece en la primera pantalla. Aquí también, aunque sea malo.
+- Cada captura va junto a la frase que demuestra, y su pie dice dónde mirar.
+- El título de cada hallazgo dice qué se encontró, no «Resultados».
+- Frases completas y normales. Sin lemas, sin frases cortas para dar efecto y con pocas negritas.
+- Los límites se dicen claro y en pocas líneas.
+
 ## Material que ya hay
 
 Sale del ensayo del 24 de diciembre, con momentos elegidos a mano. Sirve para escribir el borrador; las cifras finales salen del protocolo congelado.
