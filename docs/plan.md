@@ -33,7 +33,8 @@ Reescrito el domingo 27 a las 18:15, con el [protocolo 1.4](../experiment/protoc
 - [ ] **6. Grabar el video** con el [guion](../article/video-script.md) y subirlo. Es la demo que piden las bases. *(tú)*
 - [ ] **7. Leer el artículo completo** y corregirlo. El pie dice que revisaste el texto y tiene que ser cierto. *(tú)*
 - [x] **8. Decidir si el repositorio será público.** Sí, completo. Ya tiene licencia MIT y README en inglés, y no contiene claves ni datos personales
-- [ ] **8b. Subirlo a GitHub** cuando esté el resultado: unir `protocol-1.0` con `main`, crear el repositorio y poner el enlace en el artículo. *(tú das el sí final y la cuenta)*
+- [x] **8b. Subirlo a GitHub:** desde las 20:26 está completo en `MiguelCh2903/be-the-model`, privado, rama `main`
+- [ ] **8c. Hacerlo público** y poner el enlace en el artículo, justo antes de publicar. *(tú das el sí final)*
 - [ ] **9. Subir imágenes y video a DEV,** repasar las [bases](bases.md#lista-de-verificación-de-la-postulación) y publicar una sola vez, **antes de las 2:59 a. m.** *(tú)*
 - [ ] **10. Abrir la publicación sin iniciar sesión** y probar cada enlace, la etiqueta y las imágenes. *(los dos)*
 
@@ -61,7 +62,7 @@ Reescrito el domingo 27 a las 18:15, con el [protocolo 1.4](../experiment/protoc
 - **Qué se arregla:** `weather_forecast`, por el caso de la lluvia: 6 de 9 respuestas incorrectas y un texto que el experto no entendió. Sin contar los fallos de formato, empataría a 5 con el del viento.
 - **El arreglo** copia las definiciones oficiales de Open-Meteo en un campo que estaba vacío. Lo redactó el asistente y el experto lo aprobó.
 - **El arreglo no funcionó:** 8 respuestas incorrectas de 36 con los textos originales y 17 con el nuevo ([detalle](experimento.md#resultado-del-arreglo-27-de-diciembre)).
-- **Todo está en el Git local,** en la rama `protocol-1.0`, sin subir nada. En GitHub hay un repositorio privado y vacío, `MiguelCh2903/be-the-model`.
+- **Todo está en el Git local,** en la rama `main`, y en el repositorio privado `MiguelCh2903/be-the-model` de GitHub.
 
 ## Estado al 26 de diciembre
 
