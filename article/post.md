@@ -20,6 +20,8 @@ Before paying for a bigger model, I sat in its chair. I read what the tools had 
 
 **If I can't tell what a tool is asking for, why would the model?**
 
+The chair led me to a tool text with a real gap. I filled the gap, and the agent did not get better. The traces show why.
+
 ## What I Built
 
 A travel assistant that answers with real map and weather data, and a way to review its failures from its own seat.
@@ -140,7 +142,7 @@ The model gave 27 wrong answers in 63 runs. **In 22 of those 27, not one tool ca
 
 I fell for some of them too. **Three times I said the text was clear and chose something that does not work.** If I had only reported what looked unclear, those three would have passed.
 
-### How I fixed it
+### The one change I tested
 
 I wrote the rule before the model ran: fix the tool of the situation with the most wrong answers, among those whose text I did not understand or that misled me. That is the rain.
 
@@ -154,7 +156,35 @@ These are the definitions from the [Open-Meteo documentation](https://open-meteo
 
 I also wrote down what "it worked" means. The model does 12 tasks that nobody has opened, 3 times with the original texts and 3 times with the new one. It worked if the wrong answers drop to half or less. With fewer than 4 wrong answers of 36 to start from, I could not conclude anything.
 
-**[TODO result, also if it did not work]**
+**It did not work.**
+
+| | Wrong answers | Wrong, and no tool call had failed |
+|---|---|---|
+| Original texts | 8 of 36 | 6 |
+| New text | 17 of 36 | 12 |
+
+Two runs with the new text were spoiled by a service outage. I repeated each one once, as the rules said.
+
+Then I went back to the traces of those 25 wrong answers:
+
+| Why it was wrong | Original texts | New text |
+|---|---|---|
+| It gave the number without the showers | 4 | 8 |
+| It added up the day in GMT, not in local time | 3 | 5 |
+| Right number, without the final line I had asked for | 0 | 3 |
+| It ran out of turns | 1 | 1 |
+
+The mistake I wanted to remove was still there. When the agent had both numbers, they were different and it gave an answer, it gave `rain_sum` every time: 5 of 5 before, 6 of 6 after.
+
+One run in La Paz, Bolivia, shows how. It had read the new text, and it wrote:
+
+> "se esperan **20 mm** de lluvia durante todo el día. (La precipitación total sería de 34.9 mm que incluye también posible nieve)"
+
+That is: 20 mm of rain are expected, and the total would be 34.9 mm, which also includes possible snow. **The definition gave it a reason to throw away the right number.** And none of the definitions says that `rain_sum` leaves out the showers.
+
+The second mistake was in the same tool, and my change did not touch it: without a time zone, it adds up the day in GMT. In San Jose, California, that turned 38 mm into 12.9.
+
+So the chair told me where to look. It did not tell me what to write. Saying outright that `rain_sum` leaves out the showers is what I would test next. I have not tested it.
 
 ## Traces and Screenshots
 
@@ -174,7 +204,9 @@ I also wrote down what "it worked" means. The model does 12 tasks that nobody ha
 
 ![Sentry table of 27 wrong runs grouped by task.template and task.silent_failure. Seven situations; 22 runs show true and 5 show false.](../evidence/2026-12-27-wrong-answers-by-case.png)
 
-**[TODO capture: before and after the fix, grouped by `task.set`]**
+**Before and after the change.** With the original texts, 8 wrong answers. With the new one, Sentry counts 19: the 17 of the result and the two runs that the outage spoiled.
+
+![Sentry table of the runs grouped by task.set and task.correct. Original texts: 28 right and 8 wrong. New text: 19 right and 19 wrong.](../evidence/2026-12-27-fix-before-after.png)
 
 ## Bonus
 
@@ -190,13 +222,14 @@ I also wrote down what "it worked" means. The model does 12 tasks that nobody ha
 - **The reviewer is one person, and it is me.** I know this project, and while looking for the situations my assistant had given me hints about three of them: the café, the sunrise and the rain, the one I fixed.
 - **I chose from options that my assistant wrote,** and I read the tools' texts in Spanish. The model has no options, and reads them in English.
 - **The choice of what to fix was close.** Three wrong answers had the right number but not the final line I had asked for. Without them, rain and wind would tie at 5.
+- **The test of the change is small:** 12 cities, one evening, one model. It shows that my text did not help. It does not show that explaining a tool makes a model worse.
 - **Not every wrong answer is the tool's fault.** In two of the café runs the agent found the right café but measured from another point of the same square. In three, it flew to Hamilton, Canada, when the traveler was going to dive in Bermuda.
 - **I had planned something bigger:** several people answering cards about the model's decisions. The cards were hard to understand, so I dropped them before anyone took part.
 - `task.correct` and `tool.check` need tasks with a known answer. They are for testing an agent, not for watching it in production.
 
 If you want to know *which step* of a trace misled your agent, read [Lineup](https://dev.to/golazo/my-agents-traces-were-all-green-so-i-put-every-step-in-a-police-lineup-1j6n), also in this challenge. I was after a different question: was the tool clear enough to be used?
 
-**[TODO closing line, only if the fix works: "Before you swap the model, sit in its chair."]**
+**Sit in the chair to find where to look. Then measure, because your fix can be wrong too.**
 
 ---
 

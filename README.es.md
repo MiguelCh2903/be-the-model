@@ -6,7 +6,7 @@ Proyecto para el [Sentry Agent Tracing Challenge](https://dev.to/challenges/sent
 
 | | |
 |---|---|
-| **Estado** | Un experto humano respondió ocho casos y el modelo hizo 63 corridas sobre siete de ellos. El arreglo está escrito, aprobado y sellado; falta medirlo ([estado](docs/plan.md#estado-al-27-de-diciembre)). |
+| **Estado** | Un experto humano respondió ocho casos y el modelo hizo 63 corridas sobre siete de ellos. El arreglo se midió y **no funcionó**: 8 respuestas incorrectas de 36 con los textos originales y 17 con el nuevo ([estado](docs/plan.md#estado-al-27-de-diciembre)). |
 | **Cierre** | 28 de diciembre de 2026, 2:59 a. m. hora de Lima (27 de diciembre, 23:59 PST) |
 
 ## La idea en 30 segundos

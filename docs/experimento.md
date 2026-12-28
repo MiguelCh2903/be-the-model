@@ -331,3 +331,23 @@ Un solo cambio, escrito antes de probarlo, y las 12 tareas reservadas con las do
 - Conteos ("7 de 12"), no porcentajes ni pruebas de significancia: la muestra es pequeña.
 - Toda ejecución descartada se lista con su motivo. Solo se descarta por fallo técnico ajeno a la decisión, como un servicio caído.
 - Los resultados crudos se publican sin datos personales.
+
+## Resultado del arreglo (27 de diciembre)
+
+De 19:00 a 19:31, con el [protocolo 1.4](../experiment/protocol/protocol-1.4.md): 12 tareas nuevas del caso de la lluvia, 3 intentos con cada texto. **No funcionó:** para decir que sí, las incorrectas debían bajar a la mitad.
+
+| | Textos originales | Texto nuevo |
+|---|---|---|
+| Incorrectas, de 36 | 8 | 17 |
+| De ellas, sin ningún error de herramienta | 6 | 12 |
+| Dio la lluvia sin los chubascos | 4 | 8 |
+| Sumó el día en GMT y no en hora local | 3 | 5 |
+| Dato correcto, sin la línea final pedida | 0 | 3 |
+| Se quedó sin turnos | 1 | 1 |
+
+- **Dos corridas se repitieron una vez,** como manda la regla, porque un servicio público falló: r2-5, intento 1, y r2-9, intento 3, las dos con el texto nuevo.
+- **El fallo que se quería quitar siguió ahí.** Cuando el modelo tenía los dos números, eran distintos y respondió, dio siempre `rain_sum`: 5 de 5 antes y 6 de 6 después.
+- **La definición oficial no basta.** Dice que `rain_sum` es la suma de la lluvia, pero no que deja fuera los chubascos. En La Paz, el modelo usó la definición para descartar el total, porque «incluye también posible nieve».
+- **Es una prueba pequeña:** 12 ciudades, una noche y un modelo. Muestra que este texto no ayudó, no que explicar una herramienta empeore las cosas.
+
+Las cifras las recalcula `node article/check-numbers.ts`.

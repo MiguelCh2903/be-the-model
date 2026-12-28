@@ -1,6 +1,6 @@
 # article
 
-**[`post.md`](post.md)** es el borrador, en inglés. Tiene escrito todo lo que ya se midió; lo que falta está marcado con `[TODO]`: el resultado del arreglo, dos capturas, el video y el cierre. El guion del video está en [`video-script.md`](video-script.md).
+**[`post.md`](post.md)** es el borrador, en inglés. Tiene escrito todo lo que se midió, también que el arreglo no funcionó. Lo que falta está marcado con `[TODO]`: el video y el enlace al repositorio. El guion del video está en [`video-script.md`](video-script.md).
 
 `node article/check-numbers.ts` recalcula cada cifra medida desde los archivos, avisa si el texto dice otra cosa y cuenta lo que falta. Con `causes` al final, muestra además las causas de los tropiezos. Hay que ejecutarlo después de cada cambio y antes de publicar.
 
@@ -8,7 +8,7 @@
 
 **La frase que debe quedar:** *If I can't tell what a tool is asking for, why would the model?* La dijo la persona responsable, en español, al probar el prototipo: «Si yo no lo entiendo, claro, no lo va a entender la IA».
 
-El título definitivo depende del resultado y no puede prometer nada que no haya pasado.
+El título no puede prometer nada que no haya pasado. Este no promete que el arreglo funcionara.
 
 ## Primero para qué, después cómo
 
@@ -53,7 +53,7 @@ Sale del ensayo del 24 de diciembre, con momentos elegidos a mano. Sirve para es
 - [ ] Cada número nuevo tiene su archivo o captura, y está en el comprobador
 - [ ] Las imágenes se subieron a DEV: las rutas a `../evidence/` solo funcionan aquí
 - [ ] Se dice que hubo un solo experto, que es quien postula y que ya conocía el proyecto
-- [ ] Se cuenta lo que no funcionó
+- [x] Se cuenta lo que no funcionó: el arreglo
 - [ ] Se declara que el experto recibió pistas de tres casos, leyó los textos en español y no escribió porqués
 - [ ] La explicación y el arreglo figuran como redactados por la IA ([quién dijo qué](../experiment/review/cases-review.md))
 - [ ] Créditos a `osm-mcp`, `open-meteo-mcp`, OpenStreetMap y Open-Meteo

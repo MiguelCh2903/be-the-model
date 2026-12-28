@@ -25,11 +25,11 @@ Reescrito el domingo 27 a las 18:15, con el [protocolo 1.4](../experiment/protoc
 - [x] Reescribir el artículo para los ocho casos, con sus cifras en el comprobador
 
 **Esta noche**
-- [ ] **1. Medir el arreglo** desde las 19:00: 72 corridas, una media hora, con la laptop enchufada y la tapa abierta. *(asistente)*
+- [x] **1. Medir el arreglo:** 72 corridas, de 19:00 a 19:31. **No funcionó** ([resultado](experimento.md#resultado-del-arreglo-27-de-diciembre)). *(asistente)*
 - [x] **2. Iniciar sesión en Sentry** en el navegador de la app, para las capturas. *(tú)*
 - [x] **3. Crear la cuenta de DEV.** Sin ella no se puede publicar. *(tú)*
-- [ ] **4. La captura del antes y después,** por `task.set`. Las otras dos ya están: la traza de Chennai y las 27 incorrectas por caso. *(asistente)*
-- [ ] **5. Completar los `[TODO]`** de [`post.md`](../article/post.md) con el resultado. *(asistente)*
+- [x] **4. La captura del antes y después,** por `task.set`. *(asistente)*
+- [x] **5. Completar [`post.md`](../article/post.md)** con el resultado. Quedan dos `[TODO]`, el video y el enlace al repositorio. *(asistente)*
 - [ ] **6. Grabar el video** con el [guion](../article/video-script.md) y subirlo. Es la demo que piden las bases. *(tú)*
 - [ ] **7. Leer el artículo completo** y corregirlo. El pie dice que revisaste el texto y tiene que ser cierto. *(tú)*
 - [x] **8. Decidir si el repositorio será público.** Sí, completo. Ya tiene licencia MIT y README en inglés, y no contiene claves ni datos personales
@@ -51,7 +51,7 @@ Reescrito el domingo 27 a las 18:15, con el [protocolo 1.4](../experiment/protoc
 | **P1.** Jue 24 | ¿La [prueba técnica](arquitectura.md#primera-prueba-técnica) cumple sus cuatro puntos? | **Cerrado:** sí, los cuatro |
 | **P2.** Jue 24 | ¿El modelo acierta entre 2 y 5 de las 6 tareas piloto? | **Cerrado:** no. Se mantienen modelo y tareas, y se comparan decisiones sueltas ([ADR-0011](adr/0011-decisiones-en-tarjetas.md)) |
 | **P3.** Sáb 26 | ¿La revisión señala qué arreglar? | Revisar otra herramienta antes de escribir un arreglo |
-| **P4.** Al terminar la medición | ¿El arreglo funcionó en las tareas reservadas? | Publicar el resultado negativo con su explicación |
+| **P4.** Al terminar la medición | ¿El arreglo funcionó en las tareas reservadas? | **Cerrado:** no. Se publica el resultado negativo con su explicación |
 
 **Plan B, sin uso desde el cambio de enfoque.** Eran herramientas de apoyo reales y otras vacías con la misma forma, para medir cuáles ayudan.
 
@@ -60,7 +60,8 @@ Reescrito el domingo 27 a las 18:15, con el [protocolo 1.4](../experiment/protoc
 - **Enfoque vigente:** ocho casos variados, un solo experto y un arreglo medido ([ADR-0016](adr/0016-casos-variados-y-sutiles.md)). La revisión de 7 causas del 1.3 no hizo falta.
 - **Qué se arregla:** `weather_forecast`, por el caso de la lluvia: 6 de 9 respuestas incorrectas y un texto que el experto no entendió. Sin contar los fallos de formato, empataría a 5 con el del viento.
 - **El arreglo** copia las definiciones oficiales de Open-Meteo en un campo que estaba vacío. Lo redactó el asistente y el experto lo aprobó.
-- **Todo está en el Git local,** en la rama `protocol-1.0`, sin subir nada.
+- **El arreglo no funcionó:** 8 respuestas incorrectas de 36 con los textos originales y 17 con el nuevo ([detalle](experimento.md#resultado-del-arreglo-27-de-diciembre)).
+- **Todo está en el Git local,** en la rama `protocol-1.0`, sin subir nada. En GitHub hay un repositorio privado y vacío, `MiguelCh2903/be-the-model`.
 
 ## Estado al 26 de diciembre
 

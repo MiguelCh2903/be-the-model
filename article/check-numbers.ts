@@ -180,7 +180,63 @@ if (versions.every((group) => existsSync(join(RESULTS_DIR, group)))) {
   else {
     console.log(`The fix: ${conclusion}. Left out in both versions: ${lost.join(", ") || "none"}`);
     facts.push(`| Original texts | ${original.wrong} of ${pairs} | ${original.silent} |`, `| New text | ${fixed.wrong} of ${pairs} | ${fixed.silent} |`);
+
+    // A failed run that an outage spoiled does not count: its repeat does.
+    const all = versions.map(runsIn);
+    const spoiled = (run: RunRecord) => !run.verdict?.correct && run.steps.some(({ check }) => check === "service_failure");
+    const [before, after] = all.map((some) => some.filter((run) => !spoiled(run)).map(rainAnswer)) as [RainAnswer[], RainAnswer[]];
+    if (before.length !== pairs || after.length !== pairs) throw new Error("The runs of the fix do not add up");
+    const because = (some: RainAnswer[], cause: string) => some.filter((run) => run.cause === cause).length;
+    const row = (text: string, cause: string) => `| ${text} | ${because(before, cause)} | ${because(after, cause)} |`;
+    const tookRain = (some: RainAnswer[]) => `${some.filter(({ choice }) => choice === "rain").length} of ${some.filter(({ choice }) => choice).length}`;
+    const inSentry = (some: RunRecord[]) => `${right(some)} right and ${some.length - right(some)} wrong`;
+    const sanJose = all[0]!.filter(({ taskId }) => taskId === "r2-2").map(rainAnswer);
+    facts.push(
+      row("It gave the number without the showers", "rain only"),
+      row("It added up the day in GMT, not in local time", "day in GMT"),
+      row("Right number, without the final line I had asked for", "no final line"),
+      row("It ran out of turns", "no answer"),
+      `those ${original.wrong + fixed.wrong} wrong answers`,
+      `every time: ${tookRain(before)} before, ${tookRain(after)} after`,
+      `Original texts: ${inSentry(all[0]!)}. New text: ${inSentry(all[1]!)}.`,
+      `turned ${Math.round(sanJose[0]!.truth)} mm into ${sanJose.find(({ cause }) => cause === "day in GMT")!.told}.`,
+    );
+    const laPaz = all[1]!.find((run) => run.taskId === "r2-1" && run.attempt === 3)!;
+    const quote = post.match(/> "(se esperan [^"]+)"/)![1]!;
+    if (!laPaz.finalText!.includes(quote)) throw new Error("La Paz is not quoted word for word");
+    if ([before, after].some((some) => some.some(({ cause }) => cause === "other"))) throw new Error("A wrong answer has no cause in the post");
   }
+}
+
+type RainAnswer = ReturnType<typeof rainAnswer>;
+
+/** Which number a run of the fix gave, and why it was wrong. */
+function rainAnswer(run: RunRecord) {
+  const days: { time: string; zone: boolean; total?: number; rain?: number }[] = [];
+  for (const { call, result } of run.steps) {
+    if (call?.name !== "weather_forecast" || result!.isError || !result!.text.startsWith("{")) continue;
+    const { daily } = JSON.parse(result!.text);
+    daily?.time.forEach((time: string, i: number) => days.push({ time, zone: Boolean(call.arguments.timezone), total: daily.precipitation_sum?.[i], rain: daily.rain_sum?.[i] }));
+  }
+  const text = run.verdict?.answerLine ?? run.finalText?.match(/(\d+(?:[.,]\d+)?)\**\s*(?:mm|mil[ií]metros)/i)?.[1] ?? "";
+  const told = Number(text.replace(",", ".").match(/\d+(\.\d+)?/)?.[0] ?? NaN);
+  const truth = run.truth as unknown as number[];
+  const cause = run.verdict?.correct
+    ? undefined
+    : run.outcome !== "answered"
+      ? "no answer"
+      : truth.some((value) => Math.abs(value - told) < 0.15)
+        ? "no final line"
+        : days.some(({ rain }) => rain === told) && !days.some(({ total }) => total === told)
+          ? "rain only"
+          : days.some(({ total, zone }) => total === told && !zone)
+            ? "day in GMT"
+            : "other";
+  const that = days.filter(({ time }) => time === "2026-12-29");
+  const total = that.find((day) => day.total !== undefined)?.total;
+  const rain = that.find((day) => day.rain !== undefined)?.rain;
+  const choice = total === undefined || rain === undefined || total === rain || Number.isNaN(told) ? undefined : told === rain ? "rain" : "other";
+  return { told, truth: truth[0]!, cause, choice };
 }
 
 const wrong = facts.filter((fact) => !post.includes(fact));

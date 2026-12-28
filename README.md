@@ -13,7 +13,7 @@ A travel assistant that runs on a local model, `qwen3.5:4b`, with 12 tools from 
 3. **One change** to the texts of one tool, chosen by a rule written before the runs.
 4. **The model tries again** with the old and the new texts, on 12 tasks that nobody had opened.
 
-**Status:** steps 1 to 3 are done. Step 4 is being measured.
+**Result:** the change did not work. With the original texts, 8 wrong answers in 36 runs; with the new one, 17. The article shows why, from the traces.
 
 ## Check it yourself
 
