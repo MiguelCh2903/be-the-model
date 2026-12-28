@@ -6,8 +6,8 @@
  * repeated, so an interrupted run can simply be started again; "retry" gives
  * its one repeat to what failed for technical reasons.
  *
- * "cases-reserved" is the fix of protocol 1.4: its answers are checked in
- * cases.ts, and what counts is how many are wrong. "reserved" is that of 1.3.
+ * "cases-reserved" is the fix of protocol 1.4, and "cases-reserved-2" that of
+ * 1.5: their answers are checked in cases.ts, and what counts is how many are wrong. "reserved" is that of 1.3.
  * Any other set is a rehearsal: Sentry gets it under the environment
  * "test" and the result files stay in app/.local, away from the evidence.
  */
@@ -29,7 +29,7 @@ const [model, set = "reserved", attempts = "3", only] = words.filter((word) => w
 if (!model) throw new Error("Usage: node src/run-fix.ts <model> [set] [attempts] [task ids] [retry]");
 if (OMITTED_TOOLS.length) throw new Error("Unset OMIT_TOOLS: the fix is the only change.");
 
-const cases = set === "cases-reserved";
+const cases = set === "cases-reserved" || set === "cases-reserved-2";
 const real = set === "reserved" || cases;
 if (real) {
   if (attempts !== "3" || only) throw new Error("The protocol asks for every reserved task, 3 attempts with each version");

@@ -52,11 +52,6 @@ const facts: string[] = [
   `| Right answers | ${right(counted)} of ${counted.length}, counting the repeats |`,
   `**${stumbledRuns.length} of those ${counted.length} runs stumbled at least once, and ${right(stumbledRuns)} of them still ended with the right answer.**`,
   `Sentry has ${calls.length} tool calls from the ${runs.length} runs:`,
-  `| \`ok\` | ${marked("ok").length} | No |`,
-  `| \`rejected_call\` | ${marked("rejected_call").length} | Yes |`,
-  `| \`unchecked\`: code cannot judge it | ${marked("unchecked").length} | No |`,
-  `| **\`missing_data\`** | **${marked("missing_data").length}** | **No** |`,
-  `| \`service_failure\` | ${marked("service_failure").length} | Yes |`,
   `refused ${refused.length} times, and all ${refused.filter(({ call }) => "name" in call!.arguments && !("query" in call!.arguments)).length} times it had sent \`name\``,
   `${marked("missing_data", "weather_forecast").length} of the ${marked("missing_data").length} silent misses came from \`weather_forecast\``,
   `${marked("missing_data").length} calls where the data was missing, and the status is \`${marked("missing_data").some(({ result }) => result!.isError) ? "error" : "ok"}\``,
@@ -123,18 +118,17 @@ facts.push(
 );
 if (failed.some((run) => run.silentFailure !== (run.outcome === "answered" && !run.steps.some(({ result }) => result?.isError)))) throw new Error("A silent failure is not one");
 
-// The rain told at the top and in the bonus.
+// The rain told at the top.
 const oneRun = (taskId: string, attempt: number) => caseRuns.find((run) => run.taskId === taskId && run.attempt === attempt)!;
 const rainOf = (run: CaseRun) => {
   const { daily } = JSON.parse(run.steps.findLast(({ call, result }) => call?.name === "weather_forecast" && !result!.isError)!.result!.text);
   const day = daily.time.indexOf("2026-12-29");
   return { rain: daily.rain_sum[day] as number, total: daily.precipitation_sum[day] as number, told: Number(run.verdict!.answerLine) };
 };
-const [chennai, bucaramanga] = [rainOf(oneRun("c2-3", 2)), rainOf(oneRun("c2-1", 3))];
+const chennai = rainOf(oneRun("c2-3", 2));
 facts.push(
   `it said ${chennai.rain} mm, and \`precipitation_sum\`, the total, said ${chennai.total}.`,
   `It told the traveler ${chennai.told}.`,
-  `"total de precipitación", ${bucaramanga.total} mm, and \`rain_sum\` was "lluvia", ${bucaramanga.rain} mm. The question asked for "lluvia", so it answered ${bucaramanga.told}.`,
 );
 
 // What the limits admit: the right number without the final line, the same café from another point, the other Hamilton.
@@ -190,7 +184,6 @@ if (versions.every((group) => existsSync(join(RESULTS_DIR, group)))) {
     if (before.length !== pairs || after.length !== pairs) throw new Error("The runs of the fix do not add up");
     const because = (some: RainAnswer[], cause: string) => some.filter((run) => run.cause === cause).length;
     const row = (text: string, cause: string) => `| ${text} | ${because(before, cause)} | ${because(after, cause)} |`;
-    const tookRain = (some: RainAnswer[]) => `${some.filter(({ choice }) => choice === "rain").length} of ${some.filter(({ choice }) => choice).length}`;
     const inSentry = (some: RunRecord[]) => `${right(some)} right and ${some.length - right(some)} wrong`;
     const sanJose = all[0]!.filter(({ taskId }) => taskId === "r2-2").map(rainAnswer);
     facts.push(
@@ -199,7 +192,6 @@ if (versions.every((group) => existsSync(join(RESULTS_DIR, group)))) {
       row("Right number, without the final line I had asked for", "no final line"),
       row("It ran out of turns", "no answer"),
       `those ${original.wrong + fixed.wrong} wrong answers`,
-      `every time: ${tookRain(before)} before, ${tookRain(after)} after`,
       `Original texts: ${inSentry(all[0]!)}. New text: ${inSentry(all[1]!)}.`,
       `turned ${Math.round(sanJose[0]!.truth)} mm into ${sanJose.find(({ cause }) => cause === "day in GMT")!.told}.`,
     );
@@ -208,6 +200,26 @@ if (versions.every((group) => existsSync(join(RESULTS_DIR, group)))) {
     if (!laPaz.finalText!.includes(quote)) throw new Error("La Paz is not quoted word for word");
     if ([before, after].some((some) => some.some(({ cause }) => cause === "other"))) throw new Error("A wrong answer has no cause in the post");
   }
+}
+
+// The second fix (protocol 1.5): the same count, on cities nobody had seen.
+const second = VERSIONS.map((version) => `cases-reserved-2-${version}`);
+if (second.every((group) => existsSync(join(RESULTS_DIR, group)))) {
+  const planned = (read(TASKS_DIR, "cases-reserved-2.json").tasks as { id: string }[]).flatMap(({ id }) => [1, 2, 3].map((attempt) => ({ taskId: id, attempt })));
+  const all = second.map(runsIn);
+  const { pairs, lost, pending, original, fixed, conclusion } = compareAnswers(all.flat(), planned);
+  console.log(`The second fix: ${pending ? `${pending} pairs to go` : conclusion}. Left out in both versions: ${lost.join(", ") || "none"}`);
+  const inSentry = (some: RunRecord[]) => `${right(some)} right and ${some.length - right(some)} wrong`;
+  const zone = (some: RunRecord[]) => some.filter((run) => run.steps.findLast(({ call, result }) => call?.name === "weather_forecast" && !result!.isError)?.call!.arguments.timezone).length;
+  const causes = all.map((some) => Object.entries(Object.groupBy(some.map(rainAnswer).filter(({ cause }) => cause), ({ cause }) => cause!)).map(([cause, runs]) => `${cause} ${runs!.length}`).join(", "));
+  console.log(`  causes: original (${causes[0]}); second text (${causes[1]}). Sent a time zone: ${all.map((some) => `${zone(some)} of ${some.length}`).join(", ")}`);
+  const texts = read(RESULTS_DIR, "..", "fixes", "cases-reserved-2.json").edits as { to: string }[];
+  facts.push(
+    `| Original texts | ${original.wrong} of ${pairs} | ${original.silent} |`,
+    `| Second text | ${fixed.wrong} of ${pairs} | ${fixed.silent} |`,
+    `Original texts: ${inSentry(all[0]!)}. Second text: ${inSentry(all[1]!)}.`,
+    texts.at(-1)!.to,
+  );
 }
 
 type RainAnswer = ReturnType<typeof rainAnswer>;

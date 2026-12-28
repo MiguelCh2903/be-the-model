@@ -81,8 +81,8 @@ export type Expected =
 
 export type DrawnSet = "pilot" | "pilot-2" | "main" | "reserved";
 /** The suffix marks runs made with a tool left out, single decisions at frozen moments, or the two versions a fix is tried with. */
-/** The tasks of protocol 1.4 (cases.ts), and the ones kept for its fix. */
-export type CaseSet = "cases" | "cases-reserved";
+/** The tasks of protocol 1.4 (cases.ts), the ones kept for its fix, and those of the second fix (protocol 1.5). */
+export type CaseSet = "cases" | "cases-reserved" | "cases-reserved-2";
 export type TaskSet = DrawnSet | CaseSet | `${CaseSet}-original` | `${CaseSet}-fixed` | `${DrawnSet}-without-${string}` | `${DrawnSet}-moments` | `${DrawnSet}-original` | `${DrawnSet}-fixed`;
 
 export interface Task {

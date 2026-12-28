@@ -1,7 +1,7 @@
 /**
  * node src/fingerprints.ts [write [cards | fix]]
  *
- * SHA-256 of everything protocols 1.0, 1.1, 1.3 and 1.4 froze, with line endings normalized so
+ * SHA-256 of everything protocols 1.0, 1.1, 1.3, 1.4 and 1.5 froze, with line endings normalized so
  * that a fresh clone gives the same values. "write" adds what did not exist
  * before, such as the cards, and never touches a value already written.
  */
@@ -13,20 +13,22 @@ import { ROOT_DIR } from "./paths.ts";
 /** Written by hand after the model's run, so they are only frozen on request. */
 const ON_REQUEST: Record<string, string[]> = {
   cards: ["experiment/moments/main-cards.json", "experiment/moments/main.json"],
-  fix: ["experiment/fixes/reserved.json", "experiment/fixes/cases-reserved.json"],
+  fix: ["experiment/fixes/reserved.json", "experiment/fixes/cases-reserved.json", "experiment/fixes/cases-reserved-2.json"],
 };
 const FROZEN = [
   "experiment/protocol/protocol-1.0.md",
   "experiment/protocol/protocol-1.1.md",
   "experiment/protocol/protocol-1.3.md",
   "experiment/protocol/protocol-1.4.md",
+  "experiment/protocol/protocol-1.5.md",
   "experiment/tasks/main.json",
   "experiment/tasks/reserved.json",
   "experiment/tasks/case-places.json",
   "experiment/tasks/cases.json",
   "experiment/tasks/cases-reserved.json",
+  "experiment/tasks/cases-reserved-2.json",
   ...Object.values(ON_REQUEST).flat(),
-  ...["loop", "checks", "moments", "verify", "truth", "tools", "telemetry", "seat-model", "generate-tasks", "run-moments", "cards-server", "cases", "generate-cases"].map((name) => `app/src/${name}.ts`),
+  ...["loop", "checks", "moments", "verify", "truth", "tools", "telemetry", "seat-model", "generate-tasks", "run-moments", "cards-server", "cases", "generate-cases", "generate-second-fix"].map((name) => `app/src/${name}.ts`),
   "app/public/cards.html",
   "app/package-lock.json",
 ];

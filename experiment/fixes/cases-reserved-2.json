@@ -1,0 +1,23 @@
+{
+  "why": "Second fix for the rain, after the first one did not work (protocol 1.4). In its 25 wrong answers the agent mostly gave rain_sum, which leaves out the showers, or added up the day in GMT because it sent no timezone. The first text defined each field but said neither thing. This one says both, and which field to use for the rain of a day. The Open-Meteo documentation (https://open-meteo.com/en/docs, read on 2026-12-27) says that timezone is required with daily variables, and the tool does not pass that on. The assistant drafted it.",
+  "tool": "weather_forecast",
+  "edits": [
+    {
+      "tool": "weather_forecast",
+      "from": "Supports hourly and daily data with various weather variables.",
+      "to": "Supports hourly and daily data with various weather variables. With daily, timezone is required: send \"auto\" for the local day of the place."
+    },
+    {
+      "tool": "weather_forecast",
+      "field": "timezone",
+      "from": "Default GMT.",
+      "to": "Required with daily: send \"auto\". Without it, each day is added up in GMT and the totals are those of other hours."
+    },
+    {
+      "tool": "weather_forecast",
+      "field": "daily",
+      "from": "",
+      "to": "Always together with timezone: \"auto\". precipitation_sum: all the rain of the day, showers included, plus any snow, in mm. Use this one for how much rain to expect. rain_sum: only part of the rain, because it leaves out the showers. showers_sum: only the showers. precipitation_hours: the number of hours with rain."
+    }
+  ]
+}
