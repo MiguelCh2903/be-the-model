@@ -36,7 +36,8 @@ Reescrito el domingo 27 a las 18:15, con el [protocolo 1.4](../experiment/protoc
 - [x] **8. Decidir si el repositorio será público.** Sí, completo. Ya tiene licencia MIT y README en inglés, y no contiene claves ni datos personales
 - [x] **8b. Subirlo a GitHub:** desde las 20:26 está completo en `MiguelCh2903/be-the-model`, privado, rama `main`
 - [ ] **8c. Hacerlo público** y poner el enlace en el artículo, justo antes de publicar. *(tú das el sí final)*
-- [ ] **9. Subir las imágenes a DEV,** repasar las [bases](bases.md#lista-de-verificación-de-la-postulación) y publicar una sola vez, **antes de las 2:59 a. m.** *(tú)*
+- [x] **8d. Armar el borrador en DEV** con el título, las etiquetas, el texto y las cinco capturas. Sin publicar *(asistente)*
+- [ ] **9. Completar el borrador** con el enlace al repositorio y la declaración de uso de IA, repasar las [bases](bases.md#lista-de-verificación-de-la-postulación) y publicar una sola vez, **antes de las 2:59 a. m.** *(tú)*
 - [ ] **10. Abrir la publicación sin iniciar sesión** y probar cada enlace, la etiqueta y las imágenes. *(los dos)*
 
 **Por decidir**

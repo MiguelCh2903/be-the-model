@@ -61,7 +61,7 @@ Sale del ensayo del 24 de diciembre, con momentos elegidos a mano. Sirve para es
 - [ ] [Lista de verificación de las bases](../docs/bases.md#lista-de-verificación-de-la-postulación) completa
 - [ ] No queda ningún `[TODO]` y `node article/check-numbers.ts` no marca errores
 - [ ] Cada número nuevo tiene su archivo o captura, y está en el comprobador
-- [ ] Las imágenes se subieron a DEV: las rutas a `../evidence/` solo funcionan aquí
+- [x] Las imágenes se subieron a DEV: las rutas a `../evidence/` solo funcionan aquí. Sus direcciones están en [`dev-images.json`](dev-images.json)
 - [ ] Se dice que hubo un solo experto, que es quien postula y que ya conocía el proyecto
 - [x] Se cuenta lo que no funcionó: el arreglo
 - [ ] Se declara que el experto recibió pistas de tres casos, leyó los textos en español y no escribió porqués
