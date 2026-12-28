@@ -1,6 +1,6 @@
 # Guion del video
 
-**Un minuto con 53 segundos, sin sonido, con textos en inglés.** El arreglo no funcionó, y el video lo dice.
+**Un minuto con 53 segundos, sin sonido, con textos en inglés.** El arreglo no funcionó, y el video lo dice. Está en [YouTube](https://youtu.be/9_oTL59xN10), no listado.
 
 No es una grabación de pantalla: son capturas reales de Sentry y del formulario, con acercamientos y marcos encima. Ningún dato de las capturas está cambiado. Las escenas están en [`video/index.html`](video/index.html) y el asistente las montó con [HyperFrames](https://github.com/heygen-com/hyperframes), que convierte una página en video. [`check-numbers.ts`](check-numbers.ts) comprueba contra los resultados las cifras que aparecen en pantalla.
 

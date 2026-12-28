@@ -49,7 +49,9 @@ It is for anyone who builds agents and has to decide what to fix before paying f
 
 ## Demo
 
-**[TODO video: under two minutes. A wrong answer with no error in Sentry, the text the model had read, my choice, and before and after the fix]**
+Under two minutes, no sound: a wrong answer with no error in Sentry, my choice from the same text, and the runs before and after the fix.
+
+{% embed https://www.youtube.com/watch?v=9_oTL59xN10 %}
 
 ## Code
 
