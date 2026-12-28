@@ -1,7 +1,7 @@
 ---
-title: "My Agent Failed. I Sat in Its Chair to Find Out Why."
+title: "I Fixed One Tool Description. Wrong Answers Went From 8 to 17."
 published: false
-description: "A travel agent, its Sentry traces, and one change to the text of a tool. Wrong answers went from 8 of 36 to 17 of 36."
+description: "A travel agent, its Sentry traces, and what they say about why adding the official definitions did not help."
 tags: devchallenge, sentrychallenge, ai
 ---
 

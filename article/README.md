@@ -4,11 +4,11 @@
 
 `node article/check-numbers.ts` recalcula cada cifra medida desde los archivos, avisa si el texto dice otra cosa y cuenta lo que falta. Con `causes` al final, muestra además las causas de los tropiezos. Hay que ejecutarlo después de cada cambio y antes de publicar.
 
-**Título provisional:** *My Agent Failed. I Sat in Its Chair to Find Out Why.*
+**Título, elegido por la persona responsable el 27 de diciembre:** *I Fixed One Tool Description. Wrong Answers Went From 8 to 17.*
 
 **La frase que debe quedar:** *If I can't tell what a tool is asking for, why would the model?* La dijo la persona responsable, en español, al probar el prototipo: «Si yo no lo entiendo, claro, no lo va a entender la IA».
 
-El título no puede prometer nada que no haya pasado. Este no promete que el arreglo funcionara.
+El título no puede prometer nada que no haya pasado. Este dice el resultado: 8 respuestas incorrectas de 36 antes, 17 después.
 
 ## Primero para qué, después cómo
 
