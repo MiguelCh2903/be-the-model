@@ -24,7 +24,7 @@ Nunca decir «personas» ni «participantes»: hubo un solo experto, y es quien 
 
 ## Cómo se escribe
 
-Sale de leer, el 27 de diciembre, 13 proyectos del concurso, entre ellos los de más reacciones:
+Sale de comparar, el 27 de diciembre, la estructura de 13 proyectos del concurso, entre ellos los de más reacciones, y de leer partes de 8:
 
 - El resultado, con sus números, aparece en la primera pantalla. Aquí también, aunque sea malo.
 - Cada captura va junto a la frase que demuestra, y su pie dice dónde mirar.
