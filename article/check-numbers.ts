@@ -4,10 +4,11 @@
  * Works out every measured number in post.md from the files in experiment/ and
  * checks that the post says the same. Also lists what is still to be written.
  */
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { RunRecord, StepRecord, Task } from "../app/src/types.ts";
 import { isStumble, targetOfTask } from "../app/src/checks.ts";
+import { compareAnswers, VERSIONS } from "../app/src/fixes.ts";
 import { RESULTS_DIR, TASKS_DIR } from "../app/src/paths.ts";
 
 const read = (...path: string[]) => JSON.parse(readFileSync(join(...path), "utf8"));
@@ -169,6 +170,18 @@ facts.push(
   `came back with ${hours.length} hours, from ${december(hours[0]!)} to ${december(hours.at(-1)!)}, and no error`,
   `asked for the weather ${later.length} more times, was refused every time, and used up its ${ufa.steps.filter(({ type }) => type === "decision").length} turns without an answer`,
 );
+
+// Before and after the fix, counted by the same rule that the runner applies.
+const versions = VERSIONS.map((version) => `cases-reserved-${version}`);
+if (versions.every((group) => existsSync(join(RESULTS_DIR, group)))) {
+  const planned = (read(TASKS_DIR, "cases-reserved.json").tasks as { id: string }[]).flatMap(({ id }) => [1, 2, 3].map((attempt) => ({ taskId: id, attempt })));
+  const { pairs, lost, pending, original, fixed, conclusion } = compareAnswers(versions.flatMap(runsIn), planned);
+  if (pending) console.log(`The fix is still being measured: ${pending} pairs to go`);
+  else {
+    console.log(`The fix: ${conclusion}. Left out in both versions: ${lost.join(", ") || "none"}`);
+    facts.push(`| Original texts | ${original.wrong} of ${pairs} | ${original.silent} |`, `| New text | ${fixed.wrong} of ${pairs} | ${fixed.silent} |`);
+  }
+}
 
 const wrong = facts.filter((fact) => !post.includes(fact));
 for (const fact of wrong) console.log(`NOT IN THE POST: ${fact}`);
