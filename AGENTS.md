@@ -4,12 +4,12 @@ Lee primero [docs/planteamiento.md](docs/planteamiento.md), [docs/plan.md](docs/
 
 ## Estado
 
-Al 27 de diciembre a las 19:35, con las 63 corridas y el arreglo ya medidos, el enfoque es este ([ADR-0015](docs/adr/0015-un-experto-revisa-los-fallos.md) y [ADR-0016](docs/adr/0016-casos-variados-y-sutiles.md)): **un solo experto humano, la persona responsable, responde ocho casos donde una herramienta puede engañar**, el modelo hace tareas de esos casos, se corrigen los textos de una herramienta y se mide si el modelo falla menos. No hay participantes, sesiones ni tarjetas.
+Al cierre del 27 de diciembre, con las 63 corridas y los dos arreglos ya medidos, el enfoque es este ([ADR-0015](docs/adr/0015-un-experto-revisa-los-fallos.md) y [ADR-0016](docs/adr/0016-casos-variados-y-sutiles.md)): **un solo experto humano, la persona responsable, responde ocho casos donde una herramienta puede engañar**, el modelo hace tareas de esos casos, se corrigen los textos de una herramienta y se mide si el modelo falla menos. No hay participantes, sesiones ni tarjetas.
 
-- **Reglas:** los protocolos [1.0](experiment/protocol/protocol-1.0.md), [1.1](experiment/protocol/protocol-1.1.md), [1.3](experiment/protocol/protocol-1.3.md) y [1.4](experiment/protocol/protocol-1.4.md) están congelados y no se editan. El [1.2](experiment/protocol/protocol-1.2.md) no se selló ni se usó.
+- **Reglas:** los protocolos [1.0](experiment/protocol/protocol-1.0.md), [1.1](experiment/protocol/protocol-1.1.md), [1.3](experiment/protocol/protocol-1.3.md), [1.4](experiment/protocol/protocol-1.4.md) y [1.5](experiment/protocol/protocol-1.5.md) están congelados y no se editan. El [1.2](experiment/protocol/protocol-1.2.md) no se selló ni se usó.
 - **Revisión:** las respuestas del experto están en `experiment/review/answers.json`. La anterior, de 7 causas, quedó en [expert-review.md](experiment/review/expert-review.md) y solo se retoma si el 1.4 no llega a tiempo.
 - **Nadie abre `experiment/tasks/reserved.json` ni `experiment/tasks/cases-reserved.json`** hasta que el arreglo esté escrito y sellado.
-- **Resultado:** el arreglo no funcionó, 8 respuestas incorrectas de 36 con los textos originales y 17 con el nuevo. No se ajusta ni se repite: se publica así.
+- **Resultado:** el primer arreglo no funcionó, 8 respuestas incorrectas de 36 con los textos originales y 17 con el nuevo. La persona responsable pidió un segundo ([ADR-0017](docs/adr/0017-un-segundo-arreglo.md)): bajó de 21 a 14, sin llegar a la mitad que pedía la regla. No hay un tercero: se publica así.
 
 El detalle está en el [plan](docs/plan.md#estado-al-27-de-diciembre).
 

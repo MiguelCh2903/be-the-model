@@ -31,7 +31,8 @@ Todo se ejecuta desde esta carpeta.
 | `npm run fix -- qwen3.5:4b` | Prueba el arreglo: las 12 tareas reservadas, 3 veces con los textos originales y 3 con los cambiados. **No arranca hasta que el arreglo esté escrito y sellado** ([pasos](#probar-el-arreglo)) |
 | `npm run cases -- qwen3.5:4b` | Las 21 tareas del protocolo 1.4, 3 veces cada una. Si se corta, repite el comando y sigue donde quedó; `retry` repite una vez lo que falló por un servicio caído. En Sentry, entorno `cases`: `task.silent_failure` marca una respuesta equivocada sin ningún error, y `tool.quiet_check`, una llamada que trajo otra cosa sin avisar |
 | `npm run draw:cases` | Sortea esas tareas con su semilla. Se niega si el archivo ya existe |
-| `npm run fix -- qwen3.5:4b cases-reserved` | Prueba el arreglo del 1.4: cuenta respuestas incorrectas |
+| `npm run fix -- qwen3.5:4b cases-reserved` | Prueba el arreglo del 1.4: cuenta respuestas incorrectas. Con `cases-reserved-2`, el segundo arreglo, del 1.5 |
+| `node src/generate-second-fix.ts` | Sortea las 12 ciudades del segundo arreglo. Se niega si el archivo ya existe o si el arreglo no está sellado |
 | `npm run fingerprints` | Comprueba que nada de lo congelado en el protocolo haya cambiado |
 | `npm run check:tools` | Comprueba que las herramientas de terceros respondan |
 | `npm test` | Prueba el verificador y la regla de tropiezo |

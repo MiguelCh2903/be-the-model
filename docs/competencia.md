@@ -35,6 +35,8 @@ Segundo corte, también del 24 de diciembre: 626 publicaciones. DEV limitó la d
 
 ## El hueco
 
+**Al 27 de diciembre a las 23:05 el hueco ya no está vacío.** De al menos 1.029 publicaciones, [una de ese mismo día](https://dev.to/yarra_vivek/i-gave-a-human-my-ai-agents-job-they-both-said-10-the-answer-was-24) sienta a nueve personas en el lugar del modelo, las registra en Sentry y pasa de 0 a 5 aciertos de 8 con un cambio en la herramienta. Es una idea independiente: su repositorio se creó el 27 a las 7:06, este tiene la idea en Git desde el 24 a las 3:51 y fue privado hasta el 27 a las 22:54. El artículo la cita. Lo que sigue describe la situación anterior.
+
 - Nadie pone a una persona en el lugar del modelo. El segundo corte tampoco encontró a nadie, ni en los 626 títulos ni en los 310 textos.
 - En esos 310 textos tampoco aparecen herramientas placebo (el plan B) ni un choque entre herramientas de servidores distintos.
 - **Nuestra diferencia:** una persona lee lo mismo que leyó el modelo, dice qué no se entiende, se corrige y se mide. Nightline ya deja elegir un tren y comparar con lo que pasó, pero no usa esa elección para diagnosticar.

@@ -1,6 +1,6 @@
 # article
 
-**[`post.md`](post.md)** es el artículo, en inglés, [publicado en DEV](https://dev.to/miguelch2903/i-fixed-one-tool-description-wrong-answers-went-from-8-to-17-4566) el 27 de diciembre a las 23:00. Tiene escrito todo lo que se midió, también que el arreglo no funcionó. Si se corrige algo, hay que cambiarlo aquí y en DEV. El guion del video está en [`video-script.md`](video-script.md) y sus escenas en [`video/`](video/index.html).
+**[`post.md`](post.md)** es el artículo, en inglés, [publicado en DEV](https://dev.to/miguelch2903/i-fixed-one-tool-description-wrong-answers-went-from-8-to-17-4566) el 27 de diciembre a las 23:00. Se actualizó la noche del 27 al 28, antes del cierre, con el segundo arreglo. Tiene escrito todo lo que se midió, también que ninguno de los dos cumplió la regla. Si se corrige algo, hay que cambiarlo aquí y en DEV. El guion del video está en [`video-script.md`](video-script.md) y sus escenas en [`video/`](video/index.html).
 
 `node article/check-numbers.ts` recalcula cada cifra medida desde los archivos, avisa si el texto dice otra cosa y cuenta lo que falta. Con `causes` al final, muestra además las causas de los tropiezos. Hay que ejecutarlo después de cada cambio y antes de publicar.
 
@@ -8,7 +8,7 @@
 
 **La frase que debe quedar:** *If I can't tell what a tool is asking for, why would the model?* La dijo la persona responsable, en español, al probar el prototipo: «Si yo no lo entiendo, claro, no lo va a entender la IA».
 
-El título no puede prometer nada que no haya pasado. Este dice el resultado: 8 respuestas incorrectas de 36 antes, 17 después.
+El título no puede prometer nada que no haya pasado. Este dice el resultado del primer arreglo: 8 respuestas incorrectas de 36 antes, 17 después. El segundo se cuenta en la primera pantalla.
 
 ## Primero para qué, después cómo
 

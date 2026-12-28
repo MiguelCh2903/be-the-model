@@ -351,3 +351,24 @@ De 19:00 a 19:31, con el [protocolo 1.4](../experiment/protocol/protocol-1.4.md)
 - **Es una prueba pequeña:** 12 ciudades, una noche y un modelo. Muestra que este texto no ayudó, no que explicar una herramienta empeore las cosas.
 
 Las cifras las recalcula `node article/check-numbers.ts`.
+
+## Resultado del segundo arreglo (27 de diciembre)
+
+De 23:20 a 23:48, con el [protocolo 1.5](../experiment/protocol/protocol-1.5.md): 12 ciudades nuevas del caso de la lluvia, 3 intentos con cada texto. **Mejoró, pero no cumplió la regla:** hacían falta 10 incorrectas o menos.
+
+| | Textos originales | Segundo texto |
+|---|---|---|
+| Incorrectas, de 36 | 21 | 14 |
+| De ellas, sin ningún error de herramienta | 11 | 8 |
+| Sumó el día en GMT y no en hora local | 11 | 0 |
+| Dio la lluvia sin los chubascos | 10 | 6 |
+| Dato correcto, sin la línea final pedida | 0 | 3 |
+| Sin respuesta útil: una palabra suelta o sin turnos | 0 | 3 |
+| Preguntó por otro punto de la ciudad, o el pronóstico cambió mientras corría | 0 | 2 |
+
+- **El error de la zona horaria desapareció.** Con los textos originales nadie la envió en la primera petición de clima; con el segundo, 33 de 36.
+- **El de los chubascos no.** El texto dice qué campo usar y aun así seis corridas dieron `rain_sum`.
+- **Dos corridas se repitieron una vez:** n2-11, intento 1, con los textos originales, por un servicio caído, y n2-1, intento 3, con el segundo, porque no se pudo leer la respuesta del modelo.
+- **Las causas se leyeron en las trazas después de correr.** Seis no se deducen solo del número; están anotadas una por una en el comprobador.
+- **Los textos originales fallaron 8 veces en las primeras ciudades y 21 en estas.** Cada prueba solo se puede comparar consigo misma.
+- **El pronóstico público se actualizó durante la prueba:** en Manchester, la referencia pasó de 6,5 a 12,5 mm en un minuto. Afecta a las dos versiones.

@@ -64,6 +64,7 @@ Reescrito el domingo 27 a las 18:15, con el [protocolo 1.4](../experiment/protoc
 - **Qué se arregla:** `weather_forecast`, por el caso de la lluvia: 6 de 9 respuestas incorrectas y un texto que el experto no entendió. Sin contar los fallos de formato, empataría a 5 con el del viento.
 - **El arreglo** copia las definiciones oficiales de Open-Meteo en un campo que estaba vacío. Lo redactó el asistente y el experto lo aprobó.
 - **El arreglo no funcionó:** 8 respuestas incorrectas de 36 con los textos originales y 17 con el nuevo ([detalle](experimento.md#resultado-del-arreglo-27-de-diciembre)).
+- **El segundo arreglo mejoró, pero tampoco cumplió la regla:** de 21 a 14 respuestas incorrectas de 36, y hacían falta 10 o menos ([detalle](experimento.md#resultado-del-segundo-arreglo-27-de-diciembre)). Se decidió a las 23:10 ([ADR-0017](adr/0017-un-segundo-arreglo.md)) y no habrá un tercero.
 - **Todo está en el Git local,** en la rama `main`, y en el repositorio público [`MiguelCh2903/be-the-model`](https://github.com/MiguelCh2903/be-the-model) de GitHub.
 
 ## Estado al 26 de diciembre

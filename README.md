@@ -13,7 +13,7 @@ A travel assistant that runs on a local model, `qwen3.5:4b`, with 12 tools from 
 3. **One change** to the texts of one tool, chosen by a rule written before the runs.
 4. **The model tries again** with the old and the new texts, on 12 tasks that nobody had opened.
 
-**Result:** the change did not work. With the original texts, 8 wrong answers in 36 runs; with the new one, 17. The article shows why, from the traces.
+**Result:** the change did not work. With the original texts, 8 wrong answers in 36 runs; with the new one, 17. A second change, written from those traces and tried on 12 other cities, went from 21 to 14. That is still short of the half that the rules asked for, but one of the two mistakes behind those answers was gone. The article shows why, from the traces.
 
 ## Check it yourself
 
@@ -46,7 +46,7 @@ The tools use free public services. Please keep to one request per second.
 | [`experiment/protocol/`](experiment/protocol) | The rules, frozen before each run, and the SHA-256 of every frozen file |
 | [`experiment/review/answers.json`](experiment/review/answers.json) | What the person chose in the eight situations, with the time |
 | [`experiment/tasks/`](experiment/tasks) | The tasks, drawn with a seed |
-| [`experiment/fixes/`](experiment/fixes) | The change that was tested |
+| [`experiment/fixes/`](experiment/fixes) | The two changes that were tested |
 | [`experiment/results/`](experiment/results) | One file per run, unedited |
 | [`evidence/`](evidence) | Screenshots from Sentry |
 | [`app/`](app) | The agent loop, the tracing, the checker and the measurements |
@@ -56,7 +56,7 @@ The code, the file names and the article are in English. The working documents a
 
 ## How it was made
 
-One person made the decisions and the eight choices. An AI coding assistant, Claude Code, wrote the code, found the eight situations, worded the fix and drafted the article. [Who said what](experiment/review/cases-review.md) is written down, in Spanish.
+One person made the decisions and the eight choices. An AI coding assistant, Claude Code, wrote the code, found the eight situations, worded both fixes and drafted the article. [Who said what](experiment/review/cases-review.md) is written down, in Spanish.
 
 ## License and credits
 

@@ -209,17 +209,55 @@ if (second.every((group) => existsSync(join(RESULTS_DIR, group)))) {
   const all = second.map(runsIn);
   const { pairs, lost, pending, original, fixed, conclusion } = compareAnswers(all.flat(), planned);
   console.log(`The second fix: ${pending ? `${pending} pairs to go` : conclusion}. Left out in both versions: ${lost.join(", ") || "none"}`);
-  const inSentry = (some: RunRecord[]) => `${right(some)} right and ${some.length - right(some)} wrong`;
-  const zone = (some: RunRecord[]) => some.filter((run) => run.steps.findLast(({ call, result }) => call?.name === "weather_forecast" && !result!.isError)?.call!.arguments.timezone).length;
-  const causes = all.map((some) => Object.entries(Object.groupBy(some.map(rainAnswer).filter(({ cause }) => cause), ({ cause }) => cause!)).map(([cause, runs]) => `${cause} ${runs!.length}`).join(", "));
-  console.log(`  causes: original (${causes[0]}); second text (${causes[1]}). Sent a time zone: ${all.map((some) => `${zone(some)} of ${some.length}`).join(", ")}`);
-  const texts = read(RESULTS_DIR, "..", "fixes", "cases-reserved-2.json").edits as { to: string }[];
-  facts.push(
-    `| Original texts | ${original.wrong} of ${pairs} | ${original.silent} |`,
-    `| Second text | ${fixed.wrong} of ${pairs} | ${fixed.silent} |`,
-    `Original texts: ${inSentry(all[0]!)}. Second text: ${inSentry(all[1]!)}.`,
-    texts.at(-1)!.to,
-  );
+  if (!pending) {
+    const technical = (run: RunRecord) => run.outcome === "technical_failure" || (!run.verdict?.correct && run.steps.some(({ check }) => check === "service_failure"));
+    const [before, after] = all.map((some) => some.filter((run) => !technical(run))) as [RunRecord[], RunRecord[]];
+    if (before.length !== pairs || after.length !== pairs) throw new Error("The runs of the second fix do not add up");
+    const causes = [before, after].map((some) => some.filter((run) => !run.verdict?.correct).map(secondCause));
+    const row = (text: string, cause: string) => `| ${text} | ${causes.map((some) => some.filter((found) => found === cause).length).join(" | ")} |`;
+    const weather = (run: RunRecord) => run.steps.filter(({ call }) => call?.name === "weather_forecast");
+    const zone = (some: RunRecord[]) => some.filter((run) => weather(run)[0]?.call!.arguments.timezone).length;
+    const [wrongBefore, wrongAfter] = all.map((some) => some.filter(({ verdict }) => verdict && !verdict.correct).length);
+    const seattle = [before, after].map((some) => some.filter(({ taskId }) => taskId === "n2-1").map(({ verdict }) => verdict!.answerLine));
+    const pittsburgh = after.find((run) => run.taskId === "n2-12" && run.attempt === 3)!;
+    if (zone(before)) throw new Error("Some run did send a time zone with the original texts");
+    if (seattle.map((answers) => [...new Set(answers)].join()).join(" | ") !== "5.4 | 2.58" || seattle.some(({ length }) => length !== 3)) throw new Error("Seattle is told wrong");
+    if (!pittsburgh.finalText!.includes(post.match(/> "(Since you asked [^"]+)"/)![1]!)) throw new Error("Pittsburgh is not quoted word for word");
+    facts.push(
+      `went from ${original.wrong} to ${fixed.wrong}.**`,
+      `It needed ${Math.floor(original.wrong / 2)} or fewer.`,
+      `| Original texts | ${original.wrong} of ${pairs} | ${original.silent} |`,
+      `| Second text | ${fixed.wrong} of ${pairs} | ${fixed.silent} |`,
+      `Original texts: ${right(all[0]!)} right and ${wrongBefore} wrong. Second text: ${right(all[1]!)} right, ${wrongAfter} wrong and ${all[1]!.filter(({ verdict }) => !verdict).length} with no value.`,
+      `Sentry has ${all[0]!.length} runs of each version`,
+      row("It added up the day in GMT, not in local time", "day in GMT").replace(/\| 0 \|$/, "| **0** |"),
+      row("It gave the number without the showers", "rain only"),
+      row("Right number, without the final line I had asked for", "no final line"),
+      row("No usable answer: a stray word, or no turns left", "no answer"),
+      row("It asked about another point of the city, or the forecast changed while it ran", "other place or forecast"),
+      `${zone(after)} of ${after.length} did`,
+      `The right number was ${(pittsburgh.truth as unknown as number[])[0]}.`,
+      ...(read(RESULTS_DIR, "..", "fixes", "cases-reserved-2.json").edits as { field?: string; to: string }[]).filter(({ field }) => field).map(({ to }) => to),
+    );
+  }
+}
+
+/** Read one by one in the traces: the runs whose number does not say by itself why it was wrong. */
+function secondCause(run: RunRecord): string {
+  const id = `${run.taskSet.endsWith("-fixed") ? "second" : "original"} ${run.taskId} a${run.attempt}`;
+  const read: Record<string, [cause: string, says: string]> = {
+    "second n2-12 a3": ["rain only", "0.68 mm"],
+    "second n2-10 a3": ["no final line", "12.5 millimeters"],
+    "second n2-12 a1": ["no answer", "HEBIDO"],
+    "second n2-8 a1": ["no answer", "HEBA"],
+    // It asked with a point 10 km from the one the map gave.
+    "second n2-4 a3": ["other place or forecast", "2.1"],
+    // The reference changed from 6.5 to 12.5 between this run and the next one, a minute later.
+    "second n2-10 a1": ["other place or forecast", "12.5"],
+  };
+  const known = read[id];
+  if (known && !run.finalText?.includes(known[1])) throw new Error(`${id} does not say ${known[1]}`);
+  return known?.[0] ?? rainAnswer(run).cause ?? "none";
 }
 
 type RainAnswer = ReturnType<typeof rainAnswer>;
