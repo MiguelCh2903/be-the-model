@@ -32,13 +32,13 @@ Reescrito el domingo 27 a las 18:15, con el [protocolo 1.4](../experiment/protoc
 - [x] **5. Completar [`post.md`](../article/post.md)** con el resultado. Ya no queda ningún `[TODO]`. *(asistente)*
 - [x] **6. Montar el video** con las capturas reales, según el [guion](../article/video-script.md). Es la demo que piden las bases. *(asistente)*
 - [x] **6b. Subirlo a YouTube** como no listado, con tu sí, y ponerlo en el artículo: [youtu.be/9_oTL59xN10](https://youtu.be/9_oTL59xN10). *(asistente)*
-- [ ] **7. Leer el artículo completo** y corregirlo. El pie dice que revisaste el texto y tiene que ser cierto. *(tú)*
+- [ ] **7. Leer el artículo completo.** Sin confirmar antes de publicar; por eso el pie ya no dice «I reviewed the text». *(tú)*
 - [x] **8. Decidir si el repositorio será público.** Sí, completo. Ya tiene licencia MIT y README en inglés, y no contiene claves ni datos personales
 - [x] **8b. Subirlo a GitHub:** desde las 20:26 está completo en `MiguelCh2903/be-the-model`, rama `main`
 - [x] **8c. Hacerlo público** y poner el enlace en el artículo y en el borrador: 22:54, con tu sí
 - [x] **8d. Armar el borrador en DEV** con el título, las etiquetas, el texto y las cinco capturas. Sin publicar *(asistente)*
-- [ ] **9. Marcar en el borrador la declaración de uso de IA,** repasar las [bases](bases.md#lista-de-verificación-de-la-postulación) y publicar una sola vez, **antes de las 2:59 a. m.** *(tú)*
-- [ ] **10. Abrir la publicación sin iniciar sesión** y probar cada enlace, la etiqueta y las imágenes. *(los dos)*
+- [x] **9. Publicar una sola vez:** [en DEV](https://dev.to/miguelch2903/i-fixed-one-tool-description-wrong-answers-went-from-8-to-17-4566) desde las 23:00. Quien postula eligió la declaración «AI-assisted» y pulsó el botón final
+- [x] **10. Abrir la publicación sin iniciar sesión** y probar los enlaces, la etiqueta, el video y las imágenes. *(asistente)*
 
 **Por decidir**
 - **Cómo se ve la revisión en Sentry.** Hoy el comentario del experto solo está en un documento. El SDK instalado permite enviar comentarios a Sentry; falta probar si se pueden unir a la llamada que falló. Aporta al concurso, pero necesita código nuevo.

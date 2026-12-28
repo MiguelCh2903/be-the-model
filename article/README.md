@@ -1,6 +1,6 @@
 # article
 
-**[`post.md`](post.md)** es el borrador, en inglés. Tiene escrito todo lo que se midió, también que el arreglo no funcionó. Ya está completo y copiado en un borrador de DEV. El guion del video está en [`video-script.md`](video-script.md) y sus escenas en [`video/`](video/index.html).
+**[`post.md`](post.md)** es el artículo, en inglés, [publicado en DEV](https://dev.to/miguelch2903/i-fixed-one-tool-description-wrong-answers-went-from-8-to-17-4566) el 27 de diciembre a las 23:00. Tiene escrito todo lo que se midió, también que el arreglo no funcionó. Si se corrige algo, hay que cambiarlo aquí y en DEV. El guion del video está en [`video-script.md`](video-script.md) y sus escenas en [`video/`](video/index.html).
 
 `node article/check-numbers.ts` recalcula cada cifra medida desde los archivos, avisa si el texto dice otra cosa y cuenta lo que falta. Con `causes` al final, muestra además las causas de los tropiezos. Hay que ejecutarlo después de cada cambio y antes de publicar.
 
@@ -67,5 +67,5 @@ Sale del ensayo del 24 de diciembre, con momentos elegidos a mano. Sirve para es
 - [ ] Se declara que el experto recibió pistas de tres casos, leyó los textos en español y no escribió porqués
 - [ ] La explicación y el arreglo figuran como redactados por la IA ([quién dijo qué](../experiment/review/cases-review.md))
 - [ ] Créditos a `osm-mcp`, `open-meteo-mcp`, OpenStreetMap y Open-Meteo
-- [ ] El pie dice que quien postula tomó las decisiones y revisó el texto: tiene que ser cierto
-- [ ] Visto bueno explícito de quien postula
+- [x] El pie dice que quien postula tomó las decisiones. La frase «I reviewed the text» se quitó antes de publicar, porque nadie confirmó esa lectura
+- [x] Visto bueno explícito de quien postula: pidió publicarlo y pulsó el botón final

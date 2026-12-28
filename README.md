@@ -2,7 +2,7 @@
 
 **When your agent fails, sit in its chair.** Read what the tool told it, choose what you would do, and only then decide whether the model is to blame.
 
-This is the code and the evidence behind an entry for the [Sentry Agent Tracing Challenge](https://dev.to/challenges/sentry-2026-12-02/) on DEV. [Versión en español](README.es.md).
+This is the code and the evidence behind [this post](https://dev.to/miguelch2903/i-fixed-one-tool-description-wrong-answers-went-from-8-to-17-4566), an entry for the [Sentry Agent Tracing Challenge](https://dev.to/challenges/sentry-2026-12-02/) on DEV. [Versión en español](README.es.md).
 
 ## What is here
 

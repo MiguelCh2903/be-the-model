@@ -2,7 +2,7 @@
 
 > **Cuando tu agente falle, siéntate en su silla. Si tú también te equivocas, no cambies de modelo: arregla la herramienta.**
 
-Proyecto para el [Sentry Agent Tracing Challenge](https://dev.to/challenges/sentry-2026-12-02/) de DEV. [English version](README.md).
+Proyecto para el [Sentry Agent Tracing Challenge](https://dev.to/challenges/sentry-2026-12-02/) de DEV. [El artículo publicado](https://dev.to/miguelch2903/i-fixed-one-tool-description-wrong-answers-went-from-8-to-17-4566), en inglés. [English version](README.md).
 
 | | |
 |---|---|

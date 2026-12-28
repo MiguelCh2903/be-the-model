@@ -232,4 +232,4 @@ If you build agents, read your tools' texts as if you were the model: it shows y
 
 ---
 
-*Map data © OpenStreetMap contributors. Weather data by Open-Meteo. I built this with an AI coding assistant, Claude Code. It found the eight situations, wrote the options, worded the fix, drafted this post and put the video together with [HyperFrames](https://github.com/heygen-com/hyperframes). The eight choices are mine, and so are the decisions; I reviewed the text.*
+*Map data © OpenStreetMap contributors. Weather data by Open-Meteo. I built this with an AI coding assistant, Claude Code. It found the eight situations, wrote the options, worded the fix, drafted this post and put the video together with [HyperFrames](https://github.com/heygen-com/hyperframes). The eight choices are mine, and so are the decisions.*
